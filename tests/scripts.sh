@@ -149,6 +149,31 @@ check "folder: --dir without a folder" "$(code folder --dir '')" 2
 touch "$tmp/file"
 check "folder: can't be made" "$(code folder --dir "$tmp/file/x")" 2
 
+# ---- find-skill.sh
+seek() { env -u CLAUDE_CONFIG_DIR HOME="$tmp/seeker" "$SH" "$here/find-skill.sh" "$@"; }
+skill_in() { mkdir -p "$1/skills/$2" && echo "text of $2 in $1" > "$1/skills/$2/SKILL.md"; }
+home=$tmp/seeker project=$tmp/project tool=$tmp/seeker/.claude own=${here%/scripts}/skills/coder-verify/SKILL.md
+ours=$project/.claude
+skill_in "$ours" here; skill_in "$ours" both; skill_in "$project/node_modules/x" hidden
+skill_in "$tool" both; skill_in "$tool" mine; skill_in "$home/.other" mine; skill_in "$home/.other" theirs
+skill_in "$tool/plugins/cache/shop/tools/1.0" run; skill_in "$tool/plugins/cache/shop/tools/2.0" run
+touch -t 202001010000 "$tool/plugins/cache/shop/tools/1.0/skills/run/SKILL.md"
+skill_in "$home/.other/plugins/tools" run; skill_in "$home/.config/third/plugins/tools" only
+check "find: in the project" "$(seek "$project" here)" "$ours/skills/here/SKILL.md"
+check "find: the project before the user" "$(seek "$project" both)" "$ours/skills/both/SKILL.md"
+check "find: the running tool's folder first" "$(seek "$project" mine)" "$tool/skills/mine/SKILL.md"
+check "find: another tool's folder" "$(seek "$project" theirs)" "$home/.other/skills/theirs/SKILL.md"
+check "find: another config folder" "$(HOME=$home CLAUDE_CONFIG_DIR=$home/.other "$SH" "$here/find-skill.sh" "$project" mine)" "$home/.other/skills/mine/SKILL.md"
+check "find: this plugin first" "$(seek "$project" coder-verify; seek "$project" sergios-tech:coder-verify)" "$own
+$own"
+check "find: newest version in a plugin" "$(seek "$project" tools:run)" "$tool/plugins/cache/shop/tools/2.0/skills/run/SKILL.md"
+check "find: plugin of another tool" "$(seek "$project" tools:only)" "$home/.config/third/plugins/tools/skills/only/SKILL.md"
+check "find: --show" "$(seek --show "$project" here | tail -1)" "text of here in $ours"
+check "find: no such skill" "$(code seek "$project" nope) $(code seek "$project" tools:nope) $(code seek "$project" nope:run)" "1 1 1"
+check "find: not in node_modules" "$(code seek "$project" hidden)" 1
+check "find: a pattern is no name" "$(code seek "$project" '*') $(code seek "$project" '../here') $(code seek "$project" ':')" "1 1 1"
+check "find: wrong call" "$(code seek "$project") $(code seek "$tmp/none" here)" "2 2"
+
 # ---- task-run.sh
 export HOME=$tmp/user
 work=$(cd "$tmp" && pwd -P)/work
@@ -249,7 +274,6 @@ check "wave: only from the front" "$(wave "- [ ] 1. T\n  - Files: \`c\`\n  - Ver
 # Other places
 new_run '## Tasks\n\n- [ ] 1. In the repository\n  - Verify: x\n  - Skills: known, `my:other`, gone\n'
 git checkout -q mine; mv "$work/run/TASKS.md" .; git add -A; git commit -qm list; git checkout -q main
-skill_in() { mkdir -p "$1/skills/$2" && touch "$1/skills/$2/SKILL.md"; }
 skill_in "$HOME/.claude" known
 skill_in "$HOME/.claude/plugins/cache/m/my/1.0" other
 git checkout -q feat; git branch -qf main

@@ -293,11 +293,8 @@ start)
         /^## / { on = /^## Coverage/ } on && ($2 in want) { print "- " $2 ": " $3 }' "$list"
     fi
     for skill in $(field "$n" Skills | tr -d '`' | tr ',' ' '); do
-      found=''
-      for home in "$(repos | head -1)/.claude" "$HOME/.claude" "$HOME"/.claude/plugins/cache/*/"${skill%%:*}"/*; do
-        [ -n "$found" ] || [ ! -f "$home/skills/${skill##*:}/SKILL.md" ] || found=$home/skills/${skill##*:}/SKILL.md
-      done
-      if [ -n "$found" ]; then printf '\nBefore your first edit, read %s and follow it.\n' "$found"
+      where=$(repos | head -1)
+      if found=$("$here/find-skill.sh" "${where:-.}" "$skill"); then printf '\nBefore your first edit, read %s and follow it.\n' "$found"
       else echo "MISSING SKILL $skill" >&2; fi
     done
     [ -n "$(repos)" ] || printf '\nThese files are in no repository. Before you change or delete one, copy it to %s, with its folders.\n' "$run/backup-$n"

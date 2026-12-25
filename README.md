@@ -7,10 +7,13 @@ Skills that review, simplify and verify a code change in any language, turn what
 | `/sergios-tech:coder-review` | Searches the change for bugs from several viewpoints and has each finding checked independently. `--fix` repairs the proven ones. | `REVIEW PASS`, `FINDINGS`, `INCOMPLETE` or `SKIPPED` |
 | `/sergios-tech:coder-simplify` | Makes changed code easier to maintain without changing its behaviour. Undoes any edit that breaks a check. `--report` only proposes. | `SIMPLIFY DONE`, `CLEAN`, `PROPOSED` or `SKIPPED` |
 | `/sergios-tech:coder-verify` | Runs the product as its user would and reports what happened. `--fix` repairs failures. | `VERIFY PASS`, `FAIL` or `SKIPPED` |
+| `/sergios-tech:coder-ship-check` | Simplifies the change, then verifies it with repairs, and gives one summary before you commit. `--report` changes nothing. | the last line of `coder-verify` |
 | `/sergios-tech:coder-tasks` | Turns findings, plan steps or a specification into a `TASKS.md` in which each task stands alone and names its proof. A table shows which task covers each acceptance criterion. | `TASKS WRITTEN` or `NONE` |
 | `/sergios-tech:coder-run-tasks` | Works through a task list: a fresh agent for each task, a check of its proof, and one commit. Goes on where it stopped after a cleared or closed session. | `TASKS DONE`, `STOPPED` or `NONE` |
 
 By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. None of the skills pushes or posts anything, and only `coder-run-tasks` commits.
+
+`coder-ship-check` takes the uncommitted work if there is any, because that is what you are about to commit, and otherwise the branch.
 
 `coder-tasks` writes its list to `~/.local/state/sergios-tech/tasks/`, or to the folder given with `--dir`. It never overwrites a list, and it marks each step that needs your approval, such as deleting data.
 
@@ -38,7 +41,7 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-tasks` may read the project and write only to its own folder in `~/.local/state/`. With `--dir`, the session itself must allow the write.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
 
-Use `coder-simplify` and `coder-verify` only on code you would run yourself.
+Use `coder-simplify`, `coder-verify` and `coder-ship-check`, which runs both, only on code you would run yourself.
 
 In a headless run, reviewers still working ten minutes after the session's last turn are stopped, and the session's error output names the setting that lifts this limit. Lift it for large changes.
 
@@ -46,6 +49,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 
 - `scripts/freeze-change.sh` captures the change for the first three skills without touching the checkout or the index.
 - `scripts/git-read.sh` is git for reading only.
+- `scripts/find-skill.sh` finds a skill by name, so that a recipe or a task can refer to one.
 - `scripts/task-folder.sh` makes the folder for a new task list, and `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table.
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.
 

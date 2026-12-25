@@ -14,6 +14,7 @@ All notable changes to this project are listed here. The format follows
   undoes any edit that breaks a check.
 - **`coder-verify`**: runs the product as its user would and reports what happened. `--fix` repairs
   failures.
+- **`coder-ship-check`**: simplifies a change, verifies it and gives one summary before a commit.
 - **`coder-tasks`**: turns findings, plan steps or a specification into a task list in which each task
   stands alone, names its proof, and shows which acceptance criterion it covers.
 - **`coder-run-tasks`**: works through a task list with a fresh agent and one commit per task, and goes on
@@ -22,6 +23,7 @@ All notable changes to this project are listed here. The format follows
   a check, and returns a short summary.
 - **`scripts/freeze-change.sh`** captures the change for the first three skills, and
   **`scripts/git-read.sh`** gives them git for reading only.
+- **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
 - **`scripts/task-folder.sh`** makes the folder for a task list and never reuses one that is in use, and
   **`scripts/check-tasks.sh`** checks a list before it is handed over.
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.

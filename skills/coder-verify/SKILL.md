@@ -2,7 +2,7 @@
 name: coder-verify
 description: Use when a change has to be proven by running the product rather than by its tests - before a ship, at a pipeline's verify stage, after a fix, or when asked whether a change really works, in any project or language. Takes a focus (the behaviour to prove), --recipe <skill name or file>, --base <ref>, --dir <checkout> and --fix.
 argument-hint: "[focus] [--recipe <skill name or file>] [--base <ref>] [--dir <path>] [--fix]"
-allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash(npm run *) Bash(npm start *) Bash(npm ci *) Bash(npm install *) Bash(npx *) Bash(pnpm run *) Bash(pnpm start *) Bash(pnpm install *) Bash(yarn run *) Bash(yarn start *) Bash(yarn install *) Bash(node *) Bash(dotnet restore *) Bash(dotnet build *) Bash(dotnet run *) Bash(python3 *) Bash(uv run *) Bash(uv sync *) Bash(go run *) Bash(go build *) Bash(cargo run *) Bash(cargo build *) Bash(make *) Bash(curl *) Bash(docker ps *) Bash(docker port *) Bash(docker logs *) Bash(docker run *) Bash(docker stop *) Bash(docker build *) Bash(docker compose *) Bash(bash -c 'set -m; nohup sh *) Bash(kill *) Bash(ss *) Bash(lsof *) Bash(ps *) Bash(sleep *) Bash(mktemp *) Bash(cd *) Bash(ls *) Bash(cat *) Bash(tail *) Bash(find *) Bash(which *) Read Grep Glob Edit Write
+allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/find-skill.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/find-skill.sh *) Bash(npm run *) Bash(npm start *) Bash(npm ci *) Bash(npm install *) Bash(npx *) Bash(pnpm run *) Bash(pnpm start *) Bash(pnpm install *) Bash(yarn run *) Bash(yarn start *) Bash(yarn install *) Bash(node *) Bash(dotnet restore *) Bash(dotnet build *) Bash(dotnet run *) Bash(python3 *) Bash(uv run *) Bash(uv sync *) Bash(go run *) Bash(go build *) Bash(cargo run *) Bash(cargo build *) Bash(make *) Bash(curl *) Bash(docker ps *) Bash(docker port *) Bash(docker logs *) Bash(docker run *) Bash(docker stop *) Bash(docker build *) Bash(docker compose *) Bash(bash -c 'set -m; nohup sh *) Bash(kill *) Bash(ss *) Bash(lsof *) Bash(ps *) Bash(sleep *) Bash(mktemp *) Bash(cd *) Bash(ls *) Bash(cat *) Bash(tail *) Bash(find *) Bash(which *) Read Grep Glob Edit Write
 disallowed-tools: AskUserQuestion
 ---
 
@@ -56,12 +56,13 @@ It makes the **run folder** (`<run>`) outside the checkout and prints its path a
 
 Take the first source that says how to run the product. In a repository with several packages, look in the changed package first, then at the root.
 
-1. `--recipe`. Look for a skill name in these places, in order, and read the `SKILL.md` in the first folder found:
-   - this plugin: read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` directly
-   - the project: `find <checkout> -maxdepth 4 -path '*/skills/<name>'`
-   - the user's folders: `find ~ -maxdepth 5 -path ~/'[!.]*' -prune -o -path '*/skills/<name>' -print`
+1. `--recipe`. If `<x>` contains a slash or ends in `.md`, it is a file, relative to the checkout: read it. Otherwise it is the name of a skill, plain or as `plugin:name`:
 
-   For `plugin:name`, take the first hit of `find ~ -maxdepth 10 -path ~/'[!.]*' -prune -o -path '*/plugins/*<plugin>*/skills/<name>/SKILL.md' -print`. Anything else is a file path, relative to the checkout. If the session refuses to search the user's folders, read `SKILL.md` directly in the folder where it keeps their skills. A search that prints nothing or fails means not found: go to source 2 and record `NOTE recipe <x> not found; used <source>`, with `none` as the source when no other one is found.
+   ```bash
+   "${CLAUDE_PLUGIN_ROOT}/scripts/find-skill.sh" --show "<checkout>" "<x>"
+   ```
+
+   It prints the path of the `SKILL.md` and its text. If it exits 1, try `<x>` as a file. Still nothing means not found: go to source 2 and record `NOTE recipe <x> not found; used <source>`, with `none` as the source when no other one is found.
 2. A project skill whose description says it runs or starts this project.
 3. The project's agent instruction files, then the run or usage section of its README.
 4. Its manifest or build file: a `start` or `dev` script, a `run` target, a declared command, or the one runnable program in it.
