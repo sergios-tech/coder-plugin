@@ -14,9 +14,13 @@ All notable changes to this project are listed here. The format follows
   undoes any edit that breaks a check.
 - **`coder-verify`**: runs the product as its user would and reports what happened. `--fix` repairs
   failures.
+- **`coder-tasks`**: turns findings, plan steps or a specification into a task list in which each task
+  stands alone, names its proof, and shows which acceptance criterion it covers.
 - **`task-executor`**: an agent that does one task from a list in a context of its own, proves it with
   a check, and returns a short summary.
-- **`scripts/freeze-change.sh`** captures the change for all three skills, and
+- **`scripts/freeze-change.sh`** captures the change for the first three skills, and
   **`scripts/git-read.sh`** gives them git for reading only.
+- **`scripts/task-folder.sh`** makes the folder for a task list and never reuses one that is in use, and
+  **`scripts/check-tasks.sh`** checks a list before it is handed over.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
