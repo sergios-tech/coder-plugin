@@ -159,6 +159,18 @@ check "profile: a missing heading" "$("$here/check.sh" profile "$tmp/profile-2.m
 "$here/fixtures/make-repo.sh" "$tmp/calc" >/dev/null
 check "fixture repository passes its tests" "$(cd "$tmp/calc" && code python3 -B -m unittest)" 0
 check "fixture repository is clean" "$(git -C "$tmp/calc" status --porcelain)" ""
+for kind in planted --clean; do
+  # shellcheck disable=SC2086
+  "$here/fixtures/make-run-folder.sh" ${kind#planted} "$tmp/run$kind" >/dev/null
+  cd "$tmp/run$kind/ledger" || exit 1
+  check "run fixture $kind passes its tests and its unused check" "$(code python3 -B -m unittest) $(code python3 -B tools/check_docs.py)" "0 0"
+  check "run fixture $kind is clean" "$(git status --porcelain)" ""
+done
+check "run fixture: places without an encoding" "$(grep -rcE '(open|_text)\(' "$tmp/runplanted/ledger/ledger" --include=*.py | grep -c ':[1-9]') $(grep -rE '(open|_text)\(' "$tmp/runplanted/ledger/ledger" --include=*.py | grep -vc encoding)" "5 2"
+cd "$tmp/runplanted/ledger" && git checkout -q --detach A-export-entries-as-csv~1
+check "run fixture: the unused check sees the mistake" "$(python3 -B tools/check_docs.py)" "docs/reports.md does not list csv_export"
+cd "$tmp" || exit 1
+
 for kind in wrong works flaky slow; do
   "$here/fixtures/make-bug-repo.sh" "$kind" "$tmp/$kind" >/dev/null
   check "bug repository passes its tests: $kind" "$(cd "$tmp/$kind" && code python3 -B -m unittest)" 0

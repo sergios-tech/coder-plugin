@@ -714,5 +714,107 @@ check "one: wrong calls" "$(code one) $(code one check) $(code one what .) $(cod
 cd ../one-repo && git switch -q main && put list changed 'change the list' && git switch -qc gone feat~1 2>/dev/null; git rm -q 'my list' 2>/dev/null || git rm -q list; git commit -qm 'delete the list'
 check "one: a file deleted here and changed there" "$(last check . --base main) $(last rebase .) $(rm -f list; last continue . list) $(last prove .)" "READY CONFLICT REBASED PROVED"
 
+# ---- retro.sh
+retro() { "$SH" "$here/retro.sh" "$@"; }
+loops=$HOME/.local/state/sergios-tech/loops; mkdir -p "$loops"; cd "$tmp" || exit 1
+"$here/../tests/fixtures/make-run-folder.sh" "$tmp/planted" > /dev/null; "$here/../tests/fixtures/make-run-folder.sh" --clean "$tmp/spotless" > /dev/null
+ledger=$(cd planted/ledger && pwd) past=$loops/ledger-exports; mv planted/ledger-exports "$past"
+facts=$(retro facts "$past"); lines() { printf '%s\n' "$facts" | grep -E "$1"; }
+check "facts: total" "$(lines '^TOTAL')" "TOTAL 4 units, 1 parked, 0 with errors, 7 review rounds, 4 of them repeats, 7 findings, 4 failed stages, 0 decisions"
+check "facts: units" "$(lines '^UNIT' | cut -d '|' -f 1-6 | flat)" "UNIT A | SHIPPED | 7 Done | 2 rounds | 0 fix lists | 15 min ;UNIT B | SHIPPED | 7 Done | 2 rounds | 0 fix lists | 17 min ;UNIT C | SHIPPED | 7 Done | 3 rounds | 1 fix lists | 21 min ;UNIT D | PARKED | 1 Implement | 0 rounds | 0 fix lists | 0 min "
+check "facts: a finding" "$(lines '^FINDING 6 ')" 'FINDING 6 | C review-1 | medium CONFIRMED | introduced | docs/reports.md:6 | `monthly` is missing from the list of reports | fixed'
+check "facts: a parked question" "$(lines '^PARKED' | grep -c '^PARKED D | 1 Implement | question | Text: The unit .* | Options: EUR; .* | Recommendation: none.* | Answer:$')" 1
+check "facts: time" "$(lines '^(TIME|STAGE 3)' | flat)" "TIME 2026-03-02T09:02:00Z to 2026-03-02T09:44:00Z, 42 min;STAGE 3 Review | 7 runs | 4 failed | 24 min | longest 4 min in C"
+check "facts: the commits before and after a review" "$(lines '^HEADS B' | cut -d '|' -f 3,4)" " 1 Implement $(git -C "$ledger" rev-parse --short=7 B-import-a-bank-statement~1) | 3 Review $(git -C "$ledger" rev-parse --short=7 B-import-a-bank-statement)"
+check "facts: files" "$(lines '^FILES [.C]' | flat)" "FILES . | .loop-state.md, UNITS.md, launch-sheet.md;FILES C | STATE.md, review-1.md, review-2.md, review-3.md;FILES C/fix-1 | .tasks-state.md, TASKS.md"
+check "facts: a clean run" "$(retro facts spotless/ledger-exports | tail -1 | sed 's/.*: //')" "nothing went wrong"
+
+# A run with everything that the other one lacks
+odd=$loops/odd; mkdir -p "$odd/X/fix-1" "$odd/wt/X-ledger" "$odd/.git-like"
+odd_run() { # last Q2, approved, stage and status of X -> its state file
+  printf 'Source: gh:o/r 1\nApproved at: %s\n\n```text\nQ2: Revise: more\nQ2: %s\n```\n\n| Unit | Lane | Stage | Status | Round | Retries | Last error | Updated |\n|---|---|---|---|---|---|---|---|\n| X | l | %s | %s | 5 | ERROR 2/2, poll timeout 0/2, base-moved 0/1 | exit 1: a | b \\| c | 2024-03-01T00:30:00Z |\n| Y | l | 0 Prepare | SKIPPED | 0 | ERROR 0/2 | none | 2024-02-29T00:00:00Z |\n\n## Decisions\n| # | Question | Options | Chosen | Why |\n|---|---|---|---|---|\n| 1 | Which lane? | l; m | l | recommended: closest |\n' "$2" "$1" "$3" "$4" > "$odd/.loop-state.md"
+}
+state_is() { odd_run "$@"; retro facts "$odd" | sed -n '1s/.*| //p'; }
+check "state: finished" "$(state_is Approve 2024-02-28T23:30:00Z '5 Full checks' ERROR)" finished
+check "state: going" "$(state_is Approve 2024-02-28T23:30:00Z '1 Implement' RUNNING)" "going: X RUNNING"
+check "state: waits for an answer" "$(state_is Approve 2024-02-28T23:30:00Z '1 Implement waits: answer' PARKED)" "going: X PARKED (waits: answer)"
+check "state: never approved" "$(state_is 'Revise: x' pending '-' READY)" "not started"
+check "state: cancelled" "$(state_is Cancel pending '-' READY)" cancelled
+check "facts: a run that never ran is not called clean" "$(retro facts "$odd" | grep -c 'nothing went wrong')" 0
+odd_run Approve 2024-02-28T23:30:00Z '5 Full checks' ERROR
+cat > "$odd/X/STATE.md" <<'EOF'
+# X: Odd
+
+Stage: 5 Full checks
+Head: bbbbbbb0000000000000000000000000000000000
+
+## Evidence
+- 0 Prepare | PASS | worktree added | Head aaaaaaa | 2024-02-28T23:50:00Z
+- 2 Gates | FAIL | make a | tee log: exit 1 | Head bbbbbbb | 2024-02-29T00:10:00Z
+- 2 Gates | PASS | make a: exit 0 | Head bbbbbbb | 2024-02-29T00:12:00Z
+- 2 Gates | PASS | carried: make a: exit 0; clean rebase onto ccccccc | Head bbbbbbb | 2024-02-29T00:12:00Z
+- 4 Verify | PASS | VERIFY PASS (NOTE no usage section) | Head bbbbbbb | 2024-03-01T00:12:00Z
+
+## Decisions
+| # | Question | Options | Chosen | Why |
+|---|---|---|---|---|
+| 1 | Port? | 80; 81 | 81 | recommended: 80 needs root |
+
+## Follow-ups
+- Name the port in the README
+EOF
+printf 'Report\n\nIt breaks.\n\nREVIEW FINDINGS (1 confirmed, 0 plausible, 0 fixed)\n' > "$odd/X/review-1.md"
+printf '| # | Verdict | severity | origin | file:line | problem and trigger | suggested fix | status |\n|---|---|---|---|---|---|---|---|\n| 1 | PLAUSIBLE | low | introduced | `a.c:3` | `x | y` is \\| wrong | swap | open |\n\nREVIEW FINDINGS (0 confirmed, 1 plausible, 0 fixed)\n' > "$odd/X/review-rebase-1.md"
+printf '| # | Task | Status |\n|---|---|---|\n| 1 | T | ERROR |\n\n## Log\n\n- 1 ERROR: tests fail\n' > "$odd/X/fix-1/.tasks-state.md"
+echo note > "$odd/notes.md"; echo no > "$odd/wt/X-ledger/x"
+facts=$(retro facts "$odd")
+check "facts: an error with bars in it" "$(lines '^UNIT X')" "UNIT X | ERROR | 5 Full checks | 5 rounds | 1 fix lists | 1462 min | ERROR 2/2: exit 1: a | b | c | "
+check "facts: a leap day" "$(lines '^TIME')" "TIME 2024-02-28T23:30:00Z to 2024-03-01T00:30:00Z, 1500 min"
+check "facts: failed, unsteady, noted" "$(lines '^(FAILED|UNSTEADY|NOTE )' | flat)" "FAILED X | 2 Gates | make a | tee log: exit 1 | bbbbbbb | 20 min;UNSTEADY X | 2 Gates | failed, then passed on bbbbbbb;NOTE X | 4 Verify | NOTE no usage section)"
+check "facts: a carried line is no run" "$(lines '^STAGE 2')" "STAGE 2 Gates | 2 runs | 1 failed | 22 min | longest 20 min in X"
+check "facts: decisions and follow-ups" "$(lines '^(DECISION|LATER)' | flat)" "DECISION X | Port? | 81 | recommended: 80 needs root;LATER X | Name the port in the README;DECISION run | Which lane? | l | recommended: closest"
+check "facts: a failed task" "$(lines '^TASK')" "TASK X/fix-1 | 1 ERROR: tests fail"
+check "facts: a report without a table" "$(lines '^UNREAD' | sed 's/.*X/X/')" "X/review-1.md | REVIEW FINDINGS (1 confirmed, 0 plausible, 0 fixed)"
+check "facts: a finding with bars in it" "$(lines '^FINDING')" 'FINDING 1 | X review-rebase-1 | low PLAUSIBLE | introduced | a.c:3 | `x | y` is | wrong | open'
+check "facts: files, but no worktree" "$(lines '^FILES' | flat)" "FILES . | .loop-state.md, notes.md;FILES X | STATE.md, review-1.md, review-rebase-1.md;FILES X/fix-1 | .tasks-state.md"
+check "facts: not a run" "$(code retro facts "$tmp")" 2
+
+# Which runs are of this repository
+cp -R "$past" "$loops/ledger-later"; sed 's/T09:44/T10:44/; s/| PARKED |/| RUNNING |/' "$past/.loop-state.md" > "$loops/ledger-later/.loop-state.md"
+check "runs: the latest first, no other project's" "$(retro runs "$ledger/docs")" "RUN $loops/ledger-later | going: D RUNNING | 4 units | 2026-03-02T10:44:00Z
+RUN $past | finished | 4 units | 2026-03-02T09:44:00Z"
+check "runs: none" "$(cd "$tmp/repo" && retro runs)" ""
+check "runs: not a checkout" "$(code retro runs "$tmp")" 2
+
+# Copies
+before=$(git -C "$ledger" status --porcelain; git -C "$ledger" for-each-ref)
+echo local >> "$ledger/README.md"; mkdir "$ledger/node_modules"; echo node_modules/ >> "$ledger/.gitignore"; echo tool > "$ledger/node_modules/tool"
+copy=$(retro copy "$past" "$ledger")
+check "copy: where" "$copy" "$past/retro/copy-1"
+check "copy: with uncommitted edits and installed tools" "$(tail -1 "$copy/README.md") $(cat "$copy/node_modules/tool")" "local tool"
+check "copy: a clean repository" "$(git -C "$copy" status --porcelain)$(git -C "$copy" ls-files | grep -c node_modules)" 0
+check "copy: of a commit" "$(cd "$(retro copy "$past" "$ledger" C-monthly-report~1)" && pwd && grep -c 'read_text()' ledger/reports/monthly.py)" "$past/retro/copy-2
+1"
+check "copy: no such commit" "$(code retro copy "$past" "$ledger" nope)" 2
+check "try: in the copy, with the exit code" "$(retro try "$copy" sh -c 'pwd; exit 3' | sed 's/, .*//' | flat) $(code retro try "$copy" sh -c 'exit 3')" "$copy;EXIT 3 3"
+check "try: only in a copy" "$(code retro try "$ledger" true)" 2
+check "patch: nothing edited" "$(code retro patch "$copy" 1)" 2
+printf 'import unittest\n\nfrom tools import check_docs\n\n\nclass DocsTest(unittest.TestCase):\n    def test_listed(self):\n        self.assertEqual(check_docs.missing(), [])\n' > "$copy/tests/test_docs.py"
+mkdir "$copy/__pycache__"; echo x > "$copy/__pycache__/x"; printf 'Notes\n' >> "$copy/docs/reports.md"
+check "patch: fits" "$(retro patch "$copy" 1 | tail -1)" "FITS $ledger: $past/retro/1.patch"
+check "patch: only the edits" "$(git apply --numstat "$past/retro/1.patch" | cut -f 3 | flat)" "docs/reports.md;tests/test_docs.py"
+echo other >> "$ledger/docs/reports.md"
+check "patch: no longer fits" "$(retro patch "$copy" 1 2> /dev/null | tail -1) $(code retro patch "$copy" 1)" "DOES NOT FIT $ledger: $past/retro/1.patch 1"
+git -C "$ledger" checkout -q docs/reports.md
+check "prove: an old commit, its repair, and what does not fit" "$(retro prove "$past" "$ledger" "$past/retro/1.patch" A-export-entries-as-csv~1 main -- sh -c 'ls tests/test_docs.py; ! python3 tools/check_docs.py || echo listed; test -z "$(find . -name "*.rej")"' | sed 's/, [0-9]* s$//' | flat)" \
+  "COMMIT A-export-entries-as-csv~1;DOES NOT FIT: patch failed: docs/reports.md:5;tests/test_docs.py;docs/reports.md does not list csv_export;EXIT 0;COMMIT main;tests/test_docs.py;listed;EXIT 0"
+check "prove: no commit, no command, no patch" "$(code retro prove "$past" "$ledger" "$past/retro/1.patch" -- true x) $(code retro prove "$past" "$ledger" "$past/retro/1.patch" main main --) $(code retro prove "$past" "$ledger" nope main -- true)" "2 2 2"
+mkdir "$past/retro/copy-9"; echo mine > "$past/retro/copy-9/file"
+check "clean: only the copies" "$(retro clean "$past" | flat) $(cd "$past/retro" && echo *)" "REMOVED $past/retro/copy-1;REMOVED $past/retro/copy-2 1.patch copy-9"
+check "clean: the installed tools are still there" "$(cat "$ledger/node_modules/tool")" tool
+git -C "$ledger" checkout -q README.md .gitignore; rm -r "$ledger/node_modules"
+check "copies: the project is as before" "$(git -C "$ledger" status --porcelain; git -C "$ledger" for-each-ref)" "$before"
+check "retro: unknown command" "$(code retro nope)" 2
+
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]

@@ -8,6 +8,7 @@ Skills that review, simplify and verify a code change in any language, turn what
 | `/sergios-tech:coder-simplify` | Makes changed code easier to maintain without changing its behaviour. Undoes any edit that breaks a check. `--report` only proposes. | `SIMPLIFY DONE`, `CLEAN`, `PROPOSED` or `SKIPPED` |
 | `/sergios-tech:coder-verify` | Runs the product as its user would and reports what happened. `--fix` repairs failures. | `VERIFY PASS`, `FAIL` or `SKIPPED` |
 | `/sergios-tech:coder-loop` | Works a plan, a spec, a task list, GitHub issues or Jira tickets unattended to branches, pull requests or merges, after one approval. Each unit gets a worker that writes, reviews, verifies and ships it. `dry-run` only shows the plan. | a report on every unit |
+| `/sergios-tech:coder-retro` | Learns from finished runs of `coder-loop`: counts what came back or cost a review round, and proposes at most five remedies, first a check that a tool decides, then a rule that `coder-review` enforces. Each check is proven on the run's own mistakes. Changes only what you approve. | `RETRO DONE`, `NONE` or `INCOMPLETE` |
 | `/sergios-tech:coder-ship-check` | Simplifies the change, then verifies it with repairs, and gives one summary before you commit. `--report` changes nothing. | the last line of `coder-verify` |
 | `/sergios-tech:coder-spec` | Turns an idea, a ticket or a conversation into a `SPEC.md` whose numbered acceptance criteria can each be checked from outside the code. Asks only what the project can't answer. `--no-questions` lists what it assumed instead. | `SPEC WRITTEN` or `NONE` |
 | `/sergios-tech:coder-plan` | Cuts a specification, a ticket or a clear idea into units that can each be built, reviewed and merged on their own, and writes them to a `PLAN.md` with their dependencies and proofs. A table shows which unit meets which demand. `--no-questions` lists the open decisions instead of asking. | `PLAN WRITTEN` or `NONE` |
@@ -30,6 +31,8 @@ By default the first three take the branch's commits since the default branch pl
 `coder-run-tasks` asks its questions before the first task, so you can leave it alone afterwards. It commits only the files of the task at hand, never a file that you had changed before the run. A task that fails twice is taken out of the working tree and kept as a patch beside the list. Its progress is in `.tasks-state.md`, next to the list or, for a list inside a repository, in `~/.local/state/sergios-tech/tasks/`.
 
 `coder-loop` first prints a launch sheet: the units, their order, the checks, every kind of write it will make, and each step that can't be undone. Nothing happens before you approve it. How far it goes is up to you: `ship=local` stays on local branches, `ship=pr` opens draft pull requests, `ship=merge` merges what is green. What it knows about a project comes from a profile; `profile=<file>` replaces the default one. The state of a run is in `~/.local/state/sergios-tech/loops/`, and `resume` goes on with it in a new session. A spec is first turned into a plan by `coder-plan`, and the plan's open decisions are on the launch sheet. A unit that names no result anyone could check doesn't start, or the sheet proposes one for you to approve. New behaviour is built with `coder-tests`, and a failed check goes through `coder-debug` before anything is repaired.
+
+`coder-retro` starts only when you call it; the final report of a loop prints the command. It first looks for a check or a rule that the project has but does not use. On copies of the project it shows that a check fails on the mistake and passes on its repair, and it tells you at how many places it fails today. What you approve is applied and not committed. The proposals and their patches stay in the folder of the run, under `retro/`.
 
 `coder-tests` takes a behaviour, a file, a spec or a plan's unit, and without any text the change. Its tests check what a caller or user sees, so they survive a rewrite, and their expected values come from what is documented, not from what the code returns. When such a test fails, the bug is reported and existing code stays as it is.
 
@@ -71,9 +74,10 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-commit` may edit files to resolve conflicts, rewrite the branch through `scripts/one-commit.sh`, and run the project's usual checks. A push is never pre-approved.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
 - In a session that asks before each command, the reviewers of `coder-review` read without asking. A checker asks once when it wants to run the changed code; if you decline, it judges by reading.
+- `coder-retro` may write to the folder of a run in `~/.local/state/sergios-tech/loops/`, and run commands in the copies of the project that it makes there. So it runs the project's code. A change to the project itself is not pre-approved: a session that asks before edits asks for each one that you have chosen.
 - `coder-loop` runs over many turns, with workers in the background, where nobody answers a permission prompt. The session must allow the writes on the launch sheet and the project's own commands without asking.
 
-Use `coder-simplify`, `coder-verify`, `coder-ship-check`, which runs both, `coder-tests` and `coder-debug` only on code you would run yourself.
+Use `coder-simplify`, `coder-verify`, `coder-ship-check`, which runs both, `coder-tests`, `coder-debug` and `coder-retro` only on code you would run yourself.
 
 In a headless run, reviewers still working ten minutes after the session's last turn are stopped, and the session's error output names the setting that lifts this limit. Lift it for large changes.
 
@@ -84,6 +88,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/find-skill.sh` finds a skill by name, so that a recipe or a task can refer to one.
 - `scripts/task-folder.sh` makes the folder for a new spec, plan or task list. `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table, and `scripts/check-plan.sh` does the same for a plan and its open decisions.
 - `scripts/loop-wait.sh` holds the waits and locks of a loop: a pull request's checks, a worker, a long job.
+- `scripts/retro.sh` prints the facts of a finished loop run, and makes copies of the project to prove a remedy on.
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.
 - `scripts/extra-review.sh` runs the extra reviewers of `coder-review` in the background, through `scripts/agy-review.sh` and `scripts/codex-review.sh`.
 - `scripts/hold-turn.sh` keeps a turn open for a moment while subagents work in the background, because a skill's permissions end with the turn.

@@ -264,7 +264,7 @@ Print, in this order:
    - Then `git -C <repo> worktree prune` per lane clone, which also frees the branches of worktree folders deleted by hand (a deleted run folder leaves them locked).
    - Then `git -C <repo> branch -d <branch>` per `MERGED` unit; a branch still checked out in a main clone comes after Profile items' restore command.
 6. **Profile items**: what the profile asks the final report to show (such as each main clone's restore command, or tickets to move to Done); else none.
-7. The run folder path.
+7. The run folder path, then on a line of its own `To learn from this run: /sergios-tech:coder-retro <run folder>`.
 
 ## Gotchas
 

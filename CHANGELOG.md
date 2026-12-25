@@ -20,6 +20,9 @@ All notable changes to this project are listed here. The format follows
   A unit without a checkable result doesn't start. A failure is explained by `coder-debug` before it is repaired,
   and a pull request says what was observed, how to undo the change and what it could break. At `ship=local`, a unit
   that needs several others starts from a merge of their branches.
+- **`coder-retro`**: learns from finished runs of `coder-loop`. It counts what came back or cost a review round and
+  proposes a check, a rule or another remedy for it, each with the exact edit. A check is first shown to fail on the
+  mistake and to pass on its repair. The final report of `coder-loop` prints the command that starts it.
 - **`coder-ship-check`**: simplifies a change, verifies it and gives one summary before a commit.
 - **`coder-spec`**: turns an idea, a ticket or a conversation into a specification with numbered acceptance
   criteria. It asks only what the project can't answer, and with `--no-questions` it lists what it assumed.
@@ -43,6 +46,7 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/task-folder.sh`** makes the folder for a spec, a plan or a task list and never reuses one that is in
   use. **`scripts/check-tasks.sh`** checks a list and **`scripts/check-plan.sh`** a plan before it is handed over.
 - **`scripts/loop-wait.sh`** holds the waits and locks of a loop.
+- **`scripts/retro.sh`** prints the facts of a loop run and tries remedies on copies of the project.
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.
 - **Extra reviewers** for `coder-review`: Antigravity and Codex search the change too when they are installed.
   `--no-extra` or `CODER_REVIEW_EXTRA=off` prevents it. **`scripts/extra-review.sh`** runs them.
