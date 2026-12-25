@@ -161,8 +161,8 @@ Keep it short:
 - **Assumptions:** one line each, or "none".
 - **Can't be undone:** each such step with its unit, or "none".
 - **Next:** `/sergios-tech:coder-loop <file>`, or `/sergios-tech:coder-tasks <file>` for a single unit. If a
-  unit depends on several that can run side by side, add that the loop starts it only when those are merged,
-  which it does with `ship=merge`.
+  unit depends on several that can run side by side, add that the loop needs `ship=local` or `ship=merge` for it:
+  a pull request of its own would show the others' changes too.
 
 The last line is exactly one of these, with nothing after it. The script prints the numbers:
 

@@ -12,6 +12,7 @@ Every file a run keeps lives in the run folder (outside every git repository, ne
   launch-sheet.md         the sheet the user approved (template: launch-sheet.md)
   <unit>/STATE.md         worker: progress, evidence, decisions, open question
   <unit>/fix-<n>/TASKS.md fix list <n>, with its .tasks-state.md; <n> counts the unit's fix lists, not review rounds: the next is the highest existing fix-* plus 1, a folder that does not exist yet (worker-brief "Fix path"); a task that failed leaves `task-<k>-<repo>.patch` there
+  <unit>/debug-<n>.md     the report of coder-debug on failure <n> (worker-brief "Cause first")
   <unit>/review-<n>.md    the review report of round <n>
   <unit>/review-rebase-<n>.md  the report of the conflict round after base-sync rebase <n> (worker-brief "Review bar and rounds"), outside the five
   <unit>/pr-body.md       the PR/MR description the worker maintains
@@ -65,7 +66,7 @@ Approved at <ISO-8601>; ship=<level>; merge set: <unit ids, or none>
 - On `Approve`, rewrite `Switches:` with the resolved `ship=` and `merge=` values, `merge=` holding the merge set SKILL.md launch step 5 recomputes (its unit ids, or `none`); later steps read the ship level and the merge set there.
 - **`## Approved writes`** (after the unit table) holds `pending` until the launch is approved. On `Approve` the conductor replaces it with the `Approved at` line and copies every launch-sheet `## Writes` group marked "applies", heading and forms verbatim; a group that does not apply is left out. It is the launch approval's record of the run's writes: a skill that asks whether a write is approved reads it here, and each dispatch brief quotes the groups that apply to its unit. A form not in it is not approved.
 - **Status** values: `PENDING` (blocked), `READY`, `RUNNING`, `CI-PENDING`, then the terminal `SHIPPED`, `MERGED`, `PARKED`, `ERROR`, `SKIPPED` (terminal only while the row's Stage carries no `waits:`). A worker returns only `SHIPPED`, `CI-PENDING`, `MERGED`, `PARKED` or `ERROR`; `PENDING`, `READY`, `RUNNING` and `SKIPPED` belong to the conductor.
-- **Blockers** lists dependency ids not yet done; write `cycle <ids>`, `ext:<id> not done`, `lane <name> has no local clone`, `lane <name> is never a lane`, `lane unknown` or a reason the profile's `## Bases` names (`several integration branches: <names>`) for a unit that cannot become ready in this run; `stack parent <id> lacks <ids>` for a unit waiting on its parent's rebase, and `stack parent <id> <PARKED | ERROR>` on a started stacked unit (SKILL.md "Ready set").
+- **Blockers** lists dependency ids not yet done; write `no checkable requirement`, `blockers <ids> run side by side: needs ship=local or ship=merge`, `cycle <ids>`, `ext:<id> not done`, `lane <name> has no local clone`, `lane <name> is never a lane`, `lane unknown` or a reason the profile's `## Bases` names (`several integration branches: <names>`) for a unit that cannot become ready in this run; `stack parent <id> lacks <ids>` for a unit waiting on its parent's rebase, and `stack parent <id> <PARKED | ERROR>` on a started stacked unit (SKILL.md "Ready set").
 - **`## Decisions`** (the last section) logs the conductor's own questions and decisions, with STATE.md's columns: each recommended answer taken under `recommendations`, each answer the user gave to a conductor question.
 - **Stage** is `<n> <Name>` from the profile's stage table, plus `waits: <entry>` while a re-dispatch waits for a slot or a lane, plus `no CI ran` once a CI poll read green as `skipped` or `no-checks` (SKILL.md "CI-PENDING poll"), kept through later rewrites until a poll reads checks; the final report's Note shows it. Likewise `instructions unchecked` once a green read's instruction check could not read the base's changes (SKILL.md "CI-PENDING poll"); the final report lists that unit under Follow-ups. A `question` or `hard-stop` park carries `waits: answer` from the park until its `Entry: answer` dispatch, so it also waits for the user's answer (SKILL.md "Parked units"). **Round** is the review round (0 before review); a conflict round (worker-brief "Review bar and rounds") leaves it unchanged.
 - **Worker**, **Dispatch** and **Entry** describe the unit's latest dispatch: the agent id, the `Dispatch:` stamp its brief carried, and its entry (`start`, `resume`, `answer`, `rebase <reason>`, `ci-green` or `ci-red`; a `ci-` entry's result line is not kept, a retry reads the pipeline again). All three hold `-` before the first dispatch.
@@ -84,7 +85,7 @@ Depends: <none | id[, id…]>   (an id outside this run is written ext:<id>)
 Route: <inline | plan>
 Done-check: <how the source says this unit is done outside the run: checkbox | issue closed | status Done | none>
 Existing: <none | adopt <branch> <MR/PR | none | none (local)> | skip <reason> | done <reason>>   (adopt … none: a remote branch with no open MR/PR; none (local): a local branch the remote lacks, sources.md "Branch with no open PR/MR"; done: the profile's existing-work rule found the work already delivered, which counts as done externally)
-Requirement: <the requirement text, or a pointer to it; acceptance criteria and the Tests block belong here. Continues until the next `## ` heading.>
+Requirement: <the requirement text, or a pointer to it; acceptance criteria and the Tests block belong here, and last the line `Acceptance (assumed): <results>` when the launch proposed them. Continues until the next `## ` heading.>
 ```
 
 - **Split** names the source item a split unit came from and every unit of that split, in split order: `Split: 42 into 42.backend, 42.frontend`. The **source id** is that item's id; a unit with `Split: none` is its own source item, so its source id is its id. Branch names, commit subjects, PR/MR titles and the done transition use the source id.
@@ -113,7 +114,7 @@ Dispatch: <the Dispatch: stamp of the brief of the worker that wrote this file l
 Updated: <ISO-8601 time of the worker's last write or wait check>
 Error: <only with Status: ERROR: the reason, as in the report's Reason: line>
 Branch: <branch>
-Base: <ref; a stacked unit: origin/<parent branch> at <sha>>
+Base: <ref; a stacked unit: origin/<parent branch> at <sha>; a merged start: merge of <branch>, <branch> at <sha>>
 Worktree: <absolute path, or main clone>
 
 ## Evidence

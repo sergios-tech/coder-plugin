@@ -17,7 +17,7 @@ Notes: <free-text notes verbatim, or none>
 
 | Unit | Title | Lane | Base | Route | Ship | Stack parent | Existing |
 |---|---|---|---|---|---|---|---|
-| <id> | <title> | <repo> | <ref> | <inline or plan> | <local, pr, merge, "asked", or pr (Draft forced: <reason>)> | <unit id or none> | <the unit's Existing: value: none, adopt <branch> <MR/PR, none or none (local)>, skip <reason> or done <reason>> |
+| <id> | <title> | <repo> | <ref> | <inline or plan> | <local, pr, merge, "asked", or pr (Draft forced: <reason>)> | <unit id, several joined with " + " for a merged start, or none> | <the unit's Existing: value: none, adopt <branch> <MR/PR, none or none (local)>, skip <reason> or done <reason>> |
 
 Splits: <one line per source item split by repository, `<source id> into <unit ids in split order>` (each unit depends on the one before it), or none>
 
@@ -25,7 +25,7 @@ Splits: <one line per source item split by repository, `<source id> into <unit i
 
 Skipped keys: <the adapter's `Skipped keys:` list (range keys that do not exist or are not visible), or none>
 
-<One line per unit that cannot start in this run: id, reason (cycle <ids>, ext:<id> not done, lane <name> has no local clone, lane <name> is never a lane, lane unknown, several integration branches: <names>, blocker in another lane that will not merge and that the profile gives no start on), or "none".>
+<One line per unit that cannot start in this run: id, reason (no checkable requirement, cycle <ids>, ext:<id> not done, lane <name> has no local clone, lane <name> is never a lane, lane unknown, several integration branches: <names>, blockers <ids> run side by side: needs ship=local or ship=merge, blocker in another lane that will not merge and that the profile gives no start on), or "none".>
 
 ## Order and serialization
 
@@ -39,6 +39,7 @@ Skipped keys: <the adapter's `Skipped keys:` list (range keys that do not exist 
 
 - recommendations: <on | off>. <On: every question and decision takes the recommended answer, logged; only hard stops stop. Off: a question the launch answers do not cover parks and is put to you.>
 - Plan route: <units>. Parallel: <n>. Dry run: <yes | no>.
+- Assumed criteria: <each unit whose text named no checkable result, with the results proposed for it, or none>. Approving the sheet makes them that unit's requirement. To change them, answer Revise with `<id>: <what must be true when it is done>`.
 - Open decisions of the plan: <each `D-<n>` with its question, its recommendation and the units that wait for it, or none>. Approving the sheet takes each recommendation. To decide otherwise, answer Revise with `D-<n>: <answer>`.
 - Steps that can't be undone: <each unit whose requirement asks to change a database schema, to migrate or delete data, or to remove files or features, with that step in its own words, or none>. Approving the sheet approves exactly these steps.
 - Permissions: the workers run in the background, where nobody answers a permission prompt. The session must allow the writes below, and the project's own commands, without asking.

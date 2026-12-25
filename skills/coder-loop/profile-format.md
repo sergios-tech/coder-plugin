@@ -23,7 +23,7 @@ A profile is one markdown file that holds every project-specific fact the engine
   - How a unit's base branch is chosen in its lane, including integration branches, with the read-only commands, and any not-ready reason the rule adds (`several integration branches: <names>`).
   - The branch name pattern.
   - The stacking rule: which blocker a unit may branch from, what its PR/MR targets, how far a stacked unit ships.
-  - Two same-lane blockers whose branches do not form a line (default: park, `Kind: report`).
+  - Several same-lane blockers whose branches do not form a line: at which ship levels the unit can start, and how (default: at `local` from a merge of their branches; at `merge` once all have merged; otherwise not ready, `blockers <ids> run side by side: needs ship=local or ship=merge`).
   - A blocker in another lane (default: the unit waits until that blocker is `MERGED` or done externally). A rule that lets the unit start earlier, on a blocker `SHIPPED` or `CI-PENDING` outside the merge set, keeps the unit out of the merge set (SKILL.md "Ready set").
   - A source field a rule reads that the adapter does not request on its own (default: none; such as Jira's `parent`). The adapter requests it (sources.md).
 - **`## Run folder`**
@@ -48,6 +48,7 @@ A profile is one markdown file that holds every project-specific fact the engine
   - The carry-over proof for a head the ship or merge step rewrites (a squash, a forge-side rebase), when one does.
   - The merge procedure: its lock, the ready write that takes a Draft PR/MR out of Draft, the method per lane, the pin to Head, and how a merge queue checks the base itself. The allowed side effects of a merge.
   - Pipeline status: the command, its terminal values and the green and red rule (default on GitHub: SKILL.md "CI-PENDING poll", every row `pass` or `skipping` green, any `fail` or `cancel` red), and the poll deadline (default: 120 minutes).
+  - The failed-check read: the command that prints the log of a failed check (default on GitHub: `gh run view <run id> --repo <owner/repo> --log-failed`).
   - The flaky rule and its retry write (default: none, so every red is real).
   - The PR/MR read for the conductor's evidence check and the worker's Draft and merged reads in the merge step (default on GitHub: `gh pr view <n> --repo <owner/repo> --json headRefOid,state,isDraft`).
   - The base-changes read for the conductor's instruction check at a green read (SKILL.md "CI-PENDING poll"): the files the base changed since the PR/MR's merge base, and when its list may be incomplete (default on GitHub: `gh api repos/<owner/repo>/compare/<Head sha>...<base branch> -q '.files[] | .filename, (.previous_filename // empty)'`, incomplete at 300 files).

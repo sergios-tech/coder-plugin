@@ -17,6 +17,9 @@ All notable changes to this project are listed here. The format follows
   failures.
 - **`coder-loop`**: works a batch of units unattended to branches, pull requests or merges after one
   approval, with a worker for each unit, and resumes in a new session.
+  A unit without a checkable result doesn't start. A failure is explained by `coder-debug` before it is repaired,
+  and a pull request says what was observed, how to undo the change and what it could break. At `ship=local`, a unit
+  that needs several others starts from a merge of their branches.
 - **`coder-ship-check`**: simplifies a change, verifies it and gives one summary before a commit.
 - **`coder-spec`**: turns an idea, a ticket or a conversation into a specification with numbered acceptance
   criteria. It asks only what the project can't answer, and with `--no-questions` it lists what it assumed.
