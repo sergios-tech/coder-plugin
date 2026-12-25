@@ -1,0 +1,2 @@
+# Phrases originality-check.py accepts: commands, file names, standard phrases.
+# One per line, each reviewed by a person. A line must hold the whole shared run.

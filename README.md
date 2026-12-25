@@ -36,7 +36,22 @@ In a headless run, reviewers still working ten minutes after the session's last 
 
 - `scripts/freeze-change.sh` captures the change for all three skills without touching the checkout or the index.
 - `scripts/git-read.sh` is git for reading only.
-- `tests/scripts.sh` tests both. They need bash 3.2 or newer and git, and work without the GNU tools that macOS lacks.
+
+They need bash 3.2 or newer and git, and work without the GNU tools that macOS lacks.
+
+## Checks
+
+`tests/all.sh` runs all of these. They also need Python 3.9 or newer.
+
+| Check | Fails when |
+|---|---|
+| `tests/check.sh` | a skill has the wrong form, or names a file or skill that does not exist |
+| `tests/leak-scan.py --commits` | a file or commit holds a private name, address, id or credential |
+| `tests/originality-check.py` | a file shares 12 or more words in a row with text by someone else |
+| `tests/scripts.sh` | one of the two scripts above misbehaves |
+| `tests/checks.sh` | one of the first three checks misses a planted example |
+
+The leak scan and the originality check each read a list from `~/.config/sergios-tech-plugin/`: `private-words.txt` and `third-party.txt`. The lists are not published. Without them, these two checks report that they were not complete.
 
 ## License
 
