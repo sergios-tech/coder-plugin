@@ -78,8 +78,10 @@ If there are none, drop E and say so in the report.
 Above 2000 `lines` or 40 `files`, one reader starts to skim. Then follow
 `${CLAUDE_PLUGIN_ROOT}/skills/coder-review/references/large-changes.md` for the plan.
 
-Write down the planned searchers, then start exactly those in one message, one call each. Nobody sees
-another's results. Wait for all answers; do not repeat their work meanwhile. The prompt:
+Write down the planned searchers, then start exactly those in one message, one call each. Give every
+agent call in this skill `run_in_background: false`. The calls still run side by side, but you get all
+answers in this turn; the permissions of this skill end with it. Nobody sees another's results. Do not
+repeat their work meanwhile. The prompt:
 
 ```text
 Search a code change for defects. You only search; someone else will judge what you find.

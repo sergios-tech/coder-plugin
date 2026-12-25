@@ -74,8 +74,9 @@ If no check can run after each edit, accept only edits plainly equivalent from t
 
 ## 3. Collect proposals
 
-Start read-only subagents together in one message. Each costs much the same however little it reads,
-so their number follows the size:
+Start read-only subagents together in one message, each call with `run_in_background: false`. They still
+run side by side, but you get all answers in this turn; the permissions of this skill end with it. Each
+agent costs much the same however little it reads, so their number follows the size:
 - **Small** (`lines` at most 300 and `files` at most 10): two. One searches the repository for
   *Already available* and *Right place*; one studies the new code for the other two viewpoints.
 - **Larger:** four, one viewpoint each.
