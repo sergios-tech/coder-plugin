@@ -82,6 +82,11 @@ git checkout -q --orphan author && git -c user.name=Acme commit -qm "Clean messa
 check "a private name as the author" "$(history --commits)" "1 private name"
 git checkout -q --orphan public && git -c user.email="jane.doe${at}company.com" commit -qm "Clean message" && git branch -qD author
 check "the author's own address is public" "$(history --commits)" "0 "
+printf 'acme\nwidget\tdocs/w.md b\n' > "$tmp/private.txt"; mkdir docs; echo widget > docs/w.md; echo widget > b; git add -A; git commit -qm "Name it where it is allowed"
+check "a name where it is allowed" "$(history --commits)" "0 "
+echo acme > b; check "another name there" "$(history)" "1 private name"
+echo fine > b; echo widget > docs/other.md; check "a name in another file" "$(history)" "1 private name"
+rm docs/other.md; git commit -qam "A widget"; check "an allowed name in a commit message" "$(history --commits)" "1 private name"
 cd "$tmp" || exit 1
 
 # ---- originality-check.py

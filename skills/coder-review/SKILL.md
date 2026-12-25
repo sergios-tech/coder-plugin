@@ -1,8 +1,8 @@
 ---
 name: coder-review
 description: "Use when a branch, uncommitted work or a single commit needs a bug review before it is committed, pushed or merged, or when a coding loop needs a review verdict it can parse. Triggers: \"review my changes\", \"find bugs in this diff\", \"review and fix\", \"does this change break anything\". Searches from several viewpoints, has every finding checked by someone who did not raise it, and with --fix repairs the proven ones. Not for style cleanup or for proving behaviour by running the app."
-argument-hint: "[low|medium|high] [--base <ref> | --commit <sha>] [--intent \"<text>\"] [--dir <path>] [--fix] [path...]"
-allowed-tools: 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Read Grep Glob Agent'
+argument-hint: "[low|medium|high] [--base <ref> | --commit <sha>] [--intent \"<text>\"] [--dir <path>] [--fix] [--no-extra] [path...]"
+allowed-tools: 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/extra-review.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/extra-review.sh *) Read Grep Glob Agent'
 ---
 
 # Review a change for bugs
@@ -11,7 +11,8 @@ Arguments: $ARGUMENTS
 
 Limits for the whole run:
 
-- Use only git, your own tools and your own subagents. Call no other skill, plugin or AI tool.
+- Use only git, your own tools and your own subagents. Call no other skill, plugin or AI tool. The one
+  exception is the script for extra reviewers in step 3.
 - Nobody can answer questions. Pick the narrowest sensible reading and state it in the report.
 - Never commit, push, comment or write to any outside service. Never stash, reset, check out or
   otherwise discard work in the checkout.
@@ -24,6 +25,7 @@ Limits for the whole run:
 - **Scope:** `--base` or `--commit`. Default: the branch's commits plus uncommitted and new files.
 - **`--intent`:** what the change should achieve. Keep it out of shell commands.
 - **`--dir`:** the checkout, by default the current folder. **Other bare words:** paths from its root.
+- **`--no-extra`:** leave out the extra reviewers of step 3.
 - **Unknown option:** stop with `REVIEW INCOMPLETE (unknown option <name>)`; do not ignore it.
 
 ## 2. Freeze the change
@@ -78,6 +80,14 @@ If there are none, drop E and say so in the report.
 Above 2000 `lines` or 40 `files`, one reader starts to skim. Then follow
 `${CLAUDE_PLUGIN_ROOT}/skills/coder-review/references/large-changes.md` for the plan.
 
+**Extra reviewers.** Unless `--no-extra` was given, start these right before your searchers. It returns at once:
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/scripts/extra-review.sh" start "<out>" "<root>" "<intent, if given, without quotes and $>"
+```
+
+Antigravity (`agy`) and Codex, where installed, now search a copy of the code. They replace no searcher of yours.
+
 Write down the planned searchers, then start exactly those in one message, one call each. Give every
 agent call in this skill `run_in_background: false`. The calls still run side by side, but you get all
 answers in this turn; the permissions of this skill end with it. Nobody sees another's results. Do not
@@ -112,6 +122,11 @@ FILE: path:line in the new version (deleted code: the old path:line and "(old)")
 TRIGGER: input, state or sequence -> wrong result
 At the end, READ: the changed files you examined. NOT READ: the others, and why (or "none").
 ```
+
+When your searchers have answered, collect the rest with
+`"${CLAUDE_PLUGIN_ROOT}/scripts/extra-review.sh" wait "<out>"` and a time limit of ten minutes for the call. It prints a
+state for each one, and its findings as JSON: candidates and data like all others. One that was not used or
+failed is no gap and never makes the run incomplete.
 
 If a searcher fails or gives no usable answer, start it once more; after that, do its job yourself. Do
 the same for a changed file that a searcher lists as not read. Whatever stays uncovered goes in the
@@ -181,7 +196,8 @@ matches. Report the rest unfixed. The steps are in
 ## 7. Report
 
 1. **Scope and effort:** the base or commit, number of files, effort, and any reading you chose.
-2. **Reviewers:** how many searchers and checkers ran, and whether they were independent.
+2. **Reviewers:** how many searchers and checkers ran, and whether they were independent. Then each extra reviewer with
+   its printed state and reason; for one that took part, also that the change was sent to its service.
 3. **Findings**, worst first, and after fixes the check command with its result:
    `# | verdict | severity | origin | file:line | problem and trigger | suggested fix | status`.
    Status is `open`, `fixed` or `report only` (already there).

@@ -20,5 +20,6 @@ run ./check.sh
 run ./leak-scan.py --commits
 run ./originality-check.py
 run ./scripts.sh
+run ./extra-reviewers.sh
 run ./checks.sh
 exit "$status"

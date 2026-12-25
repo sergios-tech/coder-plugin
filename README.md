@@ -36,6 +36,17 @@ By default the first three take the branch's commits since the default branch pl
 
 The agent `sergios-tech:task-executor` does one task from a list in a context of its own, proves it with a check, and returns a short summary. It never commits, and it leaves out a destructive step that the user has not approved.
 
+## Extra reviewers
+
+When Antigravity (`agy`) or Codex is installed and signed in, `coder-review` lets it search the change too. Its findings are checked like all others, and the report says who took part. None is needed, and one that is missing, fails or takes longer than nine minutes never holds up a review.
+
+**The change, and the code around it, then goes to the service of that tool.** To prevent this:
+
+- for one review: `--no-extra`;
+- for good: set the variable `CODER_REVIEW_EXTRA` to `off`, in your shell or in the `env` part of your settings or a project's settings. `CODER_REVIEW_EXTRA=codex` or `agy` allows only that one.
+
+Each tool gets a copy of the code in a temporary folder, may only read, and does not see the other variables of your session.
+
 ## Review effort
 
 | Effort | Who searches | Use it for |
@@ -71,6 +82,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/task-folder.sh` makes the folder for a new spec, plan or task list. `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table, and `scripts/check-plan.sh` does the same for a plan and its open decisions.
 - `scripts/loop-wait.sh` holds the waits and locks of a loop: a pull request's checks, a worker, a long job.
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.
+- `scripts/extra-review.sh` runs the extra reviewers of `coder-review` in the background, through `scripts/agy-review.sh` and `scripts/codex-review.sh`.
 - `scripts/break-check.sh` breaks the code for one test run, to see whether the tests notice, and puts it back byte for byte, also after an interrupt or a hang.
 - `scripts/repeat-run.sh` runs a command many times, side by side if wanted, and counts how often it fails and how long it takes.
 

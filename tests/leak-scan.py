@@ -11,7 +11,8 @@ The scan looks for email addresses, home folders, IP addresses, internal host
 names, ids, ticket keys and credentials, and for the names in a private list.
 That list is private itself, so it stays outside the repository. It holds one
 regular expression per line. Letter case does not matter, and "#" starts a
-comment line.
+comment line. After a tab, a line may name the files, separated by spaces, in
+which that name is allowed. A commit message is not one of them.
 
 Exit codes: 0 nothing found, 1 something found, 2 the scan was not complete
 (no private list, nothing to read), so its result means nothing.
@@ -69,8 +70,9 @@ def private_rules(path):
     rules = []
     for number, line in enumerate(path.read_text().splitlines(), 1):
         if line.strip() and not line.startswith("#"):
+            name, _, places = line.partition("\t")
             try:
-                rules.append(("private name", re.compile(line.strip(), re.I), None))
+                rules.append(("private name", re.compile(name.strip(), re.I), None, frozenset(places.split())))
             except re.error as error:
                 raise ValueError(f"{path}:{number}: {error}") from None
     if not rules:
@@ -78,8 +80,11 @@ def private_rules(path):
     return rules
 
 
-def leaks(text, rules):
-    for kind, pattern, fine in rules:
+def leaks(text, rules, name=None):
+    """name is the path of the file, from the root of the repository, that holds the text."""
+    for kind, pattern, fine, *places in rules:
+        if places and name in places[0]:
+            continue
         for match in pattern.finditer(text):
             if not (fine and fine(match)):
                 # A credential in a log would be a second leak.
@@ -118,23 +123,23 @@ def file_lines(path):
 
 
 def commit_lines():
-    """Yields (place, text, is_author) for every commit on every branch and tag."""
+    """Yields (place, text, is_author, file) for every commit on every branch and tag."""
     log = git("log", "--all", "--patch", "-m", "--root", "--no-color", "--no-ext-diff", "--no-textconv",
               "--format=%x01%h%n%an <%ae>%n%cn <%ce>%n%B%x02").decode(errors="replace")
     for entry in log.split("\x01")[1:]:
         head, _, patch = entry.partition("\x02")
         commit, author, committer, *message = head.split("\n")
         for who in {author, committer}:
-            yield f"commit {commit} author", who, True
+            yield f"commit {commit} author", who, True, None
         for line in message:
-            yield f"commit {commit} message", line, False
+            yield f"commit {commit} message", line, False, None
         name = ""
         for line in patch.split("\n"):
             if line.startswith("+++ "):
                 name = line[4:].removeprefix("b/")
-                yield f"commit {commit} {name}", name, False
+                yield f"commit {commit} {name}", name, False, name
             elif line.startswith("+"):
-                yield f"commit {commit} {name}", line[1:], False
+                yield f"commit {commit} {name}", line[1:], False, name
 
 
 def main():
@@ -161,14 +166,14 @@ def main():
     found = {}
     for path in files:
         for place, text in file_lines(path):
-            for kind, what in leaks(text, rules):
+            for kind, what in leaks(text, rules, shown(path)):
                 found.setdefault((place, kind, what))
     commits = 0
     if args.commits:
         commits = int(git("rev-list", "--all", "--count"))
-        for place, text, is_author in commit_lines():
+        for place, text, is_author, name in commit_lines():
             # The author's address is public by choice; a private name in it is not.
-            for kind, what in leaks(text, names if is_author else rules):
+            for kind, what in leaks(text, names if is_author else rules, name):
                 found.setdefault((place, kind, what))
 
     for place, kind, what in found:
