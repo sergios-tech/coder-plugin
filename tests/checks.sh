@@ -154,6 +154,15 @@ check "profile: a missing heading" "$("$here/check.sh" profile "$tmp/profile-2.m
 "$here/fixtures/make-repo.sh" "$tmp/calc" >/dev/null
 check "fixture repository passes its tests" "$(cd "$tmp/calc" && code python3 -B -m unittest)" 0
 check "fixture repository is clean" "$(git -C "$tmp/calc" status --porcelain)" ""
+for kind in wrong works flaky slow; do
+  "$here/fixtures/make-bug-repo.sh" "$kind" "$tmp/$kind" >/dev/null
+  check "bug repository passes its tests: $kind" "$(cd "$tmp/$kind" && code python3 -B -m unittest)" 0
+  check "bug repository is clean: $kind" "$(git -C "$tmp/$kind" status --porcelain)" ""
+done
+booking() { (cd "$1" && python3 -B -m ferry examples/monday.csv | sed -n 's/^3 Harbour School: //p'); }
+check "bug repository: the bug, no bug" "$(booking "$tmp/wrong") $(booking "$tmp/works")" "128.00 138.00"
+git -C "$tmp/wrong" checkout -q v1.0
+check "bug repository: the old version worked" "$(booking "$tmp/wrong")" 138.00
 
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]

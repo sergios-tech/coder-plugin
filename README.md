@@ -14,6 +14,7 @@ Skills that review, simplify and verify a code change in any language, turn what
 | `/sergios-tech:coder-tasks` | Turns findings, plan steps or a specification into a `TASKS.md` in which each task stands alone and names its proof. A table shows which task covers each acceptance criterion. | `TASKS WRITTEN` or `NONE` |
 | `/sergios-tech:coder-run-tasks` | Works through a task list: a fresh agent for each task, a check of its proof, and one commit. Goes on where it stopped after a cleared or closed session. | `TASKS DONE`, `STOPPED` or `NONE` |
 | `/sergios-tech:coder-tests` | Writes tests for behaviour that exists, or builds new behaviour test first. Breaks the code on purpose to show that each new test can fail, and puts it back. Reports the bugs its tests find. | `TESTS WRITTEN`, `FAIL` or `NONE` |
+| `/sergios-tech:coder-debug` | Finds out why something goes wrong: a wrong result, a failure that comes and goes, slow code, a red CI run. Shows the problem with a command first, then proves the cause by experiments on a copy. `--fix` repairs it and leaves a test. | `DEBUG FIXED`, `CAUSE`, `NOT REPRODUCED` or `UNSOLVED` |
 
 By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` pushes, opens pull requests or merges, and only in the forms that its launch sheet lists and you approve. Only `coder-loop` and `coder-run-tasks` commit.
 
@@ -30,6 +31,8 @@ By default the first three take the branch's commits since the default branch pl
 `coder-loop` first prints a launch sheet: the units, their order, the checks, every kind of write it will make, and each step that can't be undone. Nothing happens before you approve it. How far it goes is up to you: `ship=local` stays on local branches, `ship=pr` opens draft pull requests, `ship=merge` merges what is green. What it knows about a project comes from a profile; `profile=<file>` replaces the default one. The state of a run is in `~/.local/state/sergios-tech/loops/`, and `resume` goes on with it in a new session. A spec is first turned into a plan by `coder-plan`, and the plan's open decisions are on the launch sheet.
 
 `coder-tests` takes a behaviour, a file, a spec or a plan's unit, and without any text the change. Its tests check what a caller or user sees, so they survive a rewrite, and their expected values come from what is documented, not from what the code returns. When such a test fails, the bug is reported and existing code stays as it is.
+
+`coder-debug` takes a symptom, a failing command, a log file or an issue, and `--base <ref>` for a version that still worked. Without `--fix` no file of the project changes; with it, the repair and its test reach your checkout only after they passed on the copy. A cause counts as proven when one change there makes the problem go away and taking it back brings the problem back. What it can't reproduce it reports as such, with what is missing, and without a guess.
 
 The agent `sergios-tech:task-executor` does one task from a list in a context of its own, proves it with a check, and returns a short summary. It never commits, and it leaves out a destructive step that the user has not approved.
 
@@ -51,11 +54,12 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-simplify` may edit files and run the usual test, type check and lint commands. Those include `node`, `python3` and `npx`, so it runs the project's code too.
 - `coder-verify` may build and start the project.
 - `coder-tests` may write and edit files and run the same commands as `coder-simplify`, so it runs the project's code, also with a mistake put in on purpose.
+- `coder-debug` may do what `coder-verify` and `coder-tests` may, and read GitHub issues and CI logs. It runs the project's code, also older versions of it and versions changed for an experiment.
 - `coder-spec`, `coder-plan` and `coder-tasks` may read the project and write only to their own folder in `~/.local/state/`, and `coder-plan` also to that of a loop. With `--out` or `--dir`, the session itself must allow a write anywhere else. `coder-spec` and `coder-plan` may also read GitHub issues.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
 - `coder-loop` runs over many turns, with workers in the background, where nobody answers a permission prompt. The session must allow the writes on the launch sheet and the project's own commands without asking.
 
-Use `coder-simplify`, `coder-verify`, `coder-ship-check`, which runs both, and `coder-tests` only on code you would run yourself.
+Use `coder-simplify`, `coder-verify`, `coder-ship-check`, which runs both, `coder-tests` and `coder-debug` only on code you would run yourself.
 
 In a headless run, reviewers still working ten minutes after the session's last turn are stopped, and the session's error output names the setting that lifts this limit. Lift it for large changes.
 
@@ -68,6 +72,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/loop-wait.sh` holds the waits and locks of a loop: a pull request's checks, a worker, a long job.
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.
 - `scripts/break-check.sh` breaks the code for one test run, to see whether the tests notice, and puts it back byte for byte, also after an interrupt or a hang.
+- `scripts/repeat-run.sh` runs a command many times, side by side if wanted, and counts how often it fails and how long it takes.
 
 They need bash 3.2 or newer and git, and work without the GNU tools that macOS lacks.
 

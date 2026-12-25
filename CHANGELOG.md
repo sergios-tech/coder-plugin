@@ -28,6 +28,8 @@ All notable changes to this project are listed here. The format follows
   where it stopped after a cleared or closed session.
 - **`coder-tests`**: writes tests for behaviour that exists, or builds new behaviour test first. It breaks the
   code on purpose to show that each new test can fail, and reports the bugs its tests find.
+- **`coder-debug`**: finds out why something goes wrong, from a symptom, a failing command, a log or an issue. It
+  shows the problem first and proves the cause by experiments on a copy. `--fix` repairs it and leaves a test.
 - **`task-executor`**: an agent that does one task from a list in a context of its own, proves it with
   a check, and returns a short summary.
 - **`scripts/freeze-change.sh`** captures the change for the skills that judge one, and
@@ -39,5 +41,6 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.
 - **`scripts/break-check.sh`** breaks the code for one test run and puts it back byte for byte, also after an
   interrupt, a hang or a hard kill.
+- **`scripts/repeat-run.sh`** runs a command many times and counts how often it fails and how long it takes.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.

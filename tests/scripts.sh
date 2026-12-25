@@ -595,5 +595,34 @@ rm -f "$tmp/main"; "$SH" "$here/break-check.sh" --patch "$tmp/patch" -- sh -c 's
 wait_for "$tmp/main"; kill -KILL "$started"; wait "$started" 2>/dev/null; brk --restore > /dev/null
 check "stale: put back after a hard kill" "$(saw < "$tmp/seen") $(sh ./look | saw)" "$(sees evil -1) $(sees good 5)"
 
+# ---- repeat-run.sh
+cd "$tmp" || exit 1; mkdir rep
+rep() { "$SH" "$here/repeat-run.sh" "$@"; }
+judge() { local rc=0; rep "$@" > "$tmp/result" 2>&1 || rc=$?; echo "$rc $(tail -1 "$tmp/result")"; } # exit code and last line
+told() { grep -c "$1" "$tmp/result"; }
+check "repeat: once" "$(judge -- true) $(told '^exit 0: 1 of 1, middle time [0-9.]* s ')" "0 FAILED 0 of 1 runs 1"
+check "repeat: counts each exit code" "$(judge --times 12 -- sh -c 'case $((REPEAT_RUN % 4)) in 0) exit 1 ;; 1) exit 7 ;; esac') $(told '^exit 0: 6 of 12,') $(told '^exit 1: 3 of 12,') $(told '^exit 7: 3 of 12,')" "1 FAILED 6 of 12 runs 1 1 1"
+check "repeat: shows the first run of each kind" "$(judge --times 9 --parallel 3 -- sh -c 'echo "number $REPEAT_RUN"; [ "$REPEAT_RUN" -lt 7 ] || { echo late >&2; exit 1; }') $(grep -A 2 '^OUTPUT' "$tmp/result" | flat)" "1 FAILED 3 of 9 runs OUTPUT of run 1, exit 0, the end of it:;number 1;OUTPUT of run 7, exit 1, the end of it:;number 7;late"
+check "repeat: only the end of the output" "$(judge -- sh -c 'i=0; while [ $i -lt 200 ]; do i=$((i + 1)); echo "line $i"; done; printf end') $(told '^line') $(told '^end$')" "0 FAILED 0 of 1 runs 39 1"
+check "repeat: --dir and no input" "$(echo x | judge --dir rep -- sh -c 'pwd; [ -z "$(cat)" ]') $(told '/rep$')" "0 FAILED 0 of 1 runs 1"
+check "repeat: one after another" "$(judge --times 5 -- sh -c 'mkdir rep/one && sleep 0.1 && rmdir rep/one')" "0 FAILED 0 of 5 runs"
+check "repeat: side by side" "$(judge --times 3 --parallel 3 -- sh -c 'touch rep/here-$REPEAT_RUN; n=0; until [ -e rep/here-1 ] && [ -e rep/here-2 ] && [ -e rep/here-3 ]; do sleep 0.1; n=$((n + 1)); [ $n -lt 50 ] || exit 1; done')" "0 FAILED 0 of 3 runs"
+check "repeat: the middle time" "$(judge --times 3 -- sh -c 'sleep $((REPEAT_RUN / 2))') $(told '^exit 0: 3 of 3, middle time 1\.[0-9]* s (0\.[0-9]* to 1\.[0-9]*)$')" "0 FAILED 0 of 3 runs 1"
+check "repeat: a run that crashes" "$(judge -- sh -c 'kill -KILL $$') $(told '^exit 137: 1 of 1')" "1 FAILED 1 of 1 runs 1"
+check "repeat: a run that hangs" "$(judge --times 3 --each 1 -- sh -c '[ "$REPEAT_RUN" -ne 2 ] || { trap "" TERM; echo $$ > hung; while :; do sleep 1; done; }') $(told '^stopped after 1 s: 1 of 3') $(gone "$(cat hung)")" "1 FAILED 1 of 3 runs 1 gone"
+check "repeat: the time is over" "$(judge --times 3 --timeout 1 -- sh -c '[ "$REPEAT_RUN" -lt 2 ] || { echo $$ > hung; sleep 60; }') $(gone "$(cat hung)")" "3 FAILED 0 of 1 runs (2 of 3 not finished in 1 seconds) gone"
+check "repeat: the time is over after a failure" "$(judge --times 3 --timeout 1 -- sh -c '[ "$REPEAT_RUN" -ge 2 ] || exit 1; sleep 60')" "1 FAILED 1 of 1 runs (2 of 3 not finished in 1 seconds)"
+check "repeat: a process left behind is stopped" "$(judge -- sh -c 'sleep 60 & echo $! > child') $(gone "$(cat child)")" "0 FAILED 0 of 1 runs gone"
+check "repeat: an unknown command" "$(judge --times 3 -- no-such-command | cut -d : -f 1)" "2 NOT RUN"
+check "repeat: wrong calls" "$(code rep) $(code rep --) $(code rep --times 0 -- true) $(code rep --times x -- true) $(code rep --each 1s -- true) $(code rep --dir nope -- true) $(code rep --what -- true)" "2 2 2 2 2 2 2"
+set -m
+rm -f hung; "$SH" "$here/repeat-run.sh" --times 4 --parallel 2 -- sh -c 'echo $$ >> hung; sleep 60' > result 2>&1 & started=$!
+wait_for hung; sleep 0.3; kill -TERM "$started"; rc=0; wait "$started" 2>/dev/null || rc=$?
+check "repeat: interrupted" "$rc $(while read -r one; do gone "$one"; done < hung | flat)" "143 gone;gone"
+set +m
+check "repeat: leaves no folder" "$(find "$tmp" -maxdepth 1 -name 'repeat.*')" ""
+cd brk || exit 1; before=$(files); one_line add 1 'echo $(($1 + $2))' 'echo $(($1 - $2))'
+check "repeat: with a break in place" "$(BREAK_CHECK_PAUSE=0 brk --patch "$tmp/patch" -- "$SH" "$here/repeat-run.sh" --times 3 -- sh -c 'sh ./add 5 3 | grep -x 8' | grep -c '^FAILED 3 of 3 runs$') $([ "$(files)" = "$before" ] && echo same)" "1 same"
+
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]
