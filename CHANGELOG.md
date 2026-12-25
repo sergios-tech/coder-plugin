@@ -17,6 +17,8 @@ All notable changes to this project are listed here. The format follows
 - **`coder-loop`**: works a batch of units unattended to branches, pull requests or merges after one
   approval, with a worker for each unit, and resumes in a new session.
 - **`coder-ship-check`**: simplifies a change, verifies it and gives one summary before a commit.
+- **`coder-spec`**: turns an idea, a ticket or a conversation into a specification with numbered acceptance
+  criteria. It asks only what the project can't answer, and with `--no-questions` it lists what it assumed.
 - **`coder-tasks`**: turns findings, plan steps or a specification into a task list in which each task
   stands alone, names its proof, and shows which acceptance criterion it covers.
 - **`coder-run-tasks`**: works through a task list with a fresh agent and one commit per task, and goes on
@@ -26,7 +28,7 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/freeze-change.sh`** captures the change for the first three skills, and
   **`scripts/git-read.sh`** gives them git for reading only.
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
-- **`scripts/task-folder.sh`** makes the folder for a task list and never reuses one that is in use, and
+- **`scripts/task-folder.sh`** makes the folder for a spec or a task list and never reuses one that is in use, and
   **`scripts/check-tasks.sh`** checks a list before it is handed over.
 - **`scripts/loop-wait.sh`** holds the waits and locks of a loop.
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.

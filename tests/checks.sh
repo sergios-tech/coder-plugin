@@ -127,6 +127,7 @@ bad() { check "skill: $1" "$(form "$1" | grep -c "$2")" 1; check "skill: $1 fail
   skill other 'Text.' && bad other 'does not start with coder-'
   skill coder-renamed 'Text.' coder-old && bad coder-renamed 'differs from its folder'
   skill coder-described 'Text.' coder-described 'Tests things.' && bad coder-described 'Use when'
+  skill coder-asking 'Text.' coder-asking "$(printf 'Use when testing.\nallowed-tools: Read AskUserQuestion')" && bad coder-asking 'lists AskUserQuestion'
   skill coder-argument 'awk "{print $1}"' && bad coder-argument 'line 6 has a'
   skill coder-credit 'Co-Authored-''By: someone' && bad coder-credit 'banned text'
   skill coder-long "$(yes line | head -500)" && bad coder-long 'at most 500'

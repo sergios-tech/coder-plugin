@@ -2,7 +2,7 @@
 name: coder-tasks
 description: 'Use when findings, plan steps or a specification must become an ordered task list that can be worked through later, by someone else or after a cleared session. Triggers: "turn these into tasks", "make todos from the review", "break this spec into tasks", or a loop that needs a fix list. Writes a TASKS.md in which each task stands alone and names its proof, with a table that shows which task covers each acceptance criterion. It does not carry the tasks out.'
 argument-hint: "[findings, a file, or what to break down] [--dir <folder>]"
-allowed-tools: 'Read Grep Glob AskUserQuestion TaskCreate TaskUpdate TaskList TodoWrite Edit(~/.local/state/sergios-tech/tasks/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/check-tasks.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/check-tasks.sh *)'
+allowed-tools: 'Read Grep Glob TaskCreate TaskUpdate TaskList TodoWrite Edit(~/.local/state/sergios-tech/tasks/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/check-tasks.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/check-tasks.sh *)'
 ---
 
 # Turn work into a task list
@@ -79,6 +79,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/coder-tasks/references/format.md` and follow 
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" --dir <folder>          # with --dir
+"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" --dir <folder of the SPEC.md>   # the input is a SPEC.md outside the repository
 "${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words>     # otherwise
 ```
 

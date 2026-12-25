@@ -2,7 +2,7 @@
 name: coder-loop
 description: 'Use when a batch of coding units (a plan, a spec or PRD, a TASKS.md, GitHub issues or Jira tickets) should be worked unattended to branches, pull requests or merges after one launch approval, or when such a run must resume after a cleared context, a compaction or in a new session. Each unit is written, reviewed, verified and shipped by a worker of its own. With dry-run it only shows what it would do.'
 argument-hint: "<source> [profile=<path>] [recommendations] [ship=local|pr|merge] [merge=<units|all|none>] [plan=<units>] [parallel=<1-3>] [dry-run] [resume] [notes]"
-allowed-tools: 'Read Grep Glob Agent AskUserQuestion Edit(~/.local/state/sergios-tech/loops/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/loop-wait.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/loop-wait.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *)'
+allowed-tools: 'Read Grep Glob Agent Edit(~/.local/state/sergios-tech/loops/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/loop-wait.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/loop-wait.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *)'
 ---
 
 # coder-loop: the conductor

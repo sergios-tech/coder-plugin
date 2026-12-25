@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
-# Creates the folder for a new task list and prints its absolute path.
+# Creates the folder for a new task list or spec and prints its absolute path.
 #   task-folder.sh <name>           ~/.local/state/sergios-tech/tasks/<project>/<date>-<name>
 #   task-folder.sh --dir <folder>   that folder
 #
 # A folder that already holds a TASKS.md or a .tasks-state.md may be in use. Then the first free one of
-# <folder>-2, <folder>-3 and so on is taken. Exit 0: the folder is ready. 2: it could not be made.
+# <folder>-2, <folder>-3 and so on is taken. The same goes for one that holds a SPEC.md, except with --dir,
+# so that a task list can be put beside its spec. Exit 0: the folder is ready. 2: it could not be made.
 set -u
 
 usage() { echo "usage: task-folder.sh <name> | --dir <folder>" >&2; exit 2; }
 slug() { printf '%s' "$1" | LC_ALL=C tr '[:upper:]' '[:lower:]' | LC_ALL=C tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//'; }
 
+spec=SPEC.md
 case "${1-}" in
-  --dir) [ $# -eq 2 ] && [ -n "$2" ] || usage; folder=${2%/} ;;
+  --dir) [ $# -eq 2 ] && [ -n "$2" ] || usage; folder=${2%/} spec= ;;
   -* | '') usage ;;
   *)
     [ $# -eq 1 ] || usage
@@ -24,7 +26,7 @@ case "${1-}" in
 esac
 
 free=$folder n=1
-while [ -e "$free/TASKS.md" ] || [ -e "$free/.tasks-state.md" ]; do
+while [ -e "$free/TASKS.md" ] || [ -e "$free/.tasks-state.md" ] || { [ -n "$spec" ] && [ -e "$free/$spec" ]; }; do
   n=$((n + 1))
   free=$folder-$n
 done

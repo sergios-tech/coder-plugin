@@ -139,6 +139,11 @@ check "folder: ledger in use" "$(folder fix-the-review)" "$today-fix-the-review-
 check "folder: --dir" "$(folder --dir "$tmp/my run/")" "$tmp/my run"
 touch "$tmp/my run/TASKS.md"
 check "folder: --dir in use" "$(folder --dir "$tmp/my run")" "$tmp/my run-2"
+rm "$tmp/my run/TASKS.md" && touch "$tmp/my run/SPEC.md"
+check "folder: --dir puts a list beside a spec" "$(folder --dir "$tmp/my run")" "$tmp/my run"
+check "folder: new idea" "$(folder 'New idea')" "$today-new-idea"
+touch "$today-new-idea/SPEC.md"
+check "folder: a name never leads to a spec" "$(folder new-idea)" "$today-new-idea-2"
 check "folder: --dir, relative" "$(folder --dir lists/a)" "$tmp/My Shop/sub/lists/a"
 check "folder: outside a repository" "$(cd "$tmp/my run" && folder x)" "$tmp/user/.local/state/sergios-tech/tasks/my-run/$(date +%Y-%m-%d)-x"
 check "folder: no name" "$(code folder)" 2

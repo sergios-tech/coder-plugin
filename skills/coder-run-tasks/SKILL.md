@@ -2,7 +2,7 @@
 name: coder-run-tasks
 description: 'Use when a TASKS.md or another numbered task list must be worked through to the end, or when a run that stopped must go on. Triggers: "run the task list", "work through TASKS.md", "resume the tasks", "redo task 4", or a loop that has a fix list. Gives each task to a fresh agent, checks its proof, commits it, and keeps the progress on disk, so that a cleared or closed session loses nothing. It does not write the list (coder-tasks does) and never pushes.'
 argument-hint: "[list or folder] [task number] [--model <name>]"
-allowed-tools: 'Read Agent AskUserQuestion TaskCreate TaskUpdate TaskList TodoWrite Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-run.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-run.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *)'
+allowed-tools: 'Read Agent TaskCreate TaskUpdate TaskList TodoWrite Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-run.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-run.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *)'
 ---
 
 # Work through a task list

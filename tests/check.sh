@@ -41,7 +41,7 @@ failures = []
 
 # Files of the project a skill works on, and files a skill writes while it runs.
 PROJECT_FILES = {
-    "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "TASKS.md", "SKILL.md", "plan.md",
+    "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SPEC.md", "TASKS.md", "SKILL.md", "plan.md",
     "STATE.md", "UNITS.md", ".loop-state.md", ".tasks-state.md", "revisions.md",
 }
 
@@ -133,6 +133,9 @@ def check_header(skill_md, skill_dir, text):
     hidden = fm.get("disable-model-invocation", "").lower() == "true"
     if desc and not hidden and not desc.startswith("Use when"):
         fail(skill_md, 'description does not start with "Use when"')
+    # Pre-approving the question tool gains nothing, and some versions then answer it themselves, with nothing.
+    if "AskUserQuestion" in fm.get("allowed-tools", ""):
+        fail(skill_md, "allowed-tools lists AskUserQuestion")
 
 
 def check_text(path, body):
