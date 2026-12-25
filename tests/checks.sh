@@ -131,6 +131,18 @@ bad() { check "skill: $1" "$(form "$1" | grep -c "$2")" 1; check "skill: $1 fail
   skill coder-credit 'Co-Authored-''By: someone' && bad coder-credit 'banned text'
   skill coder-long "$(yes line | head -500)" && bad coder-long 'at most 500'
 }
+agent() { # file name, body, name, description
+  printf -- '---\nname: %s\ndescription: %s\n---\n\n%s\n' "${3-$1}" "${4-Does one thing.}" "$2" > "$plugin/agents/$1.md"
+  "$here/check.sh" agent "$plugin/agents/$1.md"
+}
+# shellcheck disable=SC2016
+{
+  check "agent: good" "$(agent worker 'Run `${CLAUDE_PLUGIN_ROOT}/scripts/run.sh`.')" "PASS $plugin/agents/worker.md"
+  check "agent: a missing file" "$(agent worker 'Run `${CLAUDE_PLUGIN_ROOT}/scripts/gone.sh`.' | grep -c 'gone.sh')" 1
+  check "agent: another name" "$(agent worker 'Text.' helper | grep -c 'differs from its file name')" 1
+  check "agent: no description" "$(agent worker 'Text.' worker '' | grep -c 'description missing')" 1
+  check "agent: a credit line" "$(agent worker 'Co-Authored-''By: someone' | grep -c 'banned text')" 1
+}
 headings='Lanes|Bases|Run folder|Stages|Review|Ship and merge|Done transition|Pre-approvable writes|Hard stops|Gate answers|House rules'
 printf '%s\n' "$headings" | tr '|' '\n' | sed 's/^/## /' > "$tmp/profile.md"
 check "profile: good" "$(code "$here/check.sh" profile "$tmp/profile.md")" 0

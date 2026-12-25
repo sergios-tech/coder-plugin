@@ -10,6 +10,8 @@ Skills that review, simplify and verify a code change in any language. They need
 
 By default each one takes the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. None of them commits, pushes or posts anything.
 
+The agent `sergios-tech:task-executor` does one task from a list in a context of its own, proves it with a check, and returns a short summary. It never commits, and it leaves out a destructive step that the user has not approved.
+
 ## Review effort
 
 | Effort | Who searches | Use it for |
@@ -45,7 +47,7 @@ They need bash 3.2 or newer and git, and work without the GNU tools that macOS l
 
 | Check | Fails when |
 |---|---|
-| `tests/check.sh` | a skill has the wrong form, or names a file or skill that does not exist |
+| `tests/check.sh` | a skill or agent has the wrong form, or names a file or skill that does not exist |
 | `tests/leak-scan.py --commits` | a file or commit holds a private name, address, id or credential |
 | `tests/originality-check.py` | a file shares 12 or more words in a row with text by someone else |
 | `tests/scripts.sh` | one of the two scripts above misbehaves |

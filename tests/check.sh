@@ -1,27 +1,34 @@
 #!/usr/bin/env bash
-# Checks the form of our skills and of coder-loop's profiles.
-#   tests/check.sh                         every skill and profile of this plugin
+# Checks the form of our skills, our agents and coder-loop's profiles.
+#   tests/check.sh                         everything in this plugin
 #   tests/check.sh skill <skill-dir>...
+#   tests/check.sh agent <agent.md>...
 #   tests/check.sh profile <profile.md>...
 # Exit 0 = every target passes; each failure prints "FAIL <file>: <rule>".
 set -u
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-usage() { echo "usage: check.sh [skill <skill-dir>... | profile <profile.md>...]" >&2; exit 2; }
+usage() { echo "usage: check.sh [skill <skill-dir>... | agent <agent.md>... | profile <profile.md>...]" >&2; exit 2; }
 
 if [ "$#" -eq 0 ]; then
-  status=0 profiles=0
-  "$0" skill "$root"/skills/*/ || status=1
+  status=0 skills=0 agents=0 profiles=0
+  for skill in "$root"/skills/*/; do
+    "$0" skill "$skill" || status=1
+    skills=$((skills + 1))
+  done
+  for agent in "$root"/agents/*.md; do
+    "$0" agent "$agent" || status=1
+    agents=$((agents + 1))
+  done
   for profile in "$root"/skills/*/profiles/*.md; do
     [ -e "$profile" ] || continue
     "$0" profile "$profile" || status=1
     profiles=$((profiles + 1))
   done
-  set -- "$root"/skills/*/
-  echo "$# skills and $profiles profiles checked"
+  echo "$skills skills, $agents agents and $profiles profiles checked"
   exit "$status"
 fi
-case "$1" in skill | profile) [ "$#" -gt 1 ] || usage ;; *) usage ;; esac
+case "$1" in skill | agent | profile) [ "$#" -gt 1 ] || usage ;; *) usage ;; esac
 
 exec python3 -I - "$@" <<'PYEOF'
 import json
@@ -128,6 +135,16 @@ def check_header(skill_md, skill_dir, text):
         fail(skill_md, 'description does not start with "Use when"')
 
 
+def check_text(path, body):
+    for number, line in enumerate(body.splitlines(), 1):
+        low = line.lower()
+        for word in BANNED:
+            if word.lower() in low and not any(marker in low for marker in MARKERS):
+                fail(path, "line %d contains banned text %r" % (number, word))
+    if re.search(r"@/|@~", body):
+        fail(path, "contains an @/ or @~ path reference")
+
+
 def check_references(path, body, skill_dir, names):
     """Every file and skill that a file of the skill names must exist."""
     root, plugin = plugin_of(skill_dir)
@@ -187,14 +204,25 @@ def check_skill(skill_dir):
     names = {os.path.basename(p) for p in files}
     for path in files:
         body = read_text(path)
-        for number, line in enumerate(body.splitlines(), 1):
-            low = line.lower()
-            for word in BANNED:
-                if word.lower() in low and not any(marker in low for marker in MARKERS):
-                    fail(path, "line %d contains banned text %r" % (number, word))
-        if re.search(r"@/|@~", body):
-            fail(path, "contains an @/ or @~ path reference")
+        check_text(path, body)
         check_references(path, body, skill_dir, names)
+
+
+def check_agent(path):
+    if not os.path.isfile(path):
+        fail(path, "missing")
+        return
+    body = read_text(path)
+    fm = parse_frontmatter(body)
+    if fm is None:
+        fail(path, "frontmatter does not parse")
+    else:
+        if fm.get("name", "") + ".md" != os.path.basename(path):
+            fail(path, "name %r differs from its file name" % fm.get("name", ""))
+        if not fm.get("description"):
+            fail(path, "description missing")
+    check_text(path, body)
+    check_references(path, body, os.path.dirname(os.path.abspath(path)), set())
 
 
 # ---------------------------------------------------------------- profile rule
@@ -221,7 +249,7 @@ def check_profile(path):
 
 for target in targets:
     before = len(failures)
-    check_skill(target) if mode == "skill" else check_profile(target)
+    {"skill": check_skill, "agent": check_agent, "profile": check_profile}[mode](target)
     if len(failures) == before:
         print("PASS %s" % target.rstrip("/"))
 
