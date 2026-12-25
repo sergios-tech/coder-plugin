@@ -630,5 +630,89 @@ check "hold: waits and says what to do" "$(SECONDS=0; hold 1 | cut -c 1-11; [ "$
 waited"
 check "hold: wrong calls" "$(code hold 0) $(code hold x) $(code hold 61) $(code hold 1 1)" "2 2 2 2"
 
+# ---- one-commit.sh
+one() { "$SH" "$here/one-commit.sh" "$@"; }
+last() { one "$@" > "$tmp/one" 2>&1 < "$tmp/message" || true; tail -n 1 "$tmp/one"; }
+said() { sed -n "s/^$1=//p" "$tmp/one"; }
+put() { echo "$2" > "$1" && git add -- "$1" && git commit -qm "$3"; } # file, content, message
+shop() { # a clone with a remote, and a branch `feat` with two commits
+  rm -rf "$tmp/one-remote" "$tmp/one-repo" "$tmp/one-other"
+  git init -q --bare "$tmp/one-remote" && git clone -q "$tmp/one-remote" "$tmp/one-repo" 2>/dev/null && cd "$tmp/one-repo" || exit 1
+  printf '1\n2\n3\n4\n5\n6\n7\n8\n9\n' > list; git add list; git commit -qm 'base'; git push -q origin main; git remote set-head origin main
+  git switch -qc feat; put a one 'add a'; put b two 'add b'
+}
+others() { git clone -q "$tmp/one-remote" "$tmp/one-other" && cd "$tmp/one-other" && git switch -q "$1" && put "$2" "$3" "$4" && git push -q origin "$1"; cd "$tmp/one-repo" || exit 1; } # branch, file, content, message
+printf 'Add a and b\n\nBecause.\n' > "$tmp/message"
+
+shop
+check "one: a level branch" "$(last check .) $(said behind) $(said ahead) $(said pushed)" "READY 0 2 never"
+check "one: nothing to rebase" "$(last rebase .)" "NOTHING (the branch is level with origin/main)"
+check "one: squash" "$(last squash .) $(said backup)" "SQUASHED backup/feat"
+check "one: proof" "$(last prove .) $(said commits) $(said tree)" "PROVED 1 clean"
+check "one: a first push needs no force" "$(said push | sed 's/.* push/push/')" "push --set-upstream origin feat"
+check "one: the message" "$(git log -1 --format=%B | flat)" "Add a and b;;Because.;"
+check "one: the backup holds the commits" "$(git log --format=%s backup/feat | flat)" "add b;add a;base"
+check "one: out of order" "$(code one squash . < "$tmp/message") $(code one continue .) $(code one abort .)" "2 2 2"
+
+git push -q -u origin feat; pushed=$(git rev-parse HEAD); put c three 'add c'
+check "one: a second round" "$(last check .) $(last squash .) $(said backup) $(last prove .)" "READY SQUASHED backup/feat-2 PROVED"
+check "one: the push is pinned to what was seen" "$(said push | sed 's/.* push/push/')" "push --force-with-lease=refs/heads/feat:$pushed origin feat"
+others feat z other 'from elsewhere'
+check "one: the pinned push is refused after another push" "$(eval "$(said push)" 2>&1 | grep -c 'stale info')" 1
+check "one: unseen commits on the remote" "$(last check .) $(said unseen | sed 's/^[^ ]* //')" "STOPPED (origin/feat has commits that were never in this checkout) test: from elsewhere"
+
+shop; git push -q -u origin feat; others main m new 'move main'; local=$(git rev-parse main)
+check "one: behind" "$(last check .) $(said behind)" "READY 1"
+check "one: behind, squash alone" "$(last squash .)" "STOPPED (the branch is 1 commits behind origin/main: rebase first, or use --stay-behind)"
+check "one: rebase" "$(last rebase .) $(said ahead) $(said compared)" "REBASED 2 same content as a merge of both sides"
+check "one: rebase, squash, proof" "$(last squash .) $(last prove .) $(said behind) $(cat m a b | flat)" "SQUASHED PROVED 0 new;one;two"
+check "one: the local base stays" "$(git rev-parse main)" "$local"
+check "one: rebased since the last push" "$(last check .)" "READY"
+shop; others main m new 'move main'
+check "one: stays behind if wanted" "$(last check .) $(last squash . --stay-behind) $(last prove .) $(said note)" "READY SQUASHED PROVED the branch stays 1 commits behind origin/main"
+
+shop; sed 's/5/five/' list > l && mv l list && git commit -qam 'five'; others main list '1' 'cut the list'; start=$(git rev-parse HEAD)
+check "one: conflict" "$(last check .) $(last rebase .) $(said conflict) $(said commit | sed 's/^[^ ]* //')" "READY CONFLICT list five"
+check "one: another start meanwhile" "$(last check .)" "STOPPED (another git operation is under way: rebase-merge)"
+check "one: go on with an open conflict" "$(last continue .) $(said conflict)" "CONFLICT list"
+check "one: markers left in the file" "$(last continue . list)" "STOPPED (conflict markers are still in list)"
+check "one: abort" "$(last abort .) $(git rev-parse HEAD) $(git status --porcelain)" "ABORTED $start "
+check "one: resolved" "$(last rebase .) $(printf '1\nfive\n' > list; last continue . list) $(last squash .) $(last prove .) $(flat < list)" "CONFLICT REBASED SQUASHED PROVED 1;five"
+
+shop; echo x >> a; check "one: a changed file" "$(last check .)" "STOPPED (uncommitted or new files: 1)"
+git checkout -q -- a; echo x > new; check "one: a new file" "$(last check .)" "STOPPED (uncommitted or new files: 1)"; rm new
+git switch -q main; check "one: the base itself" "$(last check .)" "STOPPED (main is the base itself)"
+git switch -q --detach feat; check "one: on no branch" "$(last check .)" "STOPPED (HEAD is on no branch)"
+git switch -qc empty main; check "one: nothing on the branch" "$(last check .)" "NOTHING (empty has no commit that origin/main lacks)"
+git switch -q feat; GIT_AUTHOR_NAME=Ann GIT_AUTHOR_EMAIL=ann@example.com put d four 'add d'
+check "one: commits by others" "$(last check .) $(said author)" "STOPPED (the branch holds commits by others) Ann <ann@example.com>"
+check "one: commits by others, allowed" "$(last check . --others-ok)" READY
+mv ../one-remote ../one-away; check "one: the remote can't be read" "$(last check .)" "STOPPED (origin can't be read)"; mv ../one-away ../one-remote
+check "one: another base" "$(git push -q origin main:release; last check . --base release --others-ok) $(said base)" "READY origin/release"
+check "one: no such base" "$(last check . --base nope --others-ok)" "STOPPED (origin has no branch nope, or it can't be read)"
+last check . --others-ok > /dev/null; put e five 'add e'; check "one: moved between the steps" "$(last squash .)" "STOPPED (the branch has moved since the last step)"
+
+shop; mkdir -p .git/hooks; printf '#!/bin/sh\necho no >&2; exit 1\n' > .git/hooks/pre-commit; chmod +x .git/hooks/pre-commit; tip=$(git rev-parse HEAD)
+check "one: a hook refuses" "$(last check .) $(last squash . | sed 's/;.*//') $(git rev-parse HEAD) $(git status --porcelain) $(git branch --list 'backup/*')" "READY STOPPED (git refused the commit, most likely a hook $tip  "
+printf '#!/bin/sh\necho hooked >> a; git add a\n' > .git/hooks/pre-commit
+check "one: a hook changes files" "$(last squash .) $(last prove . | sed 's/from .*/from/')" "SQUASHED NOT PROVED (the content differs from"
+
+shop; others main m new 'move main'; git fetch -q; git merge -q --no-ff --no-commit origin/main > /dev/null 2>&1; echo by hand > extra; git add extra; git commit -qm 'merge with a change of its own'; others2() { cd ../one-other && put n newer 'move again' && git push -q origin main; cd ../one-repo || exit 1; }; others2
+check "one: a merge with changes of its own" "$(last check .) $(said merges) $(last rebase . | sed 's/;.*//')" "READY 1 STOPPED (the rebase lost changes that a merge inside the branch had made"
+shop; others main m new 'move main'; git fetch -q; git merge -q --no-edit origin/main; put c three 'add c'
+check "one: a merge of the base, level" "$(last check .) $(said behind) $(said merges) $(last squash .) $(last prove .)" "READY 0 1 SQUASHED PROVED"
+
+shop; printf '\0\1\2' > bin; git mv list 'my list'; printf 'run\n' > tool; chmod +x tool; ln -s a link; git add -A; git commit -qm 'kinds of files'
+check "one: modes, a rename, a link, binary" "$(last check .) $(last squash .) $(last prove .) $(git diff --name-status -M main | cut -f1 | flat)" "READY SQUASHED PROVED A;A;A;A;R100;A"
+
+git remote remove origin
+check "one: no remote" "$(last check .) $(said base) $(said remote)" "READY main none"
+check "one: one commit already" "$(said ahead) $(last prove .) $(said push)" "1 PROVED "
+git worktree add -q ../one-tree -b side main; cd ../one-tree || exit 1; put s side 'side'
+check "one: in a worktree" "$(last check .) $(last squash .) $(last prove .)" "READY SQUASHED PROVED"
+check "one: wrong calls" "$(code one) $(code one check) $(code one what .) $(code one check "$tmp") $(code one check . --what) $(code one squash . none < "$tmp/message") $(code one squash . < /dev/null)" "2 2 2 2 2 2 2"
+cd ../one-repo && git switch -q main && put list changed 'change the list' && git switch -qc gone feat~1 2>/dev/null; git rm -q 'my list' 2>/dev/null || git rm -q list; git commit -qm 'delete the list'
+check "one: a file deleted here and changed there" "$(last check . --base main) $(last rebase .) $(rm -f list; last continue . list) $(last prove .)" "READY CONFLICT REBASED PROVED"
+
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]

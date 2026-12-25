@@ -15,8 +15,9 @@ Skills that review, simplify and verify a code change in any language, turn what
 | `/sergios-tech:coder-run-tasks` | Works through a task list: a fresh agent for each task, a check of its proof, and one commit. Goes on where it stopped after a cleared or closed session. | `TASKS DONE`, `STOPPED` or `NONE` |
 | `/sergios-tech:coder-tests` | Writes tests for behaviour that exists, or builds new behaviour test first. Breaks the code on purpose to show that each new test can fail, and puts it back. Reports the bugs its tests find. | `TESTS WRITTEN`, `FAIL` or `NONE` |
 | `/sergios-tech:coder-debug` | Finds out why something goes wrong: a wrong result, a failure that comes and goes, slow code, a red CI run. Shows the problem with a command first, then proves the cause by experiments on a copy. `--fix` repairs it and leaves a test. | `DEBUG FIXED`, `CAUSE`, `NOT REPRODUCED` or `UNSOLVED` |
+| `/sergios-tech:coder-commit` | Turns the commits of a branch into one on top of the current base: rebase, conflicts, the project's checks, squash, and a proof that the content is the same. Keeps a backup branch, and asks before every push. | `COMMIT DONE`, `STOPPED` or `NONE` |
 
-By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` pushes, opens pull requests or merges, and only in the forms that its launch sheet lists and you approve. Only `coder-loop` and `coder-run-tasks` commit.
+By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` opens pull requests or merges. It pushes only in the forms that its launch sheet lists and you approve, and `coder-commit` only after you said yes to that push. Only `coder-loop`, `coder-run-tasks` and `coder-commit` commit.
 
 `coder-ship-check` takes the uncommitted work if there is any, because that is what you are about to commit, and otherwise the branch.
 
@@ -67,6 +68,7 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-tests` may write and edit files and run the same commands as `coder-simplify`, so it runs the project's code, also with a mistake put in on purpose.
 - `coder-debug` may do what `coder-verify` and `coder-tests` may, and read GitHub issues and CI logs. It runs the project's code, also older versions of it and versions changed for an experiment.
 - `coder-spec`, `coder-plan` and `coder-tasks` may read the project and write only to their own folder in `~/.local/state/`, and `coder-plan` also to that of a loop. With `--out` or `--dir`, the session itself must allow a write anywhere else. `coder-spec` and `coder-plan` may also read GitHub issues.
+- `coder-commit` may edit files to resolve conflicts, rewrite the branch through `scripts/one-commit.sh`, and run the project's usual checks. A push is never pre-approved.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
 - In a session that asks before each command, the reviewers of `coder-review` read without asking. A checker asks once when it wants to run the changed code; if you decline, it judges by reading.
 - `coder-loop` runs over many turns, with workers in the background, where nobody answers a permission prompt. The session must allow the writes on the launch sheet and the project's own commands without asking.
@@ -85,6 +87,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.
 - `scripts/extra-review.sh` runs the extra reviewers of `coder-review` in the background, through `scripts/agy-review.sh` and `scripts/codex-review.sh`.
 - `scripts/hold-turn.sh` keeps a turn open for a moment while subagents work in the background, because a skill's permissions end with the turn.
+- `scripts/one-commit.sh` does the git work of `coder-commit`, one checked step at a time, and never pushes.
 - `scripts/break-check.sh` breaks the code for one test run, to see whether the tests notice, and puts it back byte for byte, also after an interrupt or a hang.
 - `scripts/repeat-run.sh` runs a command many times, side by side if wanted, and counts how often it fails and how long it takes.
 

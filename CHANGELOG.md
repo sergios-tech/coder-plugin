@@ -33,6 +33,8 @@ All notable changes to this project are listed here. The format follows
   code on purpose to show that each new test can fail, and reports the bugs its tests find.
 - **`coder-debug`**: finds out why something goes wrong, from a symptom, a failing command, a log or an issue. It
   shows the problem first and proves the cause by experiments on a copy. `--fix` repairs it and leaves a test.
+- **`coder-commit`**: turns a branch into one commit on its current base and proves that the content is the same.
+  It keeps a backup branch and asks before every push. **`scripts/one-commit.sh`** does the git work.
 - **`task-executor`**: an agent that does one task from a list in a context of its own, proves it with
   a check, and returns a short summary.
 - **`scripts/freeze-change.sh`** captures the change for the skills that judge one, and
