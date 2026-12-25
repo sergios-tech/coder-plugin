@@ -1,0 +1,10 @@
+{
+  "name": "sergios-tech",
+  "version": "0.1.0",
+  "description": "Review, simplify and verify a code change with nothing else installed: no other plugin, no second AI tool.",
+  "author": {
+    "name": "Sergio Jovanotti",
+    "url": "https://github.com/sergios-tech"
+  },
+  "license": "MIT"
+}

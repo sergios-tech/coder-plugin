@@ -1,0 +1,43 @@
+# sergios-tech
+
+Skills that review, simplify and verify a code change in any language. They need only `git` and the session's own tools: no other plugin and no second AI tool.
+
+| Skill | What it does | Last line of its report |
+|---|---|---|
+| `/sergios-tech:coder-review` | Searches the change for bugs from several viewpoints and has each finding checked independently. `--fix` repairs the proven ones. | `REVIEW PASS`, `FINDINGS`, `INCOMPLETE` or `SKIPPED` |
+| `/sergios-tech:coder-simplify` | Makes changed code easier to maintain without changing its behaviour. Undoes any edit that breaks a check. `--report` only proposes. | `SIMPLIFY DONE`, `CLEAN`, `PROPOSED` or `SKIPPED` |
+| `/sergios-tech:coder-verify` | Runs the product as its user would and reports what happened. `--fix` repairs failures. | `VERIFY PASS`, `FAIL` or `SKIPPED` |
+
+By default each one takes the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. None of them commits, pushes or posts anything.
+
+## Review effort
+
+| Effort | Who searches | Use it for |
+|---|---|---|
+| `low` | one searcher | a quick look |
+| `medium` (default) | one per viewpoint: new code, lost guarantees, connected code, security, and project rules and intent when given | every change |
+| `high` | as `medium`, then one more for what they missed | risky changes |
+
+Changes above 2,000 lines or 40 files are split into groups. At every effort, someone who did not raise a finding checks it.
+
+## Permissions
+
+Each skill pre-approves what it always needs, so it can start in a session that asks before running commands.
+
+- `coder-review` is pre-approved only to read. Its git access goes through `scripts/git-read.sh`, which refuses the git options that write files or run programs. With `--fix`, the session itself must allow edits. Where the session lets it, it also runs the changed code on a copy to test a finding; otherwise findings are judged by reading.
+- `coder-simplify` may edit files and run the usual test, type check and lint commands. Those include `node`, `python3` and `npx`, so it runs the project's code too.
+- `coder-verify` may build and start the project.
+
+Use the last two only on code you would run yourself.
+
+In a headless run, reviewers still working ten minutes after the session's last turn are stopped, and the session's error output names the setting that lifts this limit. Lift it for large changes.
+
+## Scripts
+
+- `scripts/freeze-change.sh` captures the change for all three skills without touching the checkout or the index.
+- `scripts/git-read.sh` is git for reading only.
+- `tests/scripts.sh` tests both. They need bash 3.2 or newer and git, and work without the GNU tools that macOS lacks.
+
+## License
+
+[MIT](LICENSE)
