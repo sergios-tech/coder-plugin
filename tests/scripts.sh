@@ -157,7 +157,8 @@ ours=$project/.claude
 skill_in "$ours" here; skill_in "$ours" both; skill_in "$project/node_modules/x" hidden
 skill_in "$tool" both; skill_in "$tool" mine; skill_in "$home/.other" mine; skill_in "$home/.other" theirs
 skill_in "$tool/plugins/cache/shop/tools/1.0" run; skill_in "$tool/plugins/cache/shop/tools/2.0" run
-touch -t 202001010000 "$tool/plugins/cache/shop/tools/1.0/skills/run/SKILL.md"
+skill_in "$tool/plugins/cache/shop/tools/3.0" run
+touch -t 202001010000 "$tool/plugins/cache/shop/tools/"[13].0/skills/run/SKILL.md
 skill_in "$home/.other/plugins/tools" run; skill_in "$home/.config/third/plugins/tools" only
 check "find: in the project" "$(seek "$project" here)" "$ours/skills/here/SKILL.md"
 check "find: the project before the user" "$(seek "$project" both)" "$ours/skills/both/SKILL.md"
@@ -180,7 +181,7 @@ work=$(cd "$tmp" && pwd -P)/work
 run() { "$SH" "$here/task-run.sh" "$@"; }
 flat() { tr '\n' ';' | sed 's/;$//'; }
 new_run() { # list text -> a fresh repository $work/repo and a list in $work/run
-  rm -rf "$work"; mkdir -p "$work/repo/src" "$work/run"; cd "$work/repo" || exit 1
+  cd "$tmp" || exit 1; rm -rf "$work"; mkdir -p "$work/repo/src" "$work/run"; cd "$work/repo" || exit 1
   git init -q; echo a > a; echo b > src/b; echo mine > mine; git add -A; git commit -qm start; git checkout -qb feat
   echo changed >> mine
   printf '# Work\n\nRepository: `%s`\nChecks: `make test`\n\n%b' "$work/repo" "$1" > "$work/run/TASKS.md"
@@ -309,6 +310,87 @@ check "open: no list" "$(code run open "$work/nope")" 2
 printf -- '- [ ] A\n' > run/TASKS.md
 check "open: tasks without numbers" "$(code run open run)" 3
 check "unknown command" "$(code run push run)" 2
+
+# ---- loop-wait.sh
+export LOOP_WAIT_SECONDS=0.05 LOOP_WAIT_CALL_SECONDS=1
+waits() { "$SH" "$here/loop-wait.sh" "$@"; }
+loop=$tmp/loop; mkdir -p "$loop/A" "$tmp/bin"; state=$loop/A/STATE.md; cd "$tmp" || exit 1
+# A stand-in for gh: each call to "pr checks" prints the next of the files 1, 2, 3 and so on, then the last again.
+export GH=$tmp/gh
+printf '%s\n' '#!/bin/sh' 'case "$2" in view) cat "$GH/mergeable"; exit ;; esac' 'n=$(($(cat "$GH/n") + 1)); echo $n > "$GH/n"' \
+  'while [ "$n" -gt 1 ] && [ ! -f "$GH/$n" ]; do n=$((n - 1)); done; cat "$GH/$n"' > "$tmp/bin/gh"; chmod +x "$tmp/bin/gh"
+polled() { # mergeable, answers... -> the result line and the number of reads
+  rm -rf "$GH"; mkdir "$GH"; echo 0 > "$GH/n"; echo "$1" > "$GH/mergeable"; shift
+  local n=0 answer; for answer in "$@"; do n=$((n + 1)); printf '%b' "$answer" > "$GH/$n"; done
+  echo "$(PATH=$tmp/bin:$PATH waits ci A o/r 7 1 | head -1), $(cat "$GH/n") reads"
+}
+check "ci: green after pending" "$(polled MERGEABLE 'a\tpending\n' 'a\tpass\nb\tskipping\n')" "CI-POLL A terminal, 2 reads"
+check "ci: red, even in conflict" "$(polled CONFLICTING 'a\tpass\nb\tfail\n')" "CI-POLL A terminal, 1 reads"
+check "ci: cancelled is red" "$(polled UNKNOWN 'a\tcancel\n')" "CI-POLL A terminal, 1 reads"
+check "ci: conflict" "$(polled CONFLICTING 'a\tpass\n')" "CI-POLL A conflict, 1 reads"
+check "ci: all skipped" "$(polled MERGEABLE 'a\tskipping\nb\tskipping\n')" "CI-POLL A skipped, 1 reads"
+check "ci: no checks, read twice" "$(polled MERGEABLE 'no checks reported on the branch\n')" "CI-POLL A no-checks, 2 reads"
+check "ci: three errors" "$(polled MERGEABLE 'HTTP 502\n')" "CI-POLL A error, 3 reads"
+check "ci: errors in between don't add up" "$(polled MERGEABLE 'HTTP 502\n' 'HTTP 502\n' 'a\tpending\n' 'HTTP 502\n' 'HTTP 502\n' 'a\tpass\n')" "CI-POLL A terminal, 6 reads"
+(sleep 0.6; echo MERGEABLE > "$GH/mergeable") &
+check "ci: waits while GitHub still works out whether it can merge" "$(polled UNKNOWN 'a\tpass\n' | sed 's/, 1 reads/, too early/; s/, [0-9]* reads//')" "CI-POLL A terminal"
+polled MERGEABLE 'a\tpass\n' > /dev/null
+check "ci: rows are printed" "$(PATH=$tmp/bin:$PATH waits ci A o/r 7 1 | tail -1)" "a	pass"
+check "ci: timeout" "$(PATH=$tmp/bin:$PATH waits ci A o/r 7 0)" "CI-POLL A timeout"
+
+stamp=$(date -u +%Y-%m-%dT%H:%M:%SZ) old=2020-01-01T00:00:00Z
+is() { printf '# A\n\nStatus: %s\nDispatch: %s\nUpdated: never\n\nUpdated: a later line\n' "$1" "$2" > "$state"; }
+is SHIPPED "$stamp"; check "worker: done" "$(waits worker A w1 "$stamp" "$loop/A")" "WORKER-DONE A w1 SHIPPED"
+is SHIPPED "$old"; touch -t 202001010000 "$state" "$loop/A"
+check "worker: an older worker's status doesn't count" "$(waits worker A w1 2021-01-01T00:00:00Z "$loop/A")" "WORKER-STALE A w1"
+is RUNNING "$old"; (sleep 1; is PARKED "$old") &
+check "worker: still running, then done" "$(waits worker A w1 "$old" "$loop/A")" "WORKER-DONE A w1 PARKED"
+touch -t 202001010000 "$state" "$loop/A"; is RUNNING "$old"; touch -t 202001010000 "$state" "$loop/A"; mkdir -p "$loop/wt"; echo x > "$loop/wt/new"
+(sleep 1; touch -t 202001010000 "$loop/wt/new" "$loop/wt") &
+check "worker: a change in its worktree is a sign of life" "$(s=$(date +%s); waits worker A w1 "$old" "$loop/A" "$loop/wt"; [ $(($(date +%s) - s)) -ge 1 ] && echo waited)" "WORKER-STALE A w1
+waited"
+check "worker: bad time" "$(code waits worker A w1 yesterday-ish "$loop/A")" 2
+
+is RUNNING "$stamp"; waits beat "$state"
+check "beat: one line" "$(grep -c '^Updated: 20' "$state") $(grep -c 'a later line' "$state")" "1 1"
+sleep 30 & echo $! > "$tmp/pid"
+is RUNNING "$stamp"
+check "job: running, and says that the worker is alive" "$(waits job "$tmp/pid" "$state"; echo $?; grep -c '^Updated: 20' "$state")" "JOB running
+3
+1"
+kill "$(cat "$tmp/pid")"; wait "$(cat "$tmp/pid")" 2>/dev/null
+check "job: ended" "$(waits job "$tmp/pid" "$state")" "JOB ended"
+check "job: no number" "$(code waits job "$tmp/none" "$state")" 2
+
+check "lock: taken" "$(waits lock "$loop" verify A "$state") $(cut -d ' ' -f 1 "$loop/locks/verify/owner")" "LOCK taken A"
+check "lock: again by its owner" "$(waits lock "$loop" verify A "$state")" "LOCK taken"
+is RUNNING "$stamp"
+check "lock: held by another" "$(waits lock "$loop" verify B "$state" | sed 's/ 20.*//'; grep -c '^Updated: 20' "$state")" "LOCK waiting: verify is held by A
+1"
+check "lock: waiting says so in its exit code" "$(code waits lock "$loop" verify B "$state")" 3
+echo 0 > "$loop/B/.waits-for-verify"
+check "lock: the limit counts over several calls" "$(code waits lock "$loop" verify B "$state" 5)" 4
+check "unlock: not by another" "$(waits unlock "$loop" verify B | sed 's/ 20.*//') $([ -d "$loop/locks/verify" ] && echo held)" "LOCK not yours: A held"
+(sleep 0.5; "$SH" "$here/loop-wait.sh" unlock "$loop" verify A > /dev/null) &
+check "lock: free after waiting" "$(LOOP_WAIT_CALL_SECONDS=20 waits lock "$loop" verify B "$state")" "LOCK taken"
+wait
+waits lock "$loop" merge C "$state" > /dev/null; waits conductor "$loop" > /dev/null
+check "sweep: only locks of units that don't run" "$(waits sweep "$loop" B) $(cd "$loop/locks" && echo *)" "SWEPT merge of C conductor verify"
+
+rm -r "$loop/locks/conductor"
+check "conductor: taken, then yours" "$(waits conductor "$loop"; waits conductor "$loop")" "CONDUCTOR taken
+CONDUCTOR yours"
+sleep 30 & other=$!
+# shellcheck disable=SC1090
+start=$(if [ -r "/proc/$other/stat" ]; then sed 's/.*) //' "/proc/$other/stat" | cut -d ' ' -f 20; else ps -o lstart= -p "$other" | tr -s ' ' '_'; fi)
+echo "pid=$other start=$start since=x" > "$loop/locks/conductor/owner"
+check "conductor: busy" "$(waits conductor "$loop"; echo $?)" "CONDUCTOR busy $other
+3"
+echo "pid=$other start=another since=x" > "$loop/locks/conductor/owner"
+check "conductor: the number belongs to another process now" "$(waits conductor "$loop")" "CONDUCTOR taken-over"
+echo "pid=$other start=$start since=x" > "$loop/locks/conductor/owner"; kill "$other"; wait "$other" 2>/dev/null
+check "conductor: owner is gone" "$(waits conductor "$loop")" "CONDUCTOR taken-over"
+check "loop-wait: unknown command" "$(code waits push)" 2
 
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]

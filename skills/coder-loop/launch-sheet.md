@@ -1,0 +1,83 @@
+# Launch sheet
+
+The launch step writes `<run folder>/launch-sheet.md` from the template below, prints it in full in the reply, then asks the two questions below in one AskUserQuestion call. The approval covers the writes the sheet lists and nothing else, so the sheet is complete before the question: fill every placeholder from `UNITS.md`, the profile and the arguments; leave none.
+
+## Template
+
+````markdown
+# Launch sheet: <run name>
+
+Source: <source as given>
+Profile: <absolute path>
+Run folder: <absolute path>
+Switches: <as given>
+Notes: <free-text notes verbatim, or none>
+
+## Units
+
+| Unit | Title | Lane | Base | Route | Ship | Stack parent | Existing |
+|---|---|---|---|---|---|---|---|
+| <id> | <title> | <repo> | <ref> | <inline or plan> | <local, pr, merge, "asked", or pr (Draft forced: <reason>)> | <unit id or none> | <the unit's Existing: value: none, adopt <branch> <MR/PR, none or none (local)>, skip <reason> or done <reason>> |
+
+Splits: <one line per source item split by repository, `<source id> into <unit ids in split order>` (each unit depends on the one before it), or none>
+
+## Not ready
+
+Skipped keys: <the adapter's `Skipped keys:` list (range keys that do not exist or are not visible), or none>
+
+<One line per unit that cannot start in this run: id, reason (cycle <ids>, ext:<id> not done, lane <name> has no local clone, lane <name> is never a lane, lane unknown, several integration branches: <names>, blocker in another lane that will not merge and that the profile gives no start on), or "none".>
+
+## Order and serialization
+
+- Ready at start: <ids>. Dispatch order: <ids>. Concurrent workers: <parallel>.
+- Same-lane rule: <the profile's: what runs together, what waits>.
+- Merges: <serialized per target branch, lock names>.
+- Locks: <profile locks, each with the stages, steps or runs that hold it and its wait limit, or none>.
+- Profile items: <what the profile asks this section to show (such as each lane's main clone with its checked-out branch and its uncommitted files), or none>.
+
+## Policy
+
+- recommendations: <on | off>. <On: every question and decision takes the recommended answer, logged; only hard stops stop. Off: a question the launch answers do not cover parks and is put to you.>
+- Plan route: <units>. Parallel: <n>. Dry run: <yes | no>.
+- Steps that can't be undone: <each unit whose requirement asks to change a database schema, to migrate or delete data, or to remove files or features, with that step in its own words, or none>. Approving the sheet approves exactly these steps.
+- Permissions: the workers run in the background, where nobody answers a permission prompt. The session must allow the writes below, and the project's own commands, without asking.
+
+## Stages
+
+<The profile's stage table as numbered lines: stage, what runs, pass condition. Then the repository-level gate commands detected at the base ref, per lane, or "none detected"; a worker adds per-package gates for the files its unit changes at stage 5. Then, per lane, the CI steps those gates do not cover, each marked `CI only` (or "CI only: none"), with the line: "Not run locally; answer Revise with `gate <lane>: <command>` to make one a gate.">
+
+## Writes
+
+<The profile's Pre-approvable writes, as exact command forms, grouped: every level / pr and merge / merge only. Mark each group "applies" or "does not apply" once the ship level is answered; before that list all.>
+
+Merge method per lane: <method>. Done transition: <the profile's, per source, or none>.
+
+## Hard stops
+
+<The profile's hard stops, verbatim. These park the unit whatever the answers.>
+````
+
+## The question call
+
+One AskUserQuestion call, questions in this order. Omit question 1 when a switch or the profile fixes the ship level, or when the profile allows only one level for every unit's lane (say `local` because no lane has an `origin`), and record `Q1: fixed: <switch or profile section, with the reason>` instead.
+
+1. Ship level.
+   - header: `Ship level`; multiSelect: false
+   - question: `How far should each unit ship? Sheet: <absolute path of launch-sheet.md>`
+   - options, labels exactly:
+     - `local`: the branch stays local; nothing is pushed.
+     - `pr`: push the branch and open a Draft PR/MR; stop there.
+     - `merge`: as `pr`, then merge on green for every unit not stacked, not on `skip` and not kept Draft by the profile (the sheet's Ship column names those), within the `merge=` units when that switch is given. To limit it, answer through Other with `merge <id>[, <id>...]`: the listed units merge, the rest ship at `pr`.
+2. Approval.
+   - header: `Launch`; multiSelect: false
+   - question: `Approve the launch sheet at <absolute path of launch-sheet.md>?`
+   - options, labels exactly:
+     - `Approve`: the sheet's writes are approved; the run starts.
+     - `Revise`: name the change through Other; the sheet is rebuilt and asked again.
+     - `Cancel`: stop; nothing is written outside the run folder.
+
+After the answers:
+
+- Append an `At: <current ISO-8601 time>` line and both answers verbatim to the `Launch answers:` block of `.loop-state.md`, for every answer (Approve, Revise or Cancel); a call that returns no answer appends nothing (SKILL.md launch step 5). On `Approve`, the Approve bullet of SKILL.md launch step 5 recomputes the merge set and the stack parents, rewrites the sheet's Ship and Stack parent columns, and sets `Approved at:`, `Switches:` and the `## Approved writes` block.
+- `Revise` picked with no Other text: reply asking what to change and wait. Apply the change as the Revise bullet of SKILL.md launch step 5 says (it records the change in `<run folder>/revisions.md` and re-runs launch steps 3–4), then ask again; each round appends its pair.
+- `Cancel`: record it, report the run as cancelled, stop.

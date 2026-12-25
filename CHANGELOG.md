@@ -14,6 +14,8 @@ All notable changes to this project are listed here. The format follows
   undoes any edit that breaks a check.
 - **`coder-verify`**: runs the product as its user would and reports what happened. `--fix` repairs
   failures.
+- **`coder-loop`**: works a batch of units unattended to branches, pull requests or merges after one
+  approval, with a worker for each unit, and resumes in a new session.
 - **`coder-ship-check`**: simplifies a change, verifies it and gives one summary before a commit.
 - **`coder-tasks`**: turns findings, plan steps or a specification into a task list in which each task
   stands alone, names its proof, and shows which acceptance criterion it covers.
@@ -26,6 +28,7 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
 - **`scripts/task-folder.sh`** makes the folder for a task list and never reuses one that is in use, and
   **`scripts/check-tasks.sh`** checks a list before it is handed over.
+- **`scripts/loop-wait.sh`** holds the waits and locks of a loop.
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.

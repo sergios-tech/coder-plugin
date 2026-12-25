@@ -1,23 +1,26 @@
 # sergios-tech
 
-Skills that review, simplify and verify a code change in any language, turn what is left to do into a task list, and work through that list. They need only `git` and the session's own tools: no other plugin and no second AI tool.
+Skills that review, simplify and verify a code change in any language, turn what is left to do into a task list, work through that list, and run whole batches of work unattended. They need only `git` and the session's own tools: no other plugin and no second AI tool.
 
 | Skill | What it does | Last line of its report |
 |---|---|---|
 | `/sergios-tech:coder-review` | Searches the change for bugs from several viewpoints and has each finding checked independently. `--fix` repairs the proven ones. | `REVIEW PASS`, `FINDINGS`, `INCOMPLETE` or `SKIPPED` |
 | `/sergios-tech:coder-simplify` | Makes changed code easier to maintain without changing its behaviour. Undoes any edit that breaks a check. `--report` only proposes. | `SIMPLIFY DONE`, `CLEAN`, `PROPOSED` or `SKIPPED` |
 | `/sergios-tech:coder-verify` | Runs the product as its user would and reports what happened. `--fix` repairs failures. | `VERIFY PASS`, `FAIL` or `SKIPPED` |
+| `/sergios-tech:coder-loop` | Works a plan, a spec, a task list, GitHub issues or Jira tickets unattended to branches, pull requests or merges, after one approval. Each unit gets a worker that writes, reviews, verifies and ships it. `dry-run` only shows the plan. | a report on every unit |
 | `/sergios-tech:coder-ship-check` | Simplifies the change, then verifies it with repairs, and gives one summary before you commit. `--report` changes nothing. | the last line of `coder-verify` |
 | `/sergios-tech:coder-tasks` | Turns findings, plan steps or a specification into a `TASKS.md` in which each task stands alone and names its proof. A table shows which task covers each acceptance criterion. | `TASKS WRITTEN` or `NONE` |
 | `/sergios-tech:coder-run-tasks` | Works through a task list: a fresh agent for each task, a check of its proof, and one commit. Goes on where it stopped after a cleared or closed session. | `TASKS DONE`, `STOPPED` or `NONE` |
 
-By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. None of the skills pushes or posts anything, and only `coder-run-tasks` commits.
+By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` pushes, opens pull requests or merges, and only in the forms that its launch sheet lists and you approve. Only `coder-loop` and `coder-run-tasks` commit.
 
 `coder-ship-check` takes the uncommitted work if there is any, because that is what you are about to commit, and otherwise the branch.
 
 `coder-tasks` writes its list to `~/.local/state/sergios-tech/tasks/`, or to the folder given with `--dir`. It never overwrites a list, and it marks each step that needs your approval, such as deleting data.
 
 `coder-run-tasks` asks its questions before the first task, so you can leave it alone afterwards. It commits only the files of the task at hand, never a file that you had changed before the run. A task that fails twice is taken out of the working tree and kept as a patch beside the list. Its progress is in `.tasks-state.md`, next to the list or, for a list inside a repository, in `~/.local/state/sergios-tech/tasks/`.
+
+`coder-loop` first prints a launch sheet: the units, their order, the checks, every kind of write it will make, and each step that can't be undone. Nothing happens before you approve it. How far it goes is up to you: `ship=local` stays on local branches, `ship=pr` opens draft pull requests, `ship=merge` merges what is green. What it knows about a project comes from a profile; `profile=<file>` replaces the default one. The state of a run is in `~/.local/state/sergios-tech/loops/`, and `resume` goes on with it in a new session. Planning a spec uses the skill `superpowers:writing-plans` if it is installed.
 
 The agent `sergios-tech:task-executor` does one task from a list in a context of its own, proves it with a check, and returns a short summary. It never commits, and it leaves out a destructive step that the user has not approved.
 
@@ -40,6 +43,7 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-verify` may build and start the project.
 - `coder-tasks` may read the project and write only to its own folder in `~/.local/state/`. With `--dir`, the session itself must allow the write.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
+- `coder-loop` runs over many turns, with workers in the background, where nobody answers a permission prompt. The session must allow the writes on the launch sheet and the project's own commands without asking.
 
 Use `coder-simplify`, `coder-verify` and `coder-ship-check`, which runs both, only on code you would run yourself.
 
@@ -51,6 +55,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/git-read.sh` is git for reading only.
 - `scripts/find-skill.sh` finds a skill by name, so that a recipe or a task can refer to one.
 - `scripts/task-folder.sh` makes the folder for a new task list, and `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table.
+- `scripts/loop-wait.sh` holds the waits and locks of a loop: a pull request's checks, a worker, a long job.
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.
 
 They need bash 3.2 or newer and git, and work without the GNU tools that macOS lacks.
