@@ -2,7 +2,7 @@
 name: coder-simplify
 description: Use when code that was just written or changed works but should be easier to maintain before a commit or merge - "simplify this change", "clean up the diff", "reduce the duplication I added", "is there an existing helper for this", or the cleanup step of an unattended coding loop. Edits only the changed code, keeps behaviour the same, runs the project's quick checks after each edit and undoes an edit that breaks one. With --report it only lists proposals. Not for finding bugs.
 argument-hint: "[--base <ref>] [--dir <path>] [--report] [path...] [-- <focus>]"
-allowed-tools: Read, Grep, Glob, Edit, Agent, Task, Bash("${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh" *), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh *), Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *), Bash(npm test *), Bash(npm run *), Bash(pnpm test *), Bash(pnpm run *), Bash(pnpm exec *), Bash(yarn test *), Bash(yarn run *), Bash(npx *), Bash(node *), Bash(python3 *), Bash(uv run *), Bash(make *), Bash(dotnet test *), Bash(dotnet build *), Bash(dotnet format *), Bash(go test *), Bash(go vet *), Bash(go build *), Bash(cargo test *), Bash(cargo check *), Bash(cargo clippy *), Bash(cargo fmt *)
+allowed-tools: Read, Grep, Glob, Edit, Agent, Task, Bash("${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh" *), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh *), Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *), Bash(npm test *), Bash(npm run *), Bash(pnpm test *), Bash(pnpm run *), Bash(pnpm exec *), Bash(yarn test *), Bash(yarn run *), Bash(npx *), Bash(node *), Bash(python3 *), Bash(uv run *), Bash(make *), Bash(dotnet test *), Bash(dotnet build *), Bash(dotnet format *), Bash(go test *), Bash(go vet *), Bash(go build *), Bash(cargo test *), Bash(cargo check *), Bash(cargo clippy *), Bash(cargo fmt *)
 ---
 
 # Simplify a change
@@ -75,8 +75,11 @@ If no check can run after each edit, accept only edits plainly equivalent from t
 ## 3. Collect proposals
 
 Start read-only subagents together in one message, each call with `run_in_background: false`. They still
-run side by side, but you get all answers in this turn; the permissions of this skill end with it. Each
-agent costs much the same however little it reads, so their number follows the size:
+run side by side, but you get all answers in this turn. If a call returns without an answer, the session has
+started it in the background. Then don't end the turn, because the permissions of this skill end with it. Call
+this, alone, again and again, until every answer has arrived: `"${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh" 20`
+
+Each agent costs much the same however little it reads, so their number follows the size:
 - **Small** (`lines` at most 300 and `files` at most 10): two. One searches the repository for
   *Already available* and *Right place*; one studies the new code for the other two viewpoints.
 - **Larger:** four, one viewpoint each.

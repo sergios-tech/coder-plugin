@@ -44,6 +44,7 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.
 - **Extra reviewers** for `coder-review`: Antigravity and Codex search the change too when they are installed.
   `--no-extra` or `CODER_REVIEW_EXTRA=off` prevents it. **`scripts/extra-review.sh`** runs them.
+- **`scripts/hold-turn.sh`** keeps a turn open while subagents work in the background.
 - **`scripts/break-check.sh`** breaks the code for one test run and puts it back byte for byte, also after an
   interrupt, a hang or a hard kill.
 - **`scripts/repeat-run.sh`** runs a command many times and counts how often it fails and how long it takes.

@@ -68,6 +68,7 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-debug` may do what `coder-verify` and `coder-tests` may, and read GitHub issues and CI logs. It runs the project's code, also older versions of it and versions changed for an experiment.
 - `coder-spec`, `coder-plan` and `coder-tasks` may read the project and write only to their own folder in `~/.local/state/`, and `coder-plan` also to that of a loop. With `--out` or `--dir`, the session itself must allow a write anywhere else. `coder-spec` and `coder-plan` may also read GitHub issues.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
+- In a session that asks before each command, the reviewers of `coder-review` read without asking. A checker asks once when it wants to run the changed code; if you decline, it judges by reading.
 - `coder-loop` runs over many turns, with workers in the background, where nobody answers a permission prompt. The session must allow the writes on the launch sheet and the project's own commands without asking.
 
 Use `coder-simplify`, `coder-verify`, `coder-ship-check`, which runs both, `coder-tests` and `coder-debug` only on code you would run yourself.
@@ -83,6 +84,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/loop-wait.sh` holds the waits and locks of a loop: a pull request's checks, a worker, a long job.
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.
 - `scripts/extra-review.sh` runs the extra reviewers of `coder-review` in the background, through `scripts/agy-review.sh` and `scripts/codex-review.sh`.
+- `scripts/hold-turn.sh` keeps a turn open for a moment while subagents work in the background, because a skill's permissions end with the turn.
 - `scripts/break-check.sh` breaks the code for one test run, to see whether the tests notice, and puts it back byte for byte, also after an interrupt or a hang.
 - `scripts/repeat-run.sh` runs a command many times, side by side if wanted, and counts how often it fails and how long it takes.
 

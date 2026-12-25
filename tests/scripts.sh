@@ -624,5 +624,11 @@ check "repeat: leaves no folder" "$(find "$tmp" -maxdepth 1 -name 'repeat.*')" "
 cd brk || exit 1; before=$(files); one_line add 1 'echo $(($1 + $2))' 'echo $(($1 - $2))'
 check "repeat: with a break in place" "$(BREAK_CHECK_PAUSE=0 brk --patch "$tmp/patch" -- "$SH" "$here/repeat-run.sh" --times 3 -- sh -c 'sh ./add 5 3 | grep -x 8' | grep -c '^FAILED 3 of 3 runs$') $([ "$(files)" = "$before" ] && echo same)" "1 same"
 
+# ---- hold-turn.sh
+hold() { "$SH" "$here/hold-turn.sh" "$@"; }
+check "hold: waits and says what to do" "$(SECONDS=0; hold 1 | cut -c 1-11; [ "$SECONDS" -ge 1 ] && echo waited)" "Waited 1 s.
+waited"
+check "hold: wrong calls" "$(code hold 0) $(code hold x) $(code hold 61) $(code hold 1 1)" "2 2 2 2"
+
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]
