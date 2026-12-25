@@ -125,6 +125,68 @@ check "list: missing file" "$(code "$SH" "$here/check-tasks.sh" "$tmp/nope.md")"
 check "list: a folder" "$(code "$SH" "$here/check-tasks.sh" "$tmp")" 2
 check "list: no argument" "$(code "$SH" "$here/check-tasks.sh")" 2
 
+# ---- check-plan.sh
+plan() { # text of the plan -> exit code and problems
+  printf '%b' "$1" > "$tmp/plan.md"
+  "$SH" "$here/check-plan.sh" "$tmp/plan.md" > "$tmp/result"
+  echo "$? $(grep '^PROBLEM' "$tmp/result" | sed 's/^PROBLEM //' | tr '\n' ';')"
+}
+unit() { # id, depends, demand, further lines
+  printf '%s' "\n## Unit $1: Title of $1\n\nDepends: $2\n\nFiles: \`a.py\`\n\nDelivers: x\n\nCovers:\n\n- **$3** text\n  of $3\n${4-}\nDone when: y\n"
+}
+top='# T\n\nSource: s.md\nRepository: /r\n'
+cover() { printf '%s' '\n## Coverage\n\n| Demand | What | Units |\n|---|---|:--|\n'; printf '| %s |\\n' "$@"; } # "id | what | units"...
+open='\n## Open decisions\n\n- **D-1** Which?\n  - Recommended: this\n  - Units: B\n'
+good="$top$open\n## Assumptions\n\n- **P-1** a\n- **P-2** b\n$(cover 'AC-1 | a \\| b | A' 'AC-2 | c | `B` (D-1)')$(unit A none AC-1)$(unit B A AC-2 '\nDecision: D-1, this\n')"
+check "plan: good" "$(plan "$good")" "0 "
+check "plan: summary" "$(tail -1 "$tmp/result")" "2 units, 2 assumptions, 1 open decisions, 2 demands, 0 problems"
+check "plan: CRLF" "$(plan "$(printf '%s' "$good" | sed 's/\\n/\\r\\n/g')")" "0 "
+check "plan: bold labels" "$(plan "$(printf '%s' "$good" | sed 's/Files:/**Files:**/g; s/Done when:/**Done when:**/g')")" "0 "
+check "plan: values below the label" "$(plan "$(printf '%s' "$good" | sed 's/Files: /Files:\\n\\n- /g; s/Done when: y/Done when:\\n\\n```\\ny\\n```\\n/g')")" "0 "
+check "plan: fenced example" "$(plan "$good"'\n```\n## Unit A: Example\n# comment\n```\n')" "0 "
+one="$top$(cover 'AC-1 | a | A')"
+check "plan: nobody asked, nothing open" "$(plan "$top\n## Open decisions\n\n- None\n\n## Assumptions\n\n- None.\n$(cover 'AC-1 | a | A')$(unit A none AC-1)")" "0 "
+check "plan: None is not counted" "$(tail -1 "$tmp/result")" "1 units, 0 assumptions, 0 open decisions, 1 demands, 0 problems"
+check "plan: empty" "$(plan '# T\n')" '1 no units: no heading reads "## Unit <id>: <title>";header: no "Source:" line before the first unit;header: no "Repository:" line before the first unit;coverage: no table "## Coverage" before the first unit;'
+check "plan: header after the units" "$(plan "# T\n$(cover 'AC-1 | a | A')$(unit A none AC-1)\nSource: s\nRepository: r\n")" '1 header: no "Source:" line before the first unit;header: no "Repository:" line before the first unit;'
+check "plan: heading without a title" "$(plan "$one$(unit A none AC-1)\n## Unit B\n")" '1 line 27: a unit heading reads "## Unit <id>: <title>";'
+check "plan: heading without an id" "$(plan "$one$(unit A none AC-1)\n## Unit: B\n")" '1 line 27: a unit heading reads "## Unit <id>: <title>";'
+for id in none A..b -a a/b .a wt; do
+  check "plan: id $id" "$(plan "$top$(cover "AC-1 | a | $id")$(unit "$id" none AC-1)")" "1 unit $id: the id is no good as a folder name; take a letter or a number;"
+done
+check "plan: id 2b.c_d-e" "$(plan "$top$(cover "AC-1 | a | 2b.c_d-e")$(unit 2b.c_d-e none AC-1)")" "0 "
+check "plan: ids that differ in case only" "$(plan "$top$(cover 'AC-1 | a | a')$(unit a none AC-1)$(unit A none AC-1)")" "1 unit A: the id is used twice;"
+check "plan: heading in a unit" "$(plan "$one$(unit A none AC-1)\n### Task 1: Part\n")" '1 line 27: "### Task 1: Part" is a heading after the first unit; only units have one there;'
+check "plan: table after the units" "$(plan "$top$(unit A none AC-1)$(cover 'AC-1 | a | A')")" '1 line 21: "## Coverage" is a heading after the first unit; only units have one there;coverage: no table "## Coverage" before the first unit;'
+check "plan: empty fields" "$(plan "$one\n## Unit A: T\n\nDepends:\n\nFiles:\n\nDelivers:\n\nCovers:\n\nDone when:\n")" "1 unit A: has no Depends;unit A: has no Files;unit A: has no Delivers;unit A: has no Covers;unit A: has no Done when;unit A: the table says it covers AC-1, its Covers does not;"
+check "plan: demand without its text" "$(plan "$one\n## Unit A: T\nDepends: none\nFiles: a\nDelivers: x\nCovers:\n- **AC-1**\nDone when: y\n")" "1 unit A: covers AC-1 without its text;"
+check "plan: depends on nothing" "$(plan "$one$(unit A 'none, C' AC-1)$(unit B C AC-1)" | tr ';' '\n' | head -1)" "1 unit B: depends on C, which is not in the plan"
+three="$top$(cover 'AC-1 | a | A, B, C, D, E')"
+check "plan: order does not matter" "$(plan "$three$(unit A 'B, C' AC-1)$(unit B C AC-1)$(unit C none AC-1)$(unit D none AC-1)$(unit E '`D`' AC-1)")" "0 "
+check "plan: cycle, without what leads to it" "$(plan "$three$(unit A B AC-1)$(unit B C AC-1)$(unit C B AC-1)$(unit D C AC-1)$(unit E none AC-1)")" "1 dependencies go in a circle: B, C;"
+check "plan: depends on itself" "$(plan "$one$(unit A A AC-1)")" "1 dependencies go in a circle: A;"
+two="$top\nRepository: /q\n$(cover 'AC-1 | a | A')"
+check "plan: two repositories" "$(plan "$two$(unit A none AC-1 '\nRepository: /q\n')")" "0 "
+check "plan: which of two repositories" "$(plan "$two$(unit A none AC-1)")" "1 unit A: does not say in which repository;"
+check "coverage: demand without a unit" "$(plan "$top$(cover 'AC-1 | a | A' 'AC-2 | b | ')$(unit A none AC-1)")" "1 coverage: AC-2 has no unit;"
+check "coverage: demand that only waits" "$(plan "$top$open$(cover 'AC-1 | a | A, B' 'AC-2 | b | D-1')$(unit A none AC-1)$(unit B none AC-1 '\nDecision: D-1\n')")" "0 "
+check "coverage: neither a unit nor a decision" "$(plan "$top$(cover 'AC-1 | a | A (D-7), Z')$(unit A none AC-1)")" "1 coverage: AC-1 names D-7, which is neither a unit nor an open decision;coverage: AC-1 names Z, which is neither a unit nor an open decision;"
+check "coverage: more than Covers" "$(plan "$top$(cover 'AC-1 | a | A' 'AC-2 | b | A')$(unit A none AC-1)")" "1 unit A: the table says it covers AC-2, its Covers does not;"
+check "coverage: less than Covers" "$(plan "$one$(unit A none AC-1 '- AC-10: more\n')")" "1 unit A: covers AC-10, which the coverage table does not show;"
+decide() { plan "$top\n## Open decisions\n\n$1$(cover 'AC-1 | a | A')$(unit A none AC-1 "${2-}")"; }
+check "decision: other number" "$(decide '- **Q-1** Which?\n  - Recommended: x\n  - Units: A\n' '\nDecision: Q-1\n' | cut -d ';' -f 1)" '1 line 8: an open decision starts with "- **D-1**" and the like'
+check "decision: number twice" "$(decide '- **D-1** a\n  - Recommended: x\n  - Units: A\n- **D-1** b\n' '\nDecision: D-1\n')" "1 decision D-1: the number is used twice;"
+check "decision: incomplete" "$(decide '- **D-1** Which?\n')" "1 decision D-1: recommends nothing;decision D-1: names no units;"
+check "decision: unknown unit" "$(decide '- **D-1** Which?\n  - Recommended: x\n  - Units: C\n')" "1 decision D-1: names unit C, which is not in the plan;"
+check "decision: not in the unit" "$(decide '- **D-1** Which?\n  - Recommended: x\n  - Units: A\n')" '1 unit A: waits for D-1, but has no "Decision:" line for it;'
+check "decision: only in the unit" "$(decide '- None\n' '\nDecision: D-1 and D-2\n')" '1 unit A: names D-1, which does not list this unit under "Units:";unit A: names D-2, which does not list this unit under "Units:";'
+awk '/^````markdown/ { on = 1; next } /^````$/ { on = 0 } on' "$here/../skills/coder-plan/references/format.md" > "$tmp/example.md"
+check "plan: the example of the format" "$("$SH" "$here/check-plan.sh" "$tmp/example.md")" "3 units, 1 assumptions, 1 open decisions, 4 demands, 0 problems"
+check "plan: the fixture lacks only what coder-plan adds" "$("$SH" "$here/check-plan.sh" "$here/../tests/fixtures/plan.md" | sed 's/^PROBLEM //' | tr '\n' ';')" 'header: no "Source:" line before the first unit;coverage: no table "## Coverage" before the first unit;unit A: has no Delivers;unit A: has no Covers;unit B: has no Delivers;unit B: has no Covers;unit C: has no Delivers;unit C: has no Covers;3 units, 0 assumptions, 0 open decisions, 0 demands, 8 problems;'
+check "plan: missing file" "$(code "$SH" "$here/check-plan.sh" "$tmp/nope.md")" 2
+check "plan: a folder" "$(code "$SH" "$here/check-plan.sh" "$tmp")" 2
+check "plan: no argument" "$(code "$SH" "$here/check-plan.sh")" 2
+
 # ---- task-folder.sh
 folder() { HOME=$tmp/user "$SH" "$here/task-folder.sh" "$@"; }
 mkdir -p "$tmp/My Shop/sub" && git init -q "$tmp/My Shop" && cd "$tmp/My Shop/sub" || exit 1
@@ -141,9 +203,13 @@ touch "$tmp/my run/TASKS.md"
 check "folder: --dir in use" "$(folder --dir "$tmp/my run")" "$tmp/my run-2"
 rm "$tmp/my run/TASKS.md" && touch "$tmp/my run/SPEC.md"
 check "folder: --dir puts a list beside a spec" "$(folder --dir "$tmp/my run")" "$tmp/my run"
+rm "$tmp/my run/SPEC.md" && touch "$tmp/my run/PLAN.md"
+check "folder: --dir puts a list beside a plan" "$(folder --dir "$tmp/my run")" "$tmp/my run"
 check "folder: new idea" "$(folder 'New idea')" "$today-new-idea"
 touch "$today-new-idea/SPEC.md"
 check "folder: a name never leads to a spec" "$(folder new-idea)" "$today-new-idea-2"
+mv "$today-new-idea/SPEC.md" "$today-new-idea/PLAN.md"
+check "folder: a name never leads to a plan" "$(folder new-idea)" "$today-new-idea-2"
 check "folder: --dir, relative" "$(folder --dir lists/a)" "$tmp/My Shop/sub/lists/a"
 check "folder: outside a repository" "$(cd "$tmp/my run" && folder x)" "$tmp/user/.local/state/sergios-tech/tasks/my-run/$(date +%Y-%m-%d)-x"
 check "folder: no name" "$(code folder)" 2

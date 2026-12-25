@@ -10,6 +10,7 @@ Skills that review, simplify and verify a code change in any language, turn what
 | `/sergios-tech:coder-loop` | Works a plan, a spec, a task list, GitHub issues or Jira tickets unattended to branches, pull requests or merges, after one approval. Each unit gets a worker that writes, reviews, verifies and ships it. `dry-run` only shows the plan. | a report on every unit |
 | `/sergios-tech:coder-ship-check` | Simplifies the change, then verifies it with repairs, and gives one summary before you commit. `--report` changes nothing. | the last line of `coder-verify` |
 | `/sergios-tech:coder-spec` | Turns an idea, a ticket or a conversation into a `SPEC.md` whose numbered acceptance criteria can each be checked from outside the code. Asks only what the project can't answer. `--no-questions` lists what it assumed instead. | `SPEC WRITTEN` or `NONE` |
+| `/sergios-tech:coder-plan` | Cuts a specification, a ticket or a clear idea into units that can each be built, reviewed and merged on their own, and writes them to a `PLAN.md` with their dependencies and proofs. A table shows which unit meets which demand. `--no-questions` lists the open decisions instead of asking. | `PLAN WRITTEN` or `NONE` |
 | `/sergios-tech:coder-tasks` | Turns findings, plan steps or a specification into a `TASKS.md` in which each task stands alone and names its proof. A table shows which task covers each acceptance criterion. | `TASKS WRITTEN` or `NONE` |
 | `/sergios-tech:coder-run-tasks` | Works through a task list: a fresh agent for each task, a check of its proof, and one commit. Goes on where it stopped after a cleared or closed session. | `TASKS DONE`, `STOPPED` or `NONE` |
 
@@ -19,11 +20,13 @@ By default the first three take the branch's commits since the default branch pl
 
 `coder-spec` starts only when you call it. It reads the project first and asks its questions together, each with a recommendation. What you leave open is listed in the file as an assumption or an open question. The file goes to `~/.local/state/sergios-tech/tasks/`, or to the place given with `--out`.
 
-`coder-tasks` writes its list beside the `SPEC.md` it was given, else to a new folder in `~/.local/state/sergios-tech/tasks/`, or to the folder given with `--dir`. It never overwrites a list, and it marks each step that needs your approval, such as deleting data.
+`coder-plan` makes as few units as it can: work that fits one review is one unit. A rename or another change that touches too many files for one review becomes a unit that adds the new form, independent ones that move its users, and a last one that removes the old form. The plan names each step that can't be undone, and `coder-loop` asks you before it takes one. `PLAN.md` goes beside the specification or to a new folder in `~/.local/state/sergios-tech/tasks/`, or to the place given with `--out`.
+
+`coder-tasks` writes its list beside the `SPEC.md` or `PLAN.md` it was given, else to a new folder in `~/.local/state/sergios-tech/tasks/`, or to the folder given with `--dir`. It never overwrites a list, and it marks each step that needs your approval, such as deleting data.
 
 `coder-run-tasks` asks its questions before the first task, so you can leave it alone afterwards. It commits only the files of the task at hand, never a file that you had changed before the run. A task that fails twice is taken out of the working tree and kept as a patch beside the list. Its progress is in `.tasks-state.md`, next to the list or, for a list inside a repository, in `~/.local/state/sergios-tech/tasks/`.
 
-`coder-loop` first prints a launch sheet: the units, their order, the checks, every kind of write it will make, and each step that can't be undone. Nothing happens before you approve it. How far it goes is up to you: `ship=local` stays on local branches, `ship=pr` opens draft pull requests, `ship=merge` merges what is green. What it knows about a project comes from a profile; `profile=<file>` replaces the default one. The state of a run is in `~/.local/state/sergios-tech/loops/`, and `resume` goes on with it in a new session. Planning a spec uses the skill `superpowers:writing-plans` if it is installed.
+`coder-loop` first prints a launch sheet: the units, their order, the checks, every kind of write it will make, and each step that can't be undone. Nothing happens before you approve it. How far it goes is up to you: `ship=local` stays on local branches, `ship=pr` opens draft pull requests, `ship=merge` merges what is green. What it knows about a project comes from a profile; `profile=<file>` replaces the default one. The state of a run is in `~/.local/state/sergios-tech/loops/`, and `resume` goes on with it in a new session. A spec is first turned into a plan by `coder-plan`, and the plan's open decisions are on the launch sheet.
 
 The agent `sergios-tech:task-executor` does one task from a list in a context of its own, proves it with a check, and returns a short summary. It never commits, and it leaves out a destructive step that the user has not approved.
 
@@ -44,7 +47,7 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-review` is pre-approved only to read. Its git access goes through `scripts/git-read.sh`, which refuses the git options that write files or run programs. With `--fix`, the session itself must allow edits. Where the session lets it, it also runs the changed code on a copy to test a finding; otherwise findings are judged by reading.
 - `coder-simplify` may edit files and run the usual test, type check and lint commands. Those include `node`, `python3` and `npx`, so it runs the project's code too.
 - `coder-verify` may build and start the project.
-- `coder-spec` and `coder-tasks` may read the project and write only to their own folder in `~/.local/state/`. With `--out` or `--dir`, the session itself must allow the write. `coder-spec` may also read GitHub issues.
+- `coder-spec`, `coder-plan` and `coder-tasks` may read the project and write only to their own folder in `~/.local/state/`, and `coder-plan` also to that of a loop. With `--out` or `--dir`, the session itself must allow a write anywhere else. `coder-spec` and `coder-plan` may also read GitHub issues.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
 - `coder-loop` runs over many turns, with workers in the background, where nobody answers a permission prompt. The session must allow the writes on the launch sheet and the project's own commands without asking.
 
@@ -57,7 +60,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/freeze-change.sh` captures the change for the first three skills without touching the checkout or the index.
 - `scripts/git-read.sh` is git for reading only.
 - `scripts/find-skill.sh` finds a skill by name, so that a recipe or a task can refer to one.
-- `scripts/task-folder.sh` makes the folder for a new spec or task list, and `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table.
+- `scripts/task-folder.sh` makes the folder for a new spec, plan or task list. `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table, and `scripts/check-plan.sh` does the same for a plan and its open decisions.
 - `scripts/loop-wait.sh` holds the waits and locks of a loop: a pull request's checks, a worker, a long job.
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.
 

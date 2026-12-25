@@ -19,6 +19,8 @@ All notable changes to this project are listed here. The format follows
 - **`coder-ship-check`**: simplifies a change, verifies it and gives one summary before a commit.
 - **`coder-spec`**: turns an idea, a ticket or a conversation into a specification with numbered acceptance
   criteria. It asks only what the project can't answer, and with `--no-questions` it lists what it assumed.
+- **`coder-plan`**: cuts a specification, a ticket or a clear idea into units that can each be built, reviewed
+  and merged on their own, with their dependencies, proofs and open decisions, in a file that `coder-loop` reads.
 - **`coder-tasks`**: turns findings, plan steps or a specification into a task list in which each task
   stands alone, names its proof, and shows which acceptance criterion it covers.
 - **`coder-run-tasks`**: works through a task list with a fresh agent and one commit per task, and goes on
@@ -28,8 +30,8 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/freeze-change.sh`** captures the change for the first three skills, and
   **`scripts/git-read.sh`** gives them git for reading only.
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
-- **`scripts/task-folder.sh`** makes the folder for a spec or a task list and never reuses one that is in use, and
-  **`scripts/check-tasks.sh`** checks a list before it is handed over.
+- **`scripts/task-folder.sh`** makes the folder for a spec, a plan or a task list and never reuses one that is in
+  use. **`scripts/check-tasks.sh`** checks a list and **`scripts/check-plan.sh`** a plan before it is handed over.
 - **`scripts/loop-wait.sh`** holds the waits and locks of a loop.
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files

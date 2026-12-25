@@ -39,6 +39,7 @@ Skipped keys: <the adapter's `Skipped keys:` list (range keys that do not exist 
 
 - recommendations: <on | off>. <On: every question and decision takes the recommended answer, logged; only hard stops stop. Off: a question the launch answers do not cover parks and is put to you.>
 - Plan route: <units>. Parallel: <n>. Dry run: <yes | no>.
+- Open decisions of the plan: <each `D-<n>` with its question, its recommendation and the units that wait for it, or none>. Approving the sheet takes each recommendation. To decide otherwise, answer Revise with `D-<n>: <answer>`.
 - Steps that can't be undone: <each unit whose requirement asks to change a database schema, to migrate or delete data, or to remove files or features, with that step in its own words, or none>. Approving the sheet approves exactly these steps.
 - Permissions: the workers run in the background, where nobody answers a permission prompt. The session must allow the writes below, and the project's own commands, without asking.
 

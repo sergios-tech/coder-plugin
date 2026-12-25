@@ -138,8 +138,9 @@ Keep it short:
 - **Terms** that were unclear, and the word you chose.
 - **Decision record:** only for a choice that is costly to reverse, one line that offers to write a short
   one and says where the project keeps them. Write it only when the user agrees.
-- **Next:** `/sergios-tech:coder-loop <file>` for work of several units, or
-  `/sergios-tech:coder-tasks <file>` for a small one. Name the one that fits.
+- **Next:** `/sergios-tech:coder-plan <file>` to see first how the work is cut into units,
+  `/sergios-tech:coder-loop <file>` to plan and build it in one run, or `/sergios-tech:coder-tasks <file>`
+  for a small piece of work. Name the one that fits.
 
 If the user asked in this conversation to publish the specification to a tracker, show the exact text and
 place and ask once more before you do. With nobody to ask, don't publish, and say so.

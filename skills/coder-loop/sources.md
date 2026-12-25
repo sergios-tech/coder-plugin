@@ -34,11 +34,12 @@ An adapter turns the source argument into `UNITS.md` in the run folder (format: 
 
 ## plan
 
-Source: a path to a plan file (the shape `superpowers:writing-plans` produces, or any plan with a task level).
+Source: a path to a plan file (the one `sergios-tech:coder-plan` writes, or any plan with a task level).
 
 - **Units.** The plan's task level: the headings that name one piece of work each, such as `## Unit A: Add sub`, `### Task 3: Parser` or `## Phase 2: Storage`. A unit is an independently shippable task or phase, one that could merge on its own. Small sequential steps (a numbered list or checklist under the heading) stay inside their unit and are never units themselves. Plan text above the first unit (goal, architecture, Global Constraints, Review Focus) is context: named in each `Source:` pointer line, copied nowhere.
 - **Id and title.** The label after the keyword as written (`A`, `3`, `2b`); a heading with no label gets `U<n>`, n being its position. The title is the heading text after the colon or dash.
 - **Depends.** From the unit's `Depends:` line, or the plan's stated order and dependencies ("after B", "needs the schema from Task 2", a dependency table). `none` when the plan states none. Plan units that are not ordered by the plan are independent.
+- **Open decisions.** An entry `D-<n>` of the plan's open decisions goes on the launch sheet with its recommendation and the units that wait for it. Each unit is written as if the recommendation were taken, so approving the sheet settles it that way, and `Revise` settles it otherwise.
 - **Route.** `plan` when the unit lists four or more sequential steps (they run through `coder-run-tasks`); otherwise `inline`.
 - **Done-check:** none. A plan is run-internal: nothing in it says a unit is done outside the run.
 - **Cycles.** Detect cycles among in-run `Depends:` ids. Each unit in a cycle, and each unit that depends on one, is reported not ready with the reason `cycle <ids>` (the cycle's ids, in plan order); the units outside every cycle are listed and scheduled as usual, and `Depends:` keeps the plan's own text. A cycle is never a source error.
@@ -48,8 +49,8 @@ Source: a path to a plan file (the shape `superpowers:writing-plans` produces, o
 
 Source: a path to a spec or PRD (requirements, not tasks).
 
-- **Plan first.** Write the plan into `<run folder>/plan.md`, following the `superpowers:writing-plans` conventions, with that file as the save location (its default `docs/` path lies inside a repository). Ask the plan for independently shippable units as its task level, each with a `Depends:` line, a `Files:` list and a `Done when:` line, so the plan adapter reads it without guessing. A `plan.md` already in the run folder is reused as is: a resume or a `Revise` does not plan again unless the user asks.
-- **Open points.** Where the spec leaves a choice open, plan.md records the assumption in a `Planning assumptions` list above the first unit; nothing is asked at this point.
+- **Plan first.** `sergios-tech:coder-plan` writes the plan into `<run folder>/plan.md` (SKILL.md, launch step 2). A `plan.md` already in the run folder is reused as is: a resume or a `Revise` does not plan again unless the user asks.
+- **Open points.** Nothing is asked at this point. The plan lists its assumptions and its open decisions, and the launch settles the decisions (`## plan`, Open decisions).
 - **Then apply `## plan`** to `<run folder>/plan.md`, for units, ids, `Depends:`, `Route:`, lane, cycles and `Existing:`. `Source:` pointer lines name both `plan.md` and the spec path.
 - **Done-check:** none.
 - **Launch sheet.** The unit split is the plan's: the sheet's source line names `plan.md`, so the user corrects the split there or through `Revise`.

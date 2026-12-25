@@ -79,7 +79,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/coder-tasks/references/format.md` and follow 
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" --dir <folder>          # with --dir
-"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" --dir <folder of the SPEC.md>   # the input is a SPEC.md outside the repository
+"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" --dir <folder of that file>     # the input is a SPEC.md or PLAN.md outside the repository
 "${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words>     # otherwise
 ```
 

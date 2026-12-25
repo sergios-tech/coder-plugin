@@ -112,7 +112,7 @@ The profile's `## Review` gives the command and may tighten this bar; it never l
 
 You cannot ask the user. When a chained skill, or your own work, reaches a question or a decision:
 
-- **Answered by the launch answers**: a skill gate asking to perform one of your approved writes gets yes, and a gate the profile's `## Gate answers` fixes gets that answer. Proceed and log it in `## Decisions` (Why: "launch answer" or "profile gate answer").
+- **Answered by the launch answers**: a skill gate asking to perform one of your approved writes gets yes, and a gate the profile's `## Gate answers` fixes gets that answer. An open decision of the plan (`D-<n>`) was settled at the launch: by its recommendation on the launch sheet, or by the answer in `<run folder>/revisions.md`. Proceed and log it in `## Decisions` (Why: "launch answer" or "profile gate answer").
 - **Any other question or decision, `recommendations` on**: take the recommended answer, the skill's own recommended option, else yours. Log it in `## Decisions` with every option it rejected, and copy the row into `<unit>/pr-body.md`.
 - **A hard stop (the profile's `## Hard stops`), or any other question with `recommendations` off**: write the `## Question` block (Kind `hard-stop` or `question`, Text, Options, Recommendation, an empty `Answer:`), set `Status: PARKED`, release your locks and return `PARKED`. `recommendations` never answers a hard stop.
 
