@@ -62,7 +62,7 @@ If there are none, drop E and say so in the report.
 
 | | Viewpoint | Job text for the prompt |
 |---|---|---|
-| A | New code | Read each added or altered line inside its complete function. Try empty, missing, repeated, extreme and out-of-order input, failing calls, and two callers at once. Find input that gives a wrong result. |
+| A | New code | Read each added or altered line inside its complete function. Try empty, missing, repeated, extreme and out-of-order input, failing calls, and two callers at once. Find input that gives a wrong result. For each new or changed test, name a mistake in the code that would make it fail. Report the test only if there is none: it asserts nothing, compares a value with itself or with what the same code returns, checks only its own fake, hides the failure, or never runs. The trigger is a mistake that it lets pass. A case that a test merely leaves out is no finding. |
 | B | Lost guarantees | List what the removed or replaced lines ensured: checks, defaults, cleanup, ordering, error handling, tests. For each, find where the new code still ensures it. Report those with no replacement. Read old files, including deleted ones, with `<GIT> show <from>:<file>`. |
 | C | Connected code | For each changed function, type, field, setting, route, query or file name, find its users across the repository, and check that they still work. Then check that what the change itself calls behaves as it assumes. Look for references to deleted or renamed things. |
 | D | Security | Follow data from outside to where it is used. Look for injection, missing or weakened permission checks, leaked or committed secrets, unsafe paths and parsing, and private data in logs. |

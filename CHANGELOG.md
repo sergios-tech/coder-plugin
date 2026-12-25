@@ -9,7 +9,8 @@ All notable changes to this project are listed here. The format follows
 ### Added
 
 - **`coder-review`**: searches a change for bugs from several viewpoints, then has each finding
-  checked by someone who did not raise it. `--fix` repairs the proven ones.
+  checked by someone who did not raise it. `--fix` repairs the proven ones. A new test that can't fail is a
+  finding too.
 - **`coder-simplify`**: makes changed code easier to maintain without changing its behaviour, and
   undoes any edit that breaks a check.
 - **`coder-verify`**: runs the product as its user would and reports what happened. `--fix` repairs
@@ -25,14 +26,18 @@ All notable changes to this project are listed here. The format follows
   stands alone, names its proof, and shows which acceptance criterion it covers.
 - **`coder-run-tasks`**: works through a task list with a fresh agent and one commit per task, and goes on
   where it stopped after a cleared or closed session.
+- **`coder-tests`**: writes tests for behaviour that exists, or builds new behaviour test first. It breaks the
+  code on purpose to show that each new test can fail, and reports the bugs its tests find.
 - **`task-executor`**: an agent that does one task from a list in a context of its own, proves it with
   a check, and returns a short summary.
-- **`scripts/freeze-change.sh`** captures the change for the first three skills, and
+- **`scripts/freeze-change.sh`** captures the change for the skills that judge one, and
   **`scripts/git-read.sh`** gives them git for reading only.
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
 - **`scripts/task-folder.sh`** makes the folder for a spec, a plan or a task list and never reuses one that is in
   use. **`scripts/check-tasks.sh`** checks a list and **`scripts/check-plan.sh`** a plan before it is handed over.
 - **`scripts/loop-wait.sh`** holds the waits and locks of a loop.
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.
+- **`scripts/break-check.sh`** breaks the code for one test run and puts it back byte for byte, also after an
+  interrupt, a hang or a hard kill.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.

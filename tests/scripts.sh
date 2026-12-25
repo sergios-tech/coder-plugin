@@ -463,5 +463,137 @@ echo "pid=$other start=$start since=x" > "$loop/locks/conductor/owner"; kill "$o
 check "conductor: owner is gone" "$(waits conductor "$loop")" "CONDUCTOR taken-over"
 check "loop-wait: unknown command" "$(code waits push)" 2
 
+# ---- break-check.sh
+export BREAK_CHECK_PAUSE=0
+brk() { "$SH" "$here/break-check.sh" "$@"; }
+files() { # every file and folder outside .git, with its mode and content
+  # shellcheck disable=SC2012
+  find . -name .git -prune -o -print | LC_ALL=C sort | while IFS= read -r f; do
+    echo "$f $(ls -ld "$f" | cut -c 1-10) $([ ! -f "$f" ] || cksum < "$f")"
+  done
+  git status --porcelain; git diff --cached | cksum
+}
+one_line() { printf -- '--- a/%s\n+++ b/%s\n@@ -%s +%s @@\n-%s\n+%s\n' "$1" "$1" "$2" "$2" "$3" "$4" > "$tmp/patch"; } # file, line, old, new
+judge() { # exit code, verdict, and anything that is not as it was
+  local rc=0; brk "$@" > "$tmp/result" 2>&1 || rc=$?
+  echo "$rc $(tail -1 "$tmp/result" | sed 's/:.*//')$([ "$(files)" = "$before" ] || echo ', files differ')$([ ! -e .git/break-check ] || echo ', leftovers')"
+}
+with() { judge --patch "$tmp/patch" -- "$@"; }
+gone() { local n=0; [ -n "$1" ] || { echo "which?"; return; }; while kill -0 "$1" 2>/dev/null && [ "$n" -lt 30 ]; do sleep 0.1; n=$((n + 1)); done; kill -0 "$1" 2>/dev/null || echo gone; }
+wait_for() { local n=0; until [ -s "$1" ] || [ "$n" -ge 100 ]; do sleep 0.1; n=$((n + 1)); done; }
+
+mkdir -p "$tmp/brk/src/deep" "$tmp/brk/only"; cd "$tmp/brk" || exit 1
+git init -q
+echo 'echo $(($1 + $2))' > add; chmod 777 add; echo 'a b' > 'src/deep/my file'; echo alone > only/one
+printf 'one\r\ntwo\r\nthree\r\n' > crlf; printf 'one\ntwo' > no-end; ln -s add link; ln -s src/deep way; echo ignored > .gitignore
+git add -A; git commit -qm one
+echo '# staged' >> add; git add add; echo '# unstaged' >> add; echo new > new; chmod 600 new; echo secret > ignored; echo outside > ../outside
+before=$(files)
+
+one_line add 1 'echo $(($1 + $2))' 'echo $(($1 - $2))'
+check "break: the command fails" "$(with false)" "0 NOTICED"
+check "break: the command passes" "$(with true)" "1 NOT NOTICED"
+check "break: the command sees it" "$(with sh -c 'sh ./add 5 3 | grep -x 8')" "0 NOTICED"
+check "break: a program keeps its mode meanwhile" "$(with ./add 5 3; grep -cx 2 "$tmp/result")" "1 NOT NOTICED
+1"
+check "break: is shown" "$(grep -A 3 '^BREAK' "$tmp/result" | flat)" 'BREAK add;@@ -1 +1 @@;-echo $(($1 + $2));+echo $(($1 - $2))'
+check "break: only the end of the output" "$(with sh -c 'i=0; while [ $i -lt 200 ]; do i=$((i + 1)); echo "line $i"; done; echo "expected 8" >&2; exit 1') $(grep -c '^line' "$tmp/result") $(grep -cx 'expected 8' "$tmp/result")" "0 NOTICED 59 1"
+check "break: the command gets no input" "$(echo x | with sh -c '[ -z "$(cat)" ]')" "1 NOT NOTICED"
+check "break: an unknown command" "$(with no-such-command)" "2 NOT RUN"
+check "break: a command that can't be run" "$(with ./only/one)" "2 NOT RUN"
+one_line 'src/deep/my file' 1 'a b' 'a  b'; check "break: a name with spaces" "$(with grep -qx 'a b' 'src/deep/my file')" "0 NOTICED"
+one_line crlf 2 two TWO; check "break: CRLF" "$(with grep -q two crlf)" "0 NOTICED"
+one_line no-end 2 two TWO; check "break: no line end at the end" "$(with grep -q two no-end)" "0 NOTICED"
+one_line new 1 new old; check "break: a file git doesn't know" "$(with grep -q new new)" "0 NOTICED"
+one_line ignored 1 secret open; check "break: an ignored file" "$(with grep -q secret ignored)" "0 NOTICED"
+printf -- '--- a/add\n+++ b/add\n@@ -1,9 +1,7 @@\n-echo $(($1 + $2))\n+echo 0\n # staged\n # unstaged' > "$tmp/patch"
+check "break: wrong line counts, no line end" "$(with sh -c 'sh ./add 5 3 | grep -x 8')" "0 NOTICED"
+printf -- '--- /dev/null\n+++ b/made/here/x\n@@ -0,0 +1 @@\n+x\n--- a/only/one\n+++ /dev/null\n@@ -1 +0,0 @@\n-alone\n' > "$tmp/patch"
+check "break: adds and deletes a file" "$(with sh -c '[ -f made/here/x ] && [ ! -e only ]')" "1 NOT NOTICED"
+printf 'diff --git a/add b/moved/add\nsimilarity index 100%%\nrename from add\nrename to moved/add\n' > "$tmp/patch"
+check "break: moves a file" "$(with sh -c '[ -f moved/add ] && [ ! -e add ]')" "1 NOT NOTICED"
+
+# What the command does to the broken file
+one_line add 1 'echo $(($1 + $2))' 'echo $(($1 - $2))'
+check "command: writes to the file" "$(with sh -c 'echo more >> add; false') $(tail -1 "$(sed -n 's/^KEPT \(.*\): add as it was found.*/\1/p' "$tmp/result")")" "0 NOTICED more"
+check "command: deletes it" "$(with sh -c 'mv add "$1/away"' sh "$tmp")" "1 NOT NOTICED"
+check "command: makes a folder of it" "$(with sh -c 'mv add "$1/away"; mkdir add; echo x > add/x' sh "$tmp")" "1 NOT NOTICED"
+check "command: makes a link of it" "$(with sh -c 'mv add "$1/away"; ln -s ../outside add' sh "$tmp") $(cat ../outside)" "1 NOT NOTICED outside"
+
+# Time limit, interrupts, hard kills
+check "limit: a command that hangs and won't stop" "$(judge --timeout 1 --patch "$tmp/patch" -- sh -c 'sleep 60 & echo $! > "$1/child"; trap "" TERM; echo $$ > "$1/main"; while :; do sleep 1; done' sh "$tmp")" "3 TOO LONG"
+check "limit: all it started is stopped" "$(gone "$(cat "$tmp/child")") $(gone "$(cat "$tmp/main")")" "gone gone"
+check "a process left behind is stopped" "$(with sh -c 'sleep 60 & echo $! > "$1/child"' sh "$tmp") $(gone "$(cat "$tmp/child")")" "1 NOT NOTICED gone"
+set -m # else a script in the background can't be interrupted
+begin() { rm -f "$tmp/main"; "$SH" "$here/break-check.sh" --patch "$tmp/patch" -- sh -c 'echo $$ > "$1/main"; sleep 60' sh "$tmp" > "$tmp/result" 2>&1 & started=$!; wait_for "$tmp/main"; }
+for signal in "INT 130" "TERM 143" "HUP 129"; do
+  # A script that was itself started in the background may have to ignore INT, and so has all it starts.
+  [ "$(code sh -c "kill -${signal% *} \$\$")" -ne 0 ] || continue
+  begin; seen=$(sed -n 1p add); kill "-${signal% *}" "$started"; rc=0; wait "$started" 2>/dev/null || rc=$?
+  check "interrupted: ${signal% *}" "$seen, $rc, $([ "$(files)" = "$before" ] && echo same) $(gone "$(cat "$tmp/main")") $(tail -1 "$tmp/result")" 'echo $(($1 - $2)), '"${signal#* }, same gone break-check: interrupted; no break is left behind"
+done
+killed() { begin; kill -KILL "$started"; wait "$started" 2>/dev/null; sed -n 1p add; }
+check "killed hard: the break is still there" "$(killed; [ "$(files)" = "$before" ] || echo different)" 'echo $(($1 - $2))
+different'
+check "killed hard: --restore" "$(judge --restore; grep -c '^PUT BACK' "$tmp/result") $(gone "$(cat "$tmp/main")")" "0   add
+1 gone"
+killed > /dev/null; one_line crlf 2 two TWO
+check "killed hard: the next check" "$(with sh -c 'grep -q "1 - " add || grep -q two crlf')" "0 NOTICED"
+one_line add 1 'echo $(($1 + $2))' 'echo $(($1 - $2))'
+killed > /dev/null; echo 'edited later' >> add
+check "killed hard: a later edit is kept" "$(judge --restore) $(tail -1 "$(sed -n 's/^  KEPT \(.*\): add as it was found.*/\1/p' "$tmp/result")")" "0   add edited later"
+check "nothing to restore" "$(judge --restore)" "0 nothing to put back"
+"$SH" "$here/break-check.sh" --patch "$tmp/patch" -- sh -c 'echo $$ > "$1/first"; sleep 1; grep -q "1 - " add' sh "$tmp" > "$tmp/first-result" 2>&1 & started=$!
+wait_for "$tmp/first"
+check "a second check waits for the first" "$(with grep -q "1 - " add) $(wait "$started"; echo $?)" "1 NOT NOTICED 1"
+set +m
+
+# What is refused, with nothing changed and nothing run
+not() { rm -f "$tmp/ran"; echo "$(with touch "$tmp/ran" | cut -d ' ' -f 1 | tr -d ,)$([ ! -e "$tmp/ran" ] || echo ' ran') $(files | cmp -s - <(printf '%s\n' "$before") && echo same) $(cat ../outside)"; }
+nothing="2 same outside"
+one_line ../outside 1 outside inside; check "refused: outside" "$(not)" "$nothing"
+one_line src/../../outside 1 outside inside; check "refused: outside, by a detour" "$(not)" "$nothing"
+printf -- '--- /dev/null\n+++ b/../made\n@@ -0,0 +1 @@\n+x\n' > "$tmp/patch"; check "refused: a new file outside" "$(not)$([ ! -e ../made ] || echo ' made')" "$nothing"
+one_line .git/config 1 '[core]' '[x]'; check "refused: the git folder" "$(not)" "$nothing"
+one_line 'way/my file' 1 'a b' x; check "refused: behind a link" "$(not)" "$nothing"
+printf 'diff --git a/link b/link\nindex 1..2 120000\n--- a/link\n+++ b/link\n@@ -1 +1 @@\n-add\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n' > "$tmp/patch"
+check "refused: a link" "$(not) $(readlink link)" "$nothing add"
+one_line add 1 'echo nothing like it' x; check "refused: doesn't fit" "$(not)" "$nothing"
+one_line add 2 '# staged' '# staged'; check "refused: changes nothing" "$(not)" "$nothing"
+printf -- '--- a/add\n+++ b/add\n@@ -2 +2 @@\n-# staged\n+x\n--- a/crlf\n+++ b/crlf\n@@ -1 +1 @@\n-nope\n+x\n' > "$tmp/patch"; check "refused: one of two files doesn't fit" "$(not)" "$nothing"
+: > "$tmp/patch"; check "refused: an empty patch" "$(not)" "$nothing"
+one_line add 1 'echo $(($1 + $2))' x
+check "refused: wrong calls" "$(code brk) $(code brk --patch "$tmp/patch") $(code brk --patch "$tmp/none" -- true) $(code brk -- true) $(code brk --timeout 0 --patch "$tmp/patch" -- true) $(code brk --timeout 1m --patch "$tmp/patch" -- true) $(code brk --restore -- true) $(code brk --what)" "2 2 2 2 2 2 2 2"
+check "refused: no git checkout" "$(code brk --dir "$tmp" --patch "$tmp/patch" -- true)" 2
+
+# Other places
+cp "$tmp/patch" src/p; before=$(files); cd src || exit 1
+check "break: --dir and a relative patch" "$(brk --dir deep --patch p -- sh -c 'pwd; cat ../../add' | grep -cE '/brk/src/deep$|^x$')" 2
+cd .. && check "break: --dir leaves nothing" "$([ "$(files)" = "$before" ] && echo same)" same
+git worktree add -q ../tree 2>/dev/null; cd ../tree || exit 1; before=$(files)
+check "break: in a worktree" "$(judge --patch "$tmp/patch" -- grep -q '1 + ' add)" "0 NOTICED"
+
+# Two tools that must not go by an old state: one builds again only when the source is newer, as make does,
+# and Python takes its bytecode when time and size of the source are the same.
+unset BREAK_CHECK_PAUSE PYTHONDONTWRITEBYTECODE PYTHONPYCACHEPREFIX
+cd ../brk || exit 1; mkdir built; echo good > source
+printf 'def add(a, b):\n    return a + b\n' > calc.py
+cat > look <<'EOF'
+if [ ! -e built/x ] || [ -n "$(find source -newer built/x)" ]; then cp source built/x; fi
+echo "built $(cat built/x)"
+command -v python3 > /dev/null || exit 0
+python3 -c 'import sys; sys.path.insert(0, "."); import calc; print("sum", calc.add(2, 3))'
+EOF
+saw() { grep -E '^(built|sum) ' | flat; }
+sees() { echo "built $1$(! command -v python3 > /dev/null || echo ";sum $2")"; }
+one_line source 1 good evil; both=$(cat "$tmp/patch"); one_line calc.py 2 '    return a + b' '    return a - b'
+printf '%s\n' "$both" >> "$tmp/patch"
+check "stale: before any break" "$(sh ./look | saw)" "$(sees good 5)"
+check "stale: the break is seen" "$(brk --patch "$tmp/patch" -- sh ./look | saw)" "$(sees evil -1)"
+check "stale: the files put back are seen" "$(sh ./look | saw)" "$(sees good 5)"
+rm -f "$tmp/main"; "$SH" "$here/break-check.sh" --patch "$tmp/patch" -- sh -c 'sh ./look > "$1/seen"; echo $$ > "$1/main"; sleep 60' sh "$tmp" > /dev/null 2>&1 & started=$!
+wait_for "$tmp/main"; kill -KILL "$started"; wait "$started" 2>/dev/null; brk --restore > /dev/null
+check "stale: put back after a hard kill" "$(saw < "$tmp/seen") $(sh ./look | saw)" "$(sees evil -1) $(sees good 5)"
+
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]
