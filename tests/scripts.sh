@@ -3,6 +3,7 @@
 #   tests/scripts.sh                    run them with bash
 #   SH=/path/to/bash tests/scripts.sh   run them with another one, such as the bash 3.2 of macOS
 # The repositories stay in the temporary folder that the last line names.
+# shellcheck disable=SC2016
 set -u
 here=$(cd "$(dirname "$0")/../scripts" && pwd)
 SH=${SH:-bash}
@@ -93,16 +94,13 @@ list() { # text of the list -> the problems, or the summary when there are none
   "$SH" "$here/check-tasks.sh" "$tmp/list.md" > "$tmp/result"
   echo "$? $(grep '^PROBLEM' "$tmp/result" | sed 's/^PROBLEM //' | tr '\n' ';')"
 }
-# shellcheck disable=SC2016
 one='- [ ] 1. [small] First\n  - Verify: `true`\n  - Covers: AC-1\n'
-# shellcheck disable=SC2016
 two='- [ ] 2. Second\n  - Done when: it works\n  - Depends: 1\n  - Covers: AC-1, `R-1`\n'
 table='\n## Coverage\n\n| Demand | What | Tasks |\n|---|---|:---|\n| AC-1 | a \\| b | 1, 2 |\n| R-1 | c | 2 |\n'
 check "list: good" "$(list "# T\n\n## Tasks\n\n$one\n$two$table")" "0 "
 check "list: summary" "$(tail -1 "$tmp/result")" "2 tasks (2 open), 0 blocked, 2 demands (0 without a task yet), 0 problems"
 check "list: no table" "$(list '- [ ] 1. A\n  Verify: x\n- [x] 2. Done long ago\n')" "0 "
 check "list: CRLF" "$(list '- [ ] 1. A\r\n  - Verify: x\r\n  - Depends: none\r\n')" "0 "
-# shellcheck disable=SC2016
 check "list: fenced example" "$(list '```\n- [ ] 9. Example\n```\n- [ ] 1. A\n  - Verify: x\n')" "0 "
 check "list: empty" "$(list '# Nothing\n')" '1 no tasks: none of the lines starts with "- [ ] <number>. <title>";'
 check "list: no number" "$(list '- [ ] Title\n- [ ] 1. A\n  - Verify: x\n')" "1 line 1: a task needs a number and a title;"
@@ -150,6 +148,143 @@ check "folder: --dir with two folders" "$(code folder --dir "$tmp/one" "$tmp/two
 check "folder: --dir without a folder" "$(code folder --dir '')" 2
 touch "$tmp/file"
 check "folder: can't be made" "$(code folder --dir "$tmp/file/x")" 2
+
+# ---- task-run.sh
+export HOME=$tmp/user
+work=$(cd "$tmp" && pwd -P)/work
+run() { "$SH" "$here/task-run.sh" "$@"; }
+flat() { tr '\n' ';' | sed 's/;$//'; }
+new_run() { # list text -> a fresh repository $work/repo and a list in $work/run
+  rm -rf "$work"; mkdir -p "$work/repo/src" "$work/run"; cd "$work/repo" || exit 1
+  git init -q; echo a > a; echo b > src/b; echo mine > mine; git add -A; git commit -qm start; git checkout -qb feat
+  echo changed >> mine
+  printf '# Work\n\nRepository: `%s`\nChecks: `make test`\n\n%b' "$work/repo" "$1" > "$work/run/TASKS.md"
+}
+rows_of() { sed -n 's/^| \([0-9]*\) | [^|]* | \([A-Z_]*\) .*/\1 \2/p' "$work/run/.tasks-state.md" | flat; }
+tasks='## Blocked on you\n\n- Colour?\n\n## Tasks\n\n- [ ] 1. [small] Change a\n  - Files: `a`\n  - Verify: `true`\n  - Covers: AC-1\n- [ ] 2. [hard] Change b\n  - Files: `src/b`\n  - Depends: 1\n  - Done when: b | c\n- [ ] 3. [approval] Drop b\n  - Files: `src/b`\n  - Verify: `true`\n- [x] 4. Old\n\n## Coverage\n\n| Demand | What | Tasks |\n|---|---|---|\n| AC-1 | a is changed | 1 |\n| AC-2 | other | blocked |\n'
+new_run "$tasks"
+out=$(run open "$work/run")
+check "open: next" "$(echo "$out" | grep '^NEXT')" "NEXT 1 [small] Change a"
+check "open: waits and unapproved" "$(echo "$out" | grep -E '^(WAITS|UNAPPROVED)' | flat)" "WAITS 2 for 1 ;UNAPPROVED 3 Drop b"
+check "open: repository" "$(echo "$out" | grep '^REPOSITORY')" "REPOSITORY $work/repo on feat, 1 files were changed before the run"
+check "open: rows" "$(rows_of)" "1 PENDING;2 PENDING;3 PENDING"
+check "open: nothing written in the repository" "$(git status --porcelain)" " M mine"
+out=$(run start "$work/run/TASKS.md" 1)
+check "start: what to check" "$(echo "$out" | flat)" "BRIEF $work/run/task-1.md;TASK 1 [small] Change a;  - Files: \`a\`;  - Verify: \`true\`"
+check "brief: header, task and demand" "$(grep -cE '^(Repository|Checks): |^- \[ \] 1\.|^- AC-1: a is changed' "$work/run/task-1.md")" 4
+check "brief: nothing else" "$(grep -cE 'Colour|Change b|AC-2|Where this starts' "$work/run/task-1.md")" 0
+check "start: a task that waits" "$(code run start "$work/run" 2)" 3
+check "start: without approval" "$(code run start "$work/run" 3)" 3
+check "start: unknown task" "$(code run start "$work/run" 9)" 3
+check "start: ticked task" "$(code run start "$work/run" 4)" 3
+echo x >> a; echo n > new; mkdir -p more/deep; echo extra > more/deep/extra
+check "changes: without what was there" "$(run changes "$work/run" | sort | flat)" "CHANGED $work/repo/a;CHANGED $work/repo/more/deep/extra;CHANGED $work/repo/new"
+check "commit: a file of the user" "$(code run commit "$work/run" 1 msg log -- a mine)" 3
+check "commit: nothing was staged" "$(git diff --cached --name-only)" ""
+check "commit: a task not started" "$(code run commit "$work/run" 2 msg log -- a)" 3
+check "commit: no message" "$(code run commit "$work/run" 1 '' log -- a)" 2
+echo staged > staged; git add staged
+out=$(run commit "$work/run" 1 'Change a' $'tests | pass\nok' -- "$work/repo/a" new)
+check "commit: only these files" "$(git show --format=%s --name-only HEAD | flat)" "Change a;;a;new"
+check "commit: staged work stays staged" "$(git diff --cached --name-only)" staged
+check "commit: output" "$(echo "$out" | flat)" "COMMITTED $(git rev-parse --short HEAD);CHANGED $work/repo/staged;CHANGED $work/repo/more/deep/extra;NEXT 2 [hard] Change b;UNAPPROVED 3 Drop b"
+check "commit: ticked" "$(grep -c '^- \[x\] 1\.' "$work/run/TASKS.md")" 1
+check "commit: row and log" "$(rows_of) $(tail -1 "$work/run/.tasks-state.md")" "1 DONE;2 PENDING;3 PENDING - 1 DONE $(git rev-parse --short HEAD): tests / pass ok"
+check "start: again when done" "$(code run start "$work/run" 1)" 3
+rm -r more; git rm -q --cached staged; rm staged
+
+run start "$work/run" 2 > /dev/null
+check "resume: interrupted task first" "$(run open "$work/run" | grep -E '^(RESUMED|NEXT)' | sed 's/began .*/T/' | flat)" "RESUMED $work/run/.tasks-state.md;NEXT 2 [hard] Change b (in progress, T"
+echo half >> src/b; run start "$work/run" 2 > /dev/null
+check "resume: the brief names the edits" "$(grep -cE 'was interrupted|^CHANGED .*/src/b' "$work/run/task-2.md")" 2
+run start "$work/run" 2 'The test X failed' > /dev/null
+check "retry: the brief says why" "$(grep -c 'The test X failed' "$work/run/task-2.md")" 1
+echo new > src/n; rm a; printf 'x\0y' > bin; echo more >> mine
+before=$(cat src/b)
+out=$(run fail "$work/run" 2 'X | failed' -- src/b src/n a bin mine)
+patch=$work/run/task-2-repo.patch
+check "fail: tree is as before" "$(git status --porcelain | flat)" " M mine"
+check "fail: says so" "$(echo "$out" | grep -E '^(SET|LEFT)' | flat)" "LEFT $work/repo/mine, it was changed before the run;SET ASIDE $patch"
+check "fail: next" "$(echo "$out" | grep -E '^(NEXT|UNAPPROVED)' | flat)" "UNAPPROVED 3 Drop b;NEXT none"
+check "fail: row" "$(grep '^| 2 ' "$work/run/.tasks-state.md" | cut -d '|' -f 4,5)" " ERROR | X / failed "
+git apply "$patch"
+check "fail: the patch brings it back" "$(git status --porcelain | flat) $(cat src/b)" " D a; M mine; M src/b;?? bin;?? src/n $before"
+git checkout -q a src/b; rm bin src/n
+check "fail: summary" "$(run summary "$work/run" | tail -1)" "TASKS STOPPED (2 of 4 done, 1 failed): $work/run/TASKS.md"
+run start "$work/run" 2 > /dev/null; echo two >> src/b
+run fail "$work/run" 2 again -- src/b > /dev/null
+check "fail: earlier patch is kept" "$(find "$work/run" -name '*.patch' | grep -c .)" 2
+run start "$work/run" 2 > /dev/null
+check "done: without a commit" "$(run "done" "$work/run" 2 none 'nothing to do' | flat)" "UNAPPROVED 3 Drop b;NEXT none"
+check "done: ticked" "$(grep -c '^- \[x\] 2\.' "$work/run/TASKS.md")" 1
+run approve "$work/run" 3 'the user approved dropping b' > /dev/null
+check "approve: in the list" "$(grep -A1 '^- \[ \] 3\.' "$work/run/TASKS.md" | tail -1)" "  - Approved: $(date +%Y-%m-%d), the user approved dropping b"
+check "approve: may start, brief has it" "$(code run start "$work/run" 3) $(grep -c 'Approved: ' "$work/run/task-3.md")" "0 1"
+rm -r src
+run commit "$work/run" 3 'Drop b' ok -- src/b > /dev/null
+check "commit: a deleted file and its folder" "$(git show --format= --name-status HEAD)" "D	src/b"
+check "summary: finished" "$(run summary "$work/run" | grep -E '^(SINCE|TASKS)' | sed 's/^SINCE [0-9a-f]*/SINCE x/' | flat)" "SINCE x: 2 commits in $work/repo;TASKS DONE (4 of 4): $work/run/TASKS.md"
+printf -- '- [ ] 5. Later | more\n  - Verify: x\n' >> "$work/run/TASKS.md"
+check "open: a task added later" "$(run open "$work/run" | grep '^NEXT') $(rows_of)" "NEXT 5 - Later / more 1 DONE;2 DONE;3 DONE;5 PENDING"
+
+printf '#!/bin/sh\necho "lint: bad style" >&2\nexit 1\n' > .git/hooks/pre-commit; chmod +x .git/hooks/pre-commit
+run start "$work/run" 5 > /dev/null; echo z >> a
+check "hook: rejects" "$(run commit "$work/run" 5 m l -- a 2>&1 >/dev/null | head -1)" "lint: bad style"
+check "hook: task still open, nothing staged" "$(rows_of | tr ';' '\n' | tail -1) $(git diff --cached --name-only)" "5 IN_PROGRESS "
+
+# Waves
+wave() { new_run "## Tasks\n\n$1"; run open "$work/run" | grep '^WAVE'; }
+p() { printf -- '- [ ] %s. [parallel] T\\n  - Files: %s\\n  - Verify: x\\n%b' "$1" "$2" "${3-}"; }
+check "wave: separate files" "$(wave "$(p 1 '`a`')$(p 2 '`src/b` (new)')$(p 3 '`Makefile`')")" "WAVE 1 2 3"
+check "wave: a shared file" "$(wave "$(p 1 '`a`, `Makefile`')$(p 2 '`b`')$(p 3 '`Makefile`')$(p 4 '`d`')")" "WAVE 1 2"
+check "wave: without backticks" "$(wave "$(p 1 'a, Makefile')$(p 2 'b (new), Makefile')")" ""
+check "wave: without backticks, separate" "$(wave "$(p 1 'a (new)')$(p 2 'b (new)')")" "WAVE 1 2"
+check "wave: no files named" "$(wave "$(p 1 '`a`')$(p 2 '')")" ""
+check "wave: a pattern" "$(wave "$(p 1 '`a`')$(p 2 '`src/*`')")" ""
+check "wave: a folder" "$(wave "$(p 1 '`a`')$(p 2 '`src/`')")" ""
+check "wave: ends at a dependency" "$(wave "$(p 1 '`a`')$(p 2 '`b`')$(p 3 '`c`' '  - Depends: 1\\n')$(p 4 '`d`')")" "WAVE 1 2"
+check "wave: ends at an untagged task" "$(wave "$(p 1 '`a`')$(p 2 '`b`')- [ ] 3. T\n  - Files: \`c\`\n  - Verify: x\n$(p 4 '`d`')")" "WAVE 1 2"
+check "wave: only from the front" "$(wave "- [ ] 1. T\n  - Files: \`c\`\n  - Verify: x\n$(p 2 '`a`')$(p 3 '`b`')")" ""
+
+# Other places
+new_run '## Tasks\n\n- [ ] 1. In the repository\n  - Verify: x\n  - Skills: known, `my:other`, gone\n'
+git checkout -q mine; mv "$work/run/TASKS.md" .; git add -A; git commit -qm list; git checkout -q main
+skill_in() { mkdir -p "$1/skills/$2" && touch "$1/skills/$2/SKILL.md"; }
+skill_in "$HOME/.claude" known
+skill_in "$HOME/.claude/plugins/cache/m/my/1.0" other
+git checkout -q feat; git branch -qf main
+check "find: a list in the project" "$(run find)" "1 of 1 open: $work/repo/TASKS.md"
+out=$(run open TASKS.md)
+check "in a repository: ledger is outside" "$(git status --porcelain)$(echo "$out" | grep -c "^STARTED $HOME/.local/state/sergios-tech/tasks/repo/run-")" 1
+check "in a repository: resumes" "$(run open . | grep -c '^RESUMED')" 1
+out=$(run start . 1 2>&1)
+check "skills: found and missing" "$(echo "$out" | grep MISSING) $(grep -c 'Before your first edit, read .*/SKILL.md' "$(echo "$out" | sed -n 's/^BRIEF //p')")" "MISSING SKILL gone 2"
+echo y >> a; run commit . 1 m l -- a > /dev/null
+check "in a repository: the ticked list is no stray change" "$(run changes .) $(git status --porcelain)" "  M TASKS.md"
+check "find: nothing left" "$(run find)" ""
+mkdir docs; printf -- '- [ ] 1. A\n  - Verify: x\n\nA note for people.\n' > docs/TASKS.md
+check "find: a list elsewhere in the project" "$(run find; run open docs > /dev/null; run find)" "1 of 1 open: $work/repo/docs/TASKS.md"
+check "brief: ends with the task" "$(grep -c 'A note' "$(run start docs 1 | sed -n 's/^BRIEF //p')")" 0
+rm -r docs
+git checkout -q main
+check "open: default branch" "$(run open . | grep -c '(default branch)')" 1
+git branch -qm master
+check "open: default branch, older name" "$(run open . | grep -c '(default branch)')" 1
+
+new_run '## Tasks\n\n- [ ] 1. Both\n  - Verify: x\n'
+git init -q "$work/two"; echo t > "$work/two/t"; git -C "$work/two" add -A; git -C "$work/two" commit -qm two
+awk -v r="$work/two" '{ print } /^Repository/ { print "Repository: " r }' "$work/run/TASKS.md" > "$work/l" && mv "$work/l" "$work/run/TASKS.md"
+run open "$work/run" > /dev/null; run start "$work/run" 1 > /dev/null; echo 1 >> a; echo 1 >> "$work/two/t"
+check "two repositories" "$(run commit "$work/run" 1 both ok -- "$work/repo/a" "$work/two/t" | head -1)" "COMMITTED repo@$(git rev-parse --short HEAD), two@$(git -C "$work/two" rev-parse --short HEAD)"
+
+mkdir -p "$work/plain/run"; cd "$work/plain" || exit 1
+printf '# X\n\nFolder: %s\n\n- [ ] 1. A\n  - Verify: x\n' "$work/plain" > run/TASKS.md
+run open run > /dev/null
+check "no repository: backup" "$(run start run 1 > /dev/null; grep -c "copy it to $work/plain/run/backup-1," run/task-1.md)" 1
+check "open: no list" "$(code run open "$work/nope")" 2
+printf -- '- [ ] A\n' > run/TASKS.md
+check "open: tasks without numbers" "$(code run open run)" 3
+check "unknown command" "$(code run push run)" 2
 
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]
