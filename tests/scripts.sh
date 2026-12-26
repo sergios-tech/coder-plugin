@@ -537,6 +537,10 @@ check "killed hard: the break is still there" "$(killed; [ "$(files)" = "$before
 different'
 check "killed hard: --restore" "$(judge --restore; grep -c '^PUT BACK' "$tmp/result") $(gone "$(cat "$tmp/main")")" "0   add
 1 gone"
+mkdir "$tmp/slow"; for tool in cut tr; do printf '#!/bin/sh\nsleep 0.5; exec %s "$@"\n' "$(command -v $tool)" > "$tmp/slow/$tool"; chmod +x "$tmp/slow/$tool"; done
+(PATH=$tmp/slow:$PATH; killed) > /dev/null # as soon as the command runs, even if noting its number takes long
+check "killed hard: at once" "$(judge --restore; grep -c '^PUT BACK' "$tmp/result") $(gone "$(cat "$tmp/main")")" "0   add
+1 gone"
 killed > /dev/null; one_line crlf 2 two TWO
 check "killed hard: the next check" "$(with sh -c 'grep -q "1 - " add || grep -q two crlf')" "0 NOTICED"
 one_line add 1 'echo $(($1 + $2))' 'echo $(($1 - $2))'

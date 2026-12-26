@@ -211,8 +211,10 @@ done
 [ -n "$changed" ] || die "the patch changes nothing"
 
 # ---- run, in a process group of its own, so that all of it can be stopped
+# It waits until its number is noted. Else nobody could stop it if this script were killed right now.
 set -m
-(cd -- "$folder" && exec "$@") < /dev/null > "$store/output" 2>&1 &
+(while [ ! -s "$store/command" ]; do kill -0 $$ 2>/dev/null || exit 1; sleep 0.1; done
+  cd -- "$folder" && exec "$@") < /dev/null > "$store/output" 2>&1 &
 group=$!
 set +m
 echo "$group $(start_of "$group")" > "$store/command"
