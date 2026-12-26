@@ -27,6 +27,7 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
   A unit without a checkable result doesn't start. A failure is explained by `coder-debug` before it is repaired,
   and a pull request says what was observed, how to undo the change and what it could break. At `ship=local`, a unit
   that needs several others starts from a merge of their branches.
+  A unit that stopped for a cause outside it goes on with `resume <run folder> retry=<unit>` once that is repaired.
 - **`coder-retro`**: learns from finished runs of `coder-loop`. It counts what came back or cost a review round and
   proposes a check, a rule or another remedy for it, each with the exact edit. A check is first shown to fail on the
   mistake and to pass on its repair. The final report of `coder-loop` prints the command that starts it.
