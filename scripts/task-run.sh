@@ -48,6 +48,8 @@ tasks() {
       sub(/\r$/, ""); box = substr($0, 4, 1) == " " ? "open" : "ticked"
       rest = $0; sub(/^- \[.\] */, "", rest); n = rest + 0; sub(/^[0-9]+\. */, "", rest); tags = ""
       while (match(rest, /^\[[^]]*\] */)) { tag = substr(rest, 1, RLENGTH); sub(/ *$/, "", tag); tags = tags tag; rest = substr(rest, RLENGTH + 1) }
+      # Tags count at the end of the line too: a list by hand may have them there.
+      while (match(rest, / \[(approval|hard|small|parallel)\] *$/)) { tag = substr(rest, RSTART + 1); sub(/ *$/, "", tag); tags = tag tags; rest = substr(rest, 1, RSTART - 1); sub(/ *$/, "", rest) }
       gsub(/[|\t]/, "/", rest)
       print n "\t" box "\t" (tags == "" ? "-" : tags) "\t" rest
     }' "$list"

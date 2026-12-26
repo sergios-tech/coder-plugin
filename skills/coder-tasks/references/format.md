@@ -61,7 +61,8 @@ The order is the order of the work: a task depends only on earlier ones.
 
 ## Tags
 
-Between the number and the subject. Most tasks have none.
+Between the number and the subject. Most tasks have none. The runner also reads these four at the end of
+the line.
 
 | Tag | Meaning |
 |---|---|

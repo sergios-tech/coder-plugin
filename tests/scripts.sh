@@ -361,6 +361,14 @@ new_run() { # list text -> a fresh repository $work/repo and a list in $work/run
   printf '# Work\n\nRepository: `%s`\nChecks: `make test`\n\n%b' "$work/repo" "$1" > "$work/run/TASKS.md"
 }
 rows_of() { sed -n 's/^| \([0-9]*\) | [^|]* | \([A-Z_]*\) .*/\1 \2/p' "$work/run/.tasks-state.md" | flat; }
+# A list by hand may have its tags at the end of the line. A step that needs approval must not start because of that.
+new_run '## Tasks\n\n- [ ] 1. Change a [hard]\n  - Verify: `true`\n- [ ] 2. Drop b [hard] [approval]\n  - Verify: `true`\n- [ ] 3. Read a[small] and [this]\n  - Verify: `true`\n'
+out=$(run open "$work/run")
+check "open: tags at the end" "$(echo "$out" | grep -E '^(NEXT|UNAPPROVED)' | flat)" "NEXT 1 [hard] Change a;UNAPPROVED 2 Drop b"
+check "start: tag at the end, without approval" "$(code run start "$work/run" 2)" 3
+run approve "$work/run" 2 "dropping b" > /dev/null
+check "start: tag at the end, approved" "$(code run start "$work/run" 2)" 0
+check "start: brackets that are no tags stay" "$(run start "$work/run" 3 | grep '^TASK')" "TASK 3 - Read a[small] and [this]"
 tasks='## Blocked on you\n\n- Colour?\n\n## Tasks\n\n- [ ] 1. [small] Change a\n  - Files: `a`\n  - Verify: `true`\n  - Covers: AC-1\n- [ ] 2. [hard] Change b\n  - Files: `src/b`\n  - Depends: 1\n  - Done when: b | c\n- [ ] 3. [approval] Drop b\n  - Files: `src/b`\n  - Verify: `true`\n- [x] 4. Old\n\n## Coverage\n\n| Demand | What | Tasks |\n|---|---|---|\n| AC-1 | a is changed | 1 |\n| AC-2 | other | blocked |\n'
 new_run "$tasks"
 out=$(run open "$work/run")
