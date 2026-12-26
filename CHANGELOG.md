@@ -24,6 +24,8 @@ All notable changes to this project are listed here. The format follows
   proposes a check, a rule or another remedy for it, each with the exact edit. A check is first shown to fail on the
   mistake and to pass on its repair. The final report of `coder-loop` prints the command that starts it.
 - **`coder-ship-check`**: simplifies a change, verifies it and gives one summary before a commit.
+- **`coder-triage`**: checks GitHub issues against the code, gives each one an outcome and drafts the comment. It
+  posts only what you choose, and `coder-loop` works from the brief that it writes for a ready issue.
 - **`coder-spec`**: turns an idea, a ticket or a conversation into a specification with numbered acceptance
   criteria. It asks only what the project can't answer, and with `--no-questions` it lists what it assumed.
 - **`coder-plan`**: cuts a specification, a ticket or a clear idea into units that can each be built, reviewed
@@ -42,6 +44,7 @@ All notable changes to this project are listed here. The format follows
   a check, and returns a short summary.
 - **`scripts/freeze-change.sh`** captures the change for the skills that judge one, and
   **`scripts/git-read.sh`** gives them git for reading only.
+- **`scripts/issue-read.sh`** reads GitHub issues and counts a brief only if its author has write access.
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
 - **`scripts/task-folder.sh`** makes the folder for a spec, a plan or a task list and never reuses one that is in
   use. **`scripts/check-tasks.sh`** checks a list and **`scripts/check-plan.sh`** a plan before it is handed over.

@@ -463,6 +463,59 @@ echo "pid=$other start=$start since=x" > "$loop/locks/conductor/owner"; kill "$o
 check "conductor: owner is gone" "$(waits conductor "$loop")" "CONDUCTOR taken-over"
 check "loop-wait: unknown command" "$(code waits push)" 2
 
+# ---- issue-read.sh, with a stand-in for gh that answers from JSON files
+if ! command -v python3 >/dev/null; then echo "issue-read.sh was not tested: the stand-in for gh needs python3"; else
+export GH_DATA=$tmp/issues-github
+issues() { PATH=$here/../tests/fixtures/bin:$PATH "$SH" "$here/issue-read.sh" "$@"; }
+says() { PATH=$here/../tests/fixtures/bin:$PATH GH_USER=$1 gh issue comment "$2" --body "$3" >/dev/null; }
+tally=example-org/tally at=https://github.com/example-org/tally/issues
+"$here/../tests/fixtures/make-issues-repo.sh" "$tmp/issues" >/dev/null; cd "$tmp" || exit 1
+head=$(git -C issues rev-parse HEAD)
+check "issues: the repository" "$(issues repo issues | tr '\n' ' ')" "repo=$tally branch=main commit=$head current=yes "
+git -C issues checkout -qb work && git -C issues commit -q --allow-empty -m work
+check "issues: another branch is checked out" "$(issues repo issues | sed -n 's/^commit=//p')" "$head"
+sed -i.bak "s/$head/1234567890123456789012345678901234567890/" "$GH_DATA/repo.json"
+check "issues: a checkout behind GitHub" "$(issues repo issues | tail -n 2 | tr '\n' ' ')" "commit=$head current=no, GitHub has 1234567890123456789012345678901234567890 "
+mv "$GH_DATA/repo.json.bak" "$GH_DATA/repo.json"
+for GH_NO_JQ in 1 ''; do # without jq, then with it where it is installed, to try the filters themselves
+  export GH_NO_JQ
+  check "issues: new ones" "$(issues new $tally | tr '\n' '|')" "done 11: ready, by jon on 2026-12-02, comments since then: 1|new 10|done 9: ready, by mara on 2026-12-02, comments since then: 1|new 7|new 6|new 5|new 4|new 3|new 2|new 1|rest=0|"
+  check "issues: a limit" "$(issues new $tally 2 | grep -v '^done' | tr '\n' ' ')" "new 10 new 7 rest=6 "
+  check "issues: a brief" "$(issues brief $tally 9 | sed -n '1,3p;5p' | cut -c 1-80)" "brief=$at/9#issuecomment-901
+author=mara
+date=2026-12-02T10:00:00Z
+**Now:** \`add --date 2026-1-5\` stores the date as typed, and \`list\` sorts it aft"
+  check "issues: a stranger's brief" "$(issues brief $tally 10)" "ignored=$at/10#issuecomment-1000 by pim: its author has no write access
+brief=none"
+  check "issues: the newest that counts" "$(issues brief $tally 11 | sed -n '1,3p')" "ignored=$at/11#issuecomment-1102 by pim: its author has no write access
+brief=$at/11#issuecomment-1101
+author=jon"
+  check "issues: no carriage returns" "$(issues brief $tally 11 | tr -cd '\r' | wc -c | tr -d ' ')" 0
+  check "issues: no brief" "$(issues brief $tally 1)" "brief=none"
+done
+touch "$GH_DATA/no-push"
+check "issues: rights that can't be seen" "$(issues brief $tally 9 | tr '\n' ' ')" "ignored=$at/9#issuecomment-901 by mara: you may not see whether its author has write access brief=none "
+rm "$GH_DATA/no-push"
+check "issues: only reads" "$(grep -vc '^read' "$GH_DATA/log")" 0
+says jon 1 '## Triage: information needed'; says mara 2 '## Triage: a maintainer decides'; says jon 3 '## Triage: no change planned  '
+says pim 4 '## Triage: no change planned'; says triager 5 '## Brief: ready to start'; says mara 6 '> ## Brief: ready to start'; says mara 7 '## Brief: ready to start now'
+says ulla 1 'Here it is.'
+check "issues: every outcome" "$(issues new $tally | sed 's/ on [0-9-]*,/,/' | grep -E '^(new|done [123]:)' | tr '\n' '|')" "new 10|new 7|new 6|new 5|new 4|done 3: declined, by jon, comments since then: 0|done 2: needs a person, by mara, comments since then: 0|done 1: needs information, by jon, comments since then: 1|"
+check "issues: a later brief replaces it" "$(says mara 9 '## Brief: ready to start
+second'; issues brief $tally 9 | tail -n 1)" second
+check "issues: the skill uses the same first lines" "$(grep -ohE '## (Brief|Triage): [a-z ]*' "$here/issue-read.sh" | sort -u)" "$(grep -ohE '## (Brief|Triage): [a-z ]*' "$here/../skills/coder-triage/SKILL.md" | sort -u)"
+check "issues: no such issue" "$(code issues brief $tally 99) $(code issues brief other/thing 1) $(code issues new other/thing)" "1 1 1"
+check "issues: no such folder" "$(code issues repo "$tmp/none")" 1
+touch "$GH_DATA/signed-out"
+check "issues: not signed in" "$(code issues repo issues) $(code issues new $tally) $(code issues brief $tally 9)" "1 1 1"
+check "issues: the reason" "$(issues new $tally 2>&1 | grep -c 'gh auth login')" 1
+mkdir "$tmp/no-gh"
+check "issues: no gh" "$(PATH=$tmp/no-gh "$(command -v "$SH")" "$here/issue-read.sh" new $tally 2>&1)" "issue-read: gh is not installed"
+# shellcheck disable=SC2086
+check "issues: wrong calls" "$(for call in "" "repo" "new" "new $tally x" "new $tally 1 2" "new tally" "new a/b/c" "new ../b" "brief $tally" "brief $tally 1x" "brief $tally?x 1" "close $tally 1"; do
+  code issues $call; done | sort -u)" 2
+fi
+
 # ---- break-check.sh
 export BREAK_CHECK_PAUSE=0
 brk() { "$SH" "$here/break-check.sh" "$@"; }

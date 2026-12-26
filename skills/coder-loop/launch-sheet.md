@@ -19,6 +19,8 @@ Notes: <free-text notes verbatim, or none>
 |---|---|---|---|---|---|---|---|
 | <id> | <title> | <repo> | <ref> | <inline or plan> | <local, pr, merge, "asked", or pr (Draft forced: <reason>)> | <unit id, several joined with " + " for a merged start, or none> | <the unit's Existing: value: none, adopt <branch> <MR/PR, none or none (local)>, skip <reason> or done <reason>> |
 
+Text used: <GitHub issues only: each unit's `Text used:` with the briefs that were ignored and why (sources.md `## gh`), or none>
+
 Splits: <one line per source item split by repository, `<source id> into <unit ids in split order>` (each unit depends on the one before it), or none>
 
 ## Not ready
