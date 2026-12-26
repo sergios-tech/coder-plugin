@@ -1,7 +1,7 @@
 ---
 name: coder-loop
 description: 'Use when a batch of coding units (a plan, a spec or PRD, a TASKS.md, GitHub issues or Jira tickets) should be worked unattended to branches, pull requests or merges after one launch approval, or when such a run must resume after a cleared context, a compaction or in a new session. Each unit is written, reviewed, verified and shipped by a worker of its own. With dry-run it only shows what it would do.'
-argument-hint: "<source> [profile=<path>] [recommendations] [ship=local|pr|merge] [merge=<units|all|none>] [plan=<units>] [parallel=<1-3>] [dry-run] [resume] [notes]"
+argument-hint: "<source> [profile=<path>] [recommendations] [ship=local|pr|merge] [merge=<units|all|none>] [plan=<units>] [parallel=<1-3>] [dry-run] [resume [<run folder>] [retry=<units>]] [notes]"
 allowed-tools: 'Read Grep Glob Agent Edit(~/.local/state/sergios-tech/loops/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/loop-wait.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/loop-wait.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh *)'
 ---
 
@@ -48,6 +48,7 @@ They hold in every step, after every compaction.
 | `parallel=<1-3>` | max concurrent workers; values outside 1–3 are clamped | 3 |
 | `dry-run` | build UNITS.md and the launch sheet, then stop before any question | off |
 | `resume [<run folder> \| <source>]` | continue a run ("Resume"); a source narrows the search to runs of that `Source:` | |
+| `retry=<units>` | with `resume`: units that parked with a report go on where they stopped, now that the user has repaired the cause ("Parked units"); any text after it says what was repaired | none |
 | free-text notes | unit-specific instructions | copied to the launch sheet and the matching worker briefs |
 
 Parse: the switches are the exact keys above. The source is the first path, or the `gh:`/`jira:` token with the selector tokens right after it: for `gh:`, issue numbers (`12`, `#12`, `12,14`), `label:<x>` and `milestone:<y>`; for `jira:`, keys and key ranges (`KEY-a..KEY-b`, `KEY-a,KEY-b`), a JQL being one quoted token. The selector ends at the first token that is none of these. What remains, switches aside, is notes, in order. A note that starts with `<id>:` runs to the next such prefix and goes to that unit's brief only; notes without the prefix go to every brief. A note `gate <lane>: <command>` also adds that command to the lane's gate commands on the sheet, marked `(added at launch)`, which is how a `CI only` step becomes a gate (through `Revise`, or given at launch).
@@ -206,6 +207,8 @@ A poll result for a row that is no longer `CI-PENDING` is stale: ignore it.
 
 A call that returns no answer (it timed out or was dismissed) is not an answer: `Answer:` stays empty and the row keeps `waits: answer`. Ask again after the next notification or user message you handle, and on resume. When nothing is left to notify you (no row `RUNNING` or `CI-PENDING`), print each open question with `/sergios-tech:coder-loop resume <run folder>` and end the turn: the run waits for the user. A user who ends the run instead turns each such row into a plain `PARKED` (drop `waits: answer`), and Finish follows.
 
+**Retry.** A unit parked with `Kind: report` stopped for a cause that no worker may repair, such as a check that is red on the base too. It stays parked until the user says that the cause is repaired: with `resume … retry=<unit>`, or in words in this session. Never retry one on your own. For each named unit whose row is `PARKED` and whose block reads `Kind: report`: write `retry <ISO-8601 time>: <what the user says was repaired, or "cause repaired">` into the block's `Answer:` line, add `waits: answer` to its Stage column, and it goes out with `Entry: answer`. A row that was `SKIPPED` only because this unit had parked goes back to `PENDING`, and so on for the rows skipped because of that one. Name every unit you can't retry with its state, and change nothing there.
+
 ### Conductor decisions
 
 Your own decisions (an ambiguous lane, which of several run folders, a stale lock) follow rule 8. Log each in a `## Decisions` table after the unit table of `.loop-state.md`, with the columns of STATE.md's: `| # | Question | Options | Chosen | Why |`.
@@ -231,7 +234,7 @@ One session conducts a run at a time. Take the lock with `"<scripts>/loop-wait.s
 
 1. **Find the run folder**: the `resume` argument's path; else the session's directory when it holds `.loop-state.md`; else the folders holding `.loop-state.md` that match the resume glob of the `profile=` profile's `## Run folder` (default profile: `~/.local/state/sergios-tech/loops/<repo>-*/`, `<repo>` as its `## Run folder` defines it), kept to those whose `Source:` equals the source given with `resume`, when one is given. One → that folder. None → say so and stop. Several → list each (source, approved or cancelled or pending, rows not terminal) and ask which in one AskUserQuestion call; without that tool, print the list and stop. The folder holding `.loop-state.md` is the run folder, whatever its `Run folder:` line says (rewrite that line once the run is approved).
 2. **Approved test** (rule 2), before anything else: `Cancel` → print `Run <run folder> was cancelled at launch (Q2: Cancel); nothing to resume.` and stop, writing nothing.
-3. **Reload the run's settings** from the `.loop-state.md` header: `Source:`, `Profile:`, `Switches:` (without `dry-run`) and `Notes:` govern the rest of the run; switches given with `resume`, apart from the `profile=` step 1 searched with, are ignored, and you say so. Run the profile check of launch step 1.1 on that profile; a gap stops here, writing nothing.
+3. **Reload the run's settings** from the `.loop-state.md` header: `Source:`, `Profile:`, `Switches:` (without `dry-run`) and `Notes:` govern the rest of the run; switches given with `resume`, apart from `retry=` and the `profile=` step 1 searched with, are ignored, and you say so. Run the profile check of launch step 1.1 on that profile; a gap stops here, writing nothing.
 4. **Not approved** (a missing block, `pending`, `Revise`): run launch steps 2–5 again in this folder with the reloaded settings (a spec run reuses its `plan.md`), applying each revision of `<run folder>/revisions.md` again, in order, right after the adapter, as launch step 5's `Revise` does. Approved: go on.
 5. **Conductor lock** ("Conductor lock"). Its answer decides step 6.
 6. **Reconcile each row**:
@@ -239,7 +242,7 @@ One session conducts a run at a time. Take the lock with `"<scripts>/loop-wait.s
    - `RUNNING` otherwise, after `CONDUCTOR taken` or `taken-over`: the worker died with that session; retry it ("Dispatch"). The fresh worker continues from STATE.md and repeats no stage whose evidence is valid.
    - `RUNNING` otherwise, after `CONDUCTOR yours` (a `/clear` or compaction in this session): the worker may still run and notify. Start a watch (below) for the row's Worker and wait; `WORKER-STALE` retries it, `WORKER-DONE` handles STATE.md as its report.
    - `CI-PENDING`: start its CI poll again (a duplicate result is stale and ignored).
-   - `PARKED` whose STATE.md `## Question` reads `Kind: question` or `hard-stop` (its Stage carries `waits: answer`): an `Answer:` written and no worker since → it goes out with `Entry: answer` ("Dispatch"); an empty `Answer:` → ask ("Parked units"). Every other `PARKED` row (a `Kind: report` park, a park of your own) is terminal: nothing to ask.
+   - `PARKED` whose STATE.md `## Question` reads `Kind: question` or `hard-stop` (its Stage carries `waits: answer`): an `Answer:` written and no worker since → it goes out with `Entry: answer` ("Dispatch"); an empty `Answer:` → ask ("Parked units"). A `Kind: report` park named by `retry=`: "Parked units", Retry. Every other `PARKED` row (a report not named, a park of your own) is terminal: nothing to ask.
    - Stale locks: as in "Locks".
 7. Continue with "Loop".
 
@@ -255,7 +258,7 @@ A watch result whose worker id is not the row's Worker, or whose row is no longe
 
 Print, in this order:
 
-1. **Blocked on you**: each `PARKED` unit with its question or reason, each `ERROR` unit with its failure (the row's Last error); else "none".
+1. **Blocked on you**: each `PARKED` unit with its question or reason, and for a `Kind: report` what has to be repaired and then `/sergios-tech:coder-loop resume <run folder> retry=<unit>`; each `ERROR` unit with its failure (the row's Last error); else "none".
 2. **Units**: `| Unit | State | MR/PR | Rounds | Decisions | Note |`, one row per unit (decisions as a count with the STATE.md path; the note holds a `VERIFY SKIPPED`, `no CI ran` when the row's Stage carries it, a skip reason or the stack parent).
 3. **Draft stacks**, landing order bottom-first, each marked `stack parent <id> <PARKED | ERROR>` when a parent ended so (the stack lands only after that unit is finished), or none.
 4. **Follow-ups**: each unit's `## Follow-ups` list from its STATE.md, and your own (each unit whose Stage carries `instructions unchecked`, to rebase by hand if its base changed the rules); else none.

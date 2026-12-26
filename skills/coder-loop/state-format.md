@@ -136,7 +136,7 @@ Kind: <question | hard-stop | report>
 Text: <the question, or the reason the unit stopped>
 Options: <the options, when it is a question>
 Recommendation: <the recommended option and why>
-Answer: <empty until the conductor writes the user's answer>
+Answer: <empty until the conductor writes the user's answer; for a report: `retry <time>: <what was repaired>`>
 ```
 
 - **Dispatch**: every worker writes its brief's stamp here first, before any other step (worker-brief "Start or resume"). The conductor accepts a `Status:` only while this equals the row's Dispatch, so a status the previous worker left is never read as the current worker's result.
