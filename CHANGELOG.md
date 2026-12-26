@@ -11,6 +11,9 @@ All notable changes to this project are listed here. The format follows
 - **`coder-review`**: searches a change for bugs from several viewpoints, then has each finding
   checked by someone who did not raise it. `--fix` repairs the proven ones. A new test that can't fail is a
   finding too.
+- **`coder-deep-review`**: audits a folder, a whole project or a change by topic, has each finding checked by
+  someone who did not raise it, and writes a report that says who covered what. It goes on after an interruption and
+  repairs nothing. Notes for Angular say what to look for in which version.
 - **`coder-simplify`**: makes changed code easier to maintain without changing its behaviour, and
   undoes any edit that breaks a check.
 - **`coder-verify`**: runs the product as its user would and reports what happened. `--fix` repairs
@@ -52,6 +55,7 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/issue-read.sh`** reads GitHub issues and counts a brief only if its author has write access.
 - **`scripts/change-history.sh`** prints the files that change most, those repaired most often, and the pairs that
   change together in different folders. It leaves out generated files and what only moves or formats code.
+- **`scripts/audit-run.sh`** keeps the books of an audit: its files, readers, findings, checks and report.
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
 - **`scripts/task-folder.sh`** makes the folder for a spec, a plan, a task list or a report and never reuses one that is in
   use. **`scripts/check-tasks.sh`** checks a list and **`scripts/check-plan.sh`** a plan before it is handed over.

@@ -5,6 +5,7 @@ Skills that review, simplify and verify a code change in any language, turn what
 | Skill | What it does | Last line of its report |
 |---|---|---|
 | `/sergios-tech:coder-review` | Searches the change for bugs from several viewpoints and has each finding checked independently. `--fix` repairs the proven ones. | `REVIEW PASS`, `FINDINGS`, `INCOMPLETE` or `SKIPPED` |
+| `/sergios-tech:coder-deep-review` | Audits a folder, a whole project or a change: readers go through every file by topic, each finding is checked independently, and a report says who covered what. Goes on after an interruption. Repairs nothing. | `DEEP REVIEW FINDINGS`, `PASS`, `INCOMPLETE` or `SKIPPED` |
 | `/sergios-tech:coder-simplify` | Makes changed code easier to maintain without changing its behaviour. Undoes any edit that breaks a check. `--report` only proposes. | `SIMPLIFY DONE`, `CLEAN`, `PROPOSED` or `SKIPPED` |
 | `/sergios-tech:coder-verify` | Runs the product as its user would and reports what happened. `--fix` repairs failures. | `VERIFY PASS`, `FAIL` or `SKIPPED` |
 | `/sergios-tech:coder-loop` | Works a plan, a spec, a task list, GitHub issues or Jira tickets unattended to branches, pull requests or merges, after one approval. Each unit gets a worker that writes, reviews, verifies and ships it. `dry-run` only shows the plan. | a report on every unit |
@@ -22,6 +23,9 @@ Skills that review, simplify and verify a code change in any language, turn what
 | `/sergios-tech:coder-commit` | Turns the commits of a branch into one on top of the current base: rebase, conflicts, the project's checks, squash, and a proof that the content is the same. Keeps a backup branch, and asks before every push. | `COMMIT DONE`, `STOPPED` or `NONE` |
 
 By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` opens pull requests or merges. It pushes only in the forms that its launch sheet lists and you approve, and `coder-commit` only after you said yes to that push. Only `coder-loop`, `coder-run-tasks` and `coder-commit` commit.
+By default `coder-review`, `coder-deep-review`, `coder-simplify` and `coder-verify` take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` pushes, opens pull requests or merges, and only in the forms that its launch sheet lists and you approve. Only `coder-loop` and `coder-run-tasks` commit.
+
+`coder-deep-review` answers another question than `coder-review`: not whether a change is safe to merge, but what is wrong in this code, however old it is. Give it a path or `--all`; without either it takes the change and never widens to the whole project. Up to about 25 files, each reader takes some topics and reads everything; above that, each reads a group of related files and one more looks for what shows only across files. A large project takes many agents, and it says how many before it starts, so begin with a folder or with `--topics security,tests`. `--min high` and `--top 10` shorten the report, never the search, and never hide a critical finding. Everything is kept in `~/.local/state/sergios-tech/audits/`, so a second call with the same scope goes on where the first one stopped, as long as the code is the same. For Angular it brings notes on what to look for in which version; another framework needs one more file in the skill's `references/`.
 
 `coder-ship-check` takes the uncommitted work if there is any, because that is what you are about to commit, and otherwise the branch.
 
@@ -76,6 +80,7 @@ Changes above 2,000 lines or 40 files are split into groups. At every effort, so
 Each skill pre-approves what it always needs, so it can start in a session that asks before running commands.
 
 - `coder-review` is pre-approved only to read. Its git access goes through `scripts/git-read.sh`, which refuses the git options that write files or run programs. With `--fix`, the session itself must allow edits. Where the session lets it, it also runs the changed code on a copy to test a finding; otherwise findings are judged by reading.
+- `coder-deep-review` may only read the project and write to its own folder in `~/.local/state/`. It runs nothing of the project, so it also suits code that you would not run. With `--out`, the session itself must allow the copy of the report.
 - `coder-simplify` may edit files and run the usual test, type check and lint commands. Those include `node`, `python3` and `npx`, so it runs the project's code too.
 - `coder-verify` may build and start the project.
 - `coder-tests` may write and edit files and run the same commands as `coder-simplify`, so it runs the project's code, also with a mistake put in on purpose.
@@ -98,6 +103,8 @@ In a headless run, reviewers still working ten minutes after the session's last 
 
 - `scripts/freeze-change.sh` captures the change for the skills that judge or test one, without touching the checkout or the index.
 - `scripts/git-read.sh` is git for reading only.
+- `scripts/audit-run.sh` keeps the books of an audit: the files in scope, divided among the readers, whether each answer is complete and quotes code that is really there, what is still to do, and the report.
+- `scripts/task-folder.sh` makes the folder for a new spec, plan or task list. `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table, and `scripts/check-plan.sh` does the same for a plan and its open decisions.
 - `scripts/issue-read.sh` reads GitHub issues through `gh`: which are new, and the newest brief by someone with write access.
 - `scripts/change-history.sh` reads the history and prints the files that change most, those repaired most often, and the pairs that change together in different folders.
 - `scripts/find-skill.sh` finds a skill by name, so that a recipe or a task can refer to one.

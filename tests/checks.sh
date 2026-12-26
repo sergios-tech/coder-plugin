@@ -176,6 +176,14 @@ for kind in wrong works flaky slow; do
   check "bug repository passes its tests: $kind" "$(cd "$tmp/$kind" && code python3 -B -m unittest)" 0
   check "bug repository is clean: $kind" "$(git -C "$tmp/$kind" status --porcelain)" ""
 done
+for kind in python angular; do
+  "$here/fixtures/make-audit-repo.sh" "$kind" "$tmp/audit-$kind" >/dev/null
+  check "audit repository is clean: $kind" "$(git -C "$tmp/audit-$kind" status --porcelain)" ""
+  check "audit repository does not say what is planted: $kind" "$(grep -rliE 'planted|defect|audit|bug|fixme|todo' "$tmp/audit-$kind" --exclude-dir=.git)" ""
+done
+check "audit repository passes its tests" "$(cd "$tmp/audit-python" && code python3 -B -m unittest)" 0
+check "audit repository: one mistake in five places" "$(grep -rhoF 'date.today()' "$tmp/audit-python/toolshed" | wc -l | tr -d ' ')" 5
+check "audit repository: not over an existing one" "$(code "$here/fixtures/make-audit-repo.sh" python "$tmp/audit-python") $(code "$here/fixtures/make-audit-repo.sh" perl "$tmp/perl")" "1 2"
 booking() { (cd "$1" && python3 -B -m ferry examples/monday.csv | sed -n 's/^3 Harbour School: //p'); }
 check "bug repository: the bug, no bug" "$(booking "$tmp/wrong") $(booking "$tmp/works")" "128.00 138.00"
 git -C "$tmp/wrong" checkout -q v1.0
