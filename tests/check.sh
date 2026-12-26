@@ -41,8 +41,8 @@ failures = []
 
 # Files of the project a skill works on, and files a skill writes while it runs.
 PROJECT_FILES = {
-    "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SPEC.md", "PLAN.md", "TASKS.md", "SKILL.md", "plan.md",
-    "STATE.md", "UNITS.md", ".loop-state.md", ".tasks-state.md", "revisions.md",
+    "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "ARCHITECTURE.md", "SPEC.md", "PLAN.md", "TASKS.md", "SKILL.md",
+    "plan.md", "STATE.md", "UNITS.md", ".loop-state.md", ".tasks-state.md", "revisions.md",
 }
 
 

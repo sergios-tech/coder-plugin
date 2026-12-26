@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Creates the folder for a new task list, spec or plan and prints its absolute path.
+# Creates the folder for a new task list, spec, plan or report and prints its absolute path.
 #   task-folder.sh <name>           ~/.local/state/sergios-tech/tasks/<project>/<date>-<name>
 #   task-folder.sh --dir <folder>   that folder
 #
 # A folder that already holds a TASKS.md or a .tasks-state.md may be in use. Then the first free one of
-# <folder>-2, <folder>-3 and so on is taken. The same goes for one that holds a SPEC.md or a PLAN.md,
-# except with --dir, so that a task list can be put beside its source.
+# <folder>-2, <folder>-3 and so on is taken. The same goes for one that holds a SPEC.md, a PLAN.md or an
+# ARCHITECTURE.md, except with --dir, so that a task list can be put beside its source.
 # Exit 0: the folder is ready. 2: it could not be made.
 set -u
 
@@ -28,7 +28,7 @@ esac
 
 free=$folder n=1
 while [ -e "$free/TASKS.md" ] || [ -e "$free/.tasks-state.md" ] ||
-  { [ -n "$spec" ] && { [ -e "$free/$spec" ] || [ -e "$free/PLAN.md" ]; }; }; do
+  { [ -n "$spec" ] && { [ -e "$free/$spec" ] || [ -e "$free/PLAN.md" ] || [ -e "$free/ARCHITECTURE.md" ]; }; }; do
   n=$((n + 1))
   free=$folder-$n
 done

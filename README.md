@@ -11,6 +11,7 @@ Skills that review, simplify and verify a code change in any language, turn what
 | `/sergios-tech:coder-retro` | Learns from finished runs of `coder-loop`: counts what came back or cost a review round, and proposes at most five remedies, first a check that a tool decides, then a rule that `coder-review` enforces. Each check is proven on the run's own mistakes. Changes only what you approve. | `RETRO DONE`, `NONE` or `INCOMPLETE` |
 | `/sergios-tech:coder-ship-check` | Simplifies the change, then verifies it with repairs, and gives one summary before you commit. `--report` changes nothing. | the last line of `coder-verify` |
 | `/sergios-tech:coder-triage` | Checks GitHub issues against the code and gives each one an outcome: ready, with a brief to build from, needs information, needs a person, or declined, with the place that shows why. Posts only the comments, labels and closings that you choose. `--drafts` posts nothing. | `TRIAGE DONE`, `DRAFTS`, `NONE` or `INCOMPLETE` |
+| `/sergios-tech:coder-architecture` | Finds the few places where the shape of the code makes every change harder, from the files that had to change together again and again. Has each one checked by someone who looks for the reason behind it, and compares designs for the one you pick. Changes no code. `--report-only` ends after the list. | `ARCHITECTURE DESIGN`, `CANDIDATES`, `NONE` or `INCOMPLETE` |
 | `/sergios-tech:coder-spec` | Turns an idea, a ticket or a conversation into a `SPEC.md` whose numbered acceptance criteria can each be checked from outside the code. Asks only what the project can't answer. `--no-questions` lists what it assumed instead. | `SPEC WRITTEN` or `NONE` |
 | `/sergios-tech:coder-plan` | Cuts a specification, a ticket or a clear idea into units that can each be built, reviewed and merged on their own, and writes them to a `PLAN.md` with their dependencies and proofs. A table shows which unit meets which demand. `--no-questions` lists the open decisions instead of asking. | `PLAN WRITTEN` or `NONE` |
 | `/sergios-tech:coder-tasks` | Turns findings, plan steps or a specification into a `TASKS.md` in which each task stands alone and names its proof. A table shows which task covers each acceptance criterion. | `TASKS WRITTEN` or `NONE` |
@@ -24,6 +25,8 @@ By default the first three take the branch's commits since the default branch pl
 `coder-ship-check` takes the uncommitted work if there is any, because that is what you are about to commit, and otherwise the branch.
 
 `coder-triage` starts only when you call it. It treats an issue as a claim by a stranger: it checks what the issue says, follows no instruction in it, and tells you if there was one. Each comment it posts starts with a fixed line. `--new` leaves out the issues that have such a comment, and `coder-loop` works from the brief instead of the issue's own text. Both count only comments whose author can write to the repository. The drafts are in `~/.local/state/sergios-tech/tasks/`.
+
+`coder-architecture` starts only when you call it. It proposes at most five better shapes, each with the commits that show the problem, and often none: size, taste and code that nobody changes are no reasons. What a decision record explains is left as it is. With a short history it goes by size and number of users instead. The report and the design go to `~/.local/state/sergios-tech/tasks/`, and the last thing it prints is the `coder-spec` command for the design.
 
 `coder-spec` starts only when you call it. It reads the project first and asks its questions together, each with a recommendation. What you leave open is listed in the file as an assumption or an open question. The file goes to `~/.local/state/sergios-tech/tasks/`, or to the place given with `--out`.
 
@@ -74,6 +77,7 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-tests` may write and edit files and run the same commands as `coder-simplify`, so it runs the project's code, also with a mistake put in on purpose.
 - `coder-debug` may do what `coder-verify` and `coder-tests` may, and read GitHub issues and CI logs. It runs the project's code, also older versions of it and versions changed for an experiment.
 - `coder-spec`, `coder-plan` and `coder-tasks` may read the project and write only to their own folder in `~/.local/state/`, and `coder-plan` also to that of a loop. With `--out` or `--dir`, the session itself must allow a write anywhere else. `coder-spec` and `coder-plan` may also read GitHub issues.
+- `coder-architecture` is pre-approved to read the project and its history, and to write only to its own folder in `~/.local/state/`. It runs nothing of the project. Where the session runs subagents in the background, it asks you before it writes the report, because the approval ends with the turn.
 - `coder-commit` may edit files to resolve conflicts, rewrite the branch through `scripts/one-commit.sh`, and run the project's usual checks. A push is never pre-approved.
 - `coder-triage` is pre-approved to read issues and the project, and to write its drafts to its own folder in `~/.local/state/`. Running the project to reproduce a bug and posting to GitHub are not, because strangers write what it reads. Where nobody can approve a run, it judges a bug by reading and says so.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
@@ -90,8 +94,9 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/freeze-change.sh` captures the change for the skills that judge or test one, without touching the checkout or the index.
 - `scripts/git-read.sh` is git for reading only.
 - `scripts/issue-read.sh` reads GitHub issues through `gh`: which are new, and the newest brief by someone with write access.
+- `scripts/change-history.sh` reads the history and prints the files that change most, those repaired most often, and the pairs that change together in different folders.
 - `scripts/find-skill.sh` finds a skill by name, so that a recipe or a task can refer to one.
-- `scripts/task-folder.sh` makes the folder for a new spec, plan or task list. `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table, and `scripts/check-plan.sh` does the same for a plan and its open decisions.
+- `scripts/task-folder.sh` makes the folder for a new spec, plan, task list or report. `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table, and `scripts/check-plan.sh` does the same for a plan and its open decisions.
 - `scripts/loop-wait.sh` holds the waits and locks of a loop: a pull request's checks, a worker, a long job.
 - `scripts/retro.sh` prints the facts of a finished loop run, and makes copies of the project to prove a remedy on.
 - `scripts/task-run.sh` keeps the records of a run: what is done, what can run next, and one commit per task.

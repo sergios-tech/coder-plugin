@@ -26,6 +26,9 @@ All notable changes to this project are listed here. The format follows
 - **`coder-ship-check`**: simplifies a change, verifies it and gives one summary before a commit.
 - **`coder-triage`**: checks GitHub issues against the code, gives each one an outcome and drafts the comment. It
   posts only what you choose, and `coder-loop` works from the brief that it writes for a ready issue.
+- **`coder-architecture`**: finds the few places where the shape of the code makes every change harder, has each
+  checked by someone who looks for the reason behind it, and compares designs for the one you pick. It changes
+  no code.
 - **`coder-spec`**: turns an idea, a ticket or a conversation into a specification with numbered acceptance
   criteria. It asks only what the project can't answer, and with `--no-questions` it lists what it assumed.
 - **`coder-plan`**: cuts a specification, a ticket or a clear idea into units that can each be built, reviewed
@@ -45,8 +48,10 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/freeze-change.sh`** captures the change for the skills that judge one, and
   **`scripts/git-read.sh`** gives them git for reading only.
 - **`scripts/issue-read.sh`** reads GitHub issues and counts a brief only if its author has write access.
+- **`scripts/change-history.sh`** prints the files that change most, those repaired most often, and the pairs that
+  change together in different folders. It leaves out generated files and what only moves or formats code.
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
-- **`scripts/task-folder.sh`** makes the folder for a spec, a plan or a task list and never reuses one that is in
+- **`scripts/task-folder.sh`** makes the folder for a spec, a plan, a task list or a report and never reuses one that is in
   use. **`scripts/check-tasks.sh`** checks a list and **`scripts/check-plan.sh`** a plan before it is handed over.
 - **`scripts/loop-wait.sh`** holds the waits and locks of a loop.
 - **`scripts/retro.sh`** prints the facts of a loop run and tries remedies on copies of the project.
