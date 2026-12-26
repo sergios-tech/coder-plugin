@@ -943,5 +943,63 @@ git -C "$ledger" checkout -q README.md .gitignore; rm -r "$ledger/node_modules"
 check "copies: the project is as before" "$(git -C "$ledger" status --porcelain; git -C "$ledger" for-each-ref)" "$before"
 check "retro: unknown command" "$(code retro nope)" 2
 
+# ---- prototype.sh
+proto() { "$SH" "$here/prototype.sh" "$@"; }
+mkdir "$tmp/My Booth" "$tmp/hooks"; cd "$tmp/My Booth" || exit 1; git init -q
+check "prototype: no commit yet" "$(code proto new . x)" 3
+mkdir sub && echo one > page && printf 'node_modules/\n' > .gitignore && git add -A && git commit -qm one
+for hook in pre-commit post-checkout post-commit; do printf '#!/bin/sh\ntouch "%s/hook-ran"\nexit 1\n' "$tmp" > "$tmp/hooks/$hook"; done
+chmod +x "$tmp"/hooks/*; git config core.hooksPath "$tmp/hooks"; git config commit.gpgSign true
+echo two >> page; echo staged > new; git add new; echo mine > 'my note'
+state() { git status --porcelain; git diff HEAD; git log --oneline main; git stash list; }
+before=$(state); out=$(proto new sub 'Pay late?'); tree=$HOME/.local/state/sergios-tech/prototypes/my-booth/pay-late
+check "prototype: where it is" "$(echo "$out" | grep -E '^(tree|branch|base)=' | flat)" "tree=$tree;branch=prototype/pay-late;base=$(git rev-parse --short main)"
+check "prototype: names what it lacks" "$(echo "$out" | grep '^not in it: ' | flat)" 'not in it: new;not in it: page;not in it: "my note"'
+check "prototype: starts from the last commit" "$(cat "$tree/page") $(git -C "$tree" status --porcelain)" "one "
+git branch prototype/taken; mkdir -p "${tree%/*}/taken-2"
+check "prototype: a name in use" "$(proto new . taken | sed -n 's/^branch=//p') $(git rev-parse prototype/taken)" "prototype/taken-3 $(git rev-parse main)"
+check "prototype: list" "$(proto list . | flat)" "prototype/pay-late $tree;prototype/taken-3 ${tree%/*}/taken-3"
+check "prototype: runs in its folder, with no input" "$(proto run "$tree" -- sh -c 'cat; pwd; echo "$1"; exit 7' sh 'a  b' | flat) $(code proto run "$tree" -- sh -c 'exit 7')" "$tree;a  b 7"
+check "prototype: runs no git" "$(code proto run "$tree" -- git push) $(code proto start "$tree" 9 -- /usr/bin/git daemon)" "3 3"
+echo x > "$tree/p.py"; mkdir "$tree/node_modules"; echo big > "$tree/node_modules/m"; echo shot > "$tree/.prototype/a.png"
+check "prototype: not removed with uncommitted work" "$(code proto remove "$tree") $(cat "$tree/p.py")" "3 x"
+check "prototype: commit" "$(proto commit "$tree" 'Try it' | cut -d ' ' -f 1,3-) $(git show --name-only --format=%s prototype/pay-late | flat)" "committed on prototype/pay-late Try it;;p.py"
+check "prototype: nothing to commit" "$(proto commit "$tree" again)" "nothing to commit"
+if command -v python3 > /dev/null; then
+  port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.getsockname()[1])')
+  serve='import os, sys, threading, http.server as h
+threading.Thread(target=lambda: sys.stdin.read() or os._exit(0), daemon=True).start()
+h.HTTPServer(("127.0.0.1", int(os.environ["PORT"])), h.SimpleHTTPRequestHandler).serve_forever()'
+  get() { python3 -c 'import sys, urllib.request as u; print(u.urlopen("http://127.0.0.1:%s/%s" % tuple(sys.argv[1:])).read().decode(), end="")' "$port" "$1" 2>/dev/null || echo none; }
+  check "prototype: a server that ends with its input" "$(code proto start "$tree" "$port" -- sh -c 'python3 -c "$1"; true' sh "$serve") $(get p.py)" "0 x"
+  check "prototype: a second start replaces the first" "$(code proto start "$tree" "$port" -- python3 -c "$serve") $(get p.py)" "0 x"
+  check "prototype: the port is taken" "$(code proto start "${tree%/*}/taken-3" "$port" -- true) $(get p.py)" "3 x"
+  check "prototype: stop" "$(proto stop "$tree") $(get p.py) $(proto stop "$tree")" "stopped none nothing was running"
+  check "prototype: a server that fails" "$(proto start "$tree" "$port" -- sh -c 'echo no such module; exit 1' 2>&1 | flat)" "no such module;prototype: the server has ended; its last lines are above"
+  code proto start "$tree" "$port" -- python3 -c "$serve" > /dev/null
+  echo "$(cut -d ' ' -f 1 "$tree/.prototype/pid") 1" > "$tree/.prototype/pid.new"; cp "$tree/.prototype/pid" "$tree/.prototype/pid.old"; mv "$tree/.prototype/pid.new" "$tree/.prototype/pid"
+  check "prototype: another process with that number is left alone" "$(proto stop "$tree") $(get p.py)" "nothing was running x"
+  mv "$tree/.prototype/pid.old" "$tree/.prototype/pid"
+fi
+check "prototype: remove" "$(proto remove "$tree" | grep -c "prototype/pay-late $(git rev-parse --short prototype/pay-late)") $([ ! -e "$tree" ] && echo gone) $(git branch --list 'prototype/*' | tr -d ' +' | flat)" "1 gone prototype/taken;prototype/taken-3"
+[ -z "${port-}" ] || check "prototype: remove stops the server" "$(get p.py)" none
+eval "$(proto new . by Hand | sed -n 's/^undo=//p')" > /dev/null 2>&1
+check "prototype: the printed commands remove it" "$([ ! -e "${tree%/*}/by-hand" ] && echo gone) $(git branch --list 'prototype/by*')" "gone "
+check "prototype: the checkout is as before, no hook ran" "$([ "$(state)" = "$before" ] && echo same) $([ ! -e "$tmp/hook-ran" ] || echo ran)" "same "
+
+# It works in the worktree of a prototype and nowhere else
+other=${tree%/*}/taken-3; git worktree add -q --detach "$tmp/elsewhere" 2>/dev/null; ln -s "$PWD" "${tree%/*}/link"
+for place in . "$tmp/elsewhere" "${tree%/*}/taken-2" "${tree%/*}/link" "$other/.prototype"; do
+  check "prototype: refused in ${place##*/}" "$(code proto commit "$place" x) $(code proto run "$place" -- true) $(code proto start "$place" 9 -- true) $(code proto stop "$place") $(code proto remove "$place")" "3 3 3 3 3"
+done
+git -C "$other" -c core.hooksPath=/dev/null checkout -q -b feature
+check "prototype: refused on another branch" "$(code proto commit "$other" x) $(code proto remove "$other") $(git branch --list feature | tr -d ' +')" "3 3 feature"
+mkdir -p "$HOME/.cache/ms-playwright/chromium-1/chrome-linux" "$HOME/.cache/ms-playwright/firefox-2/firefox"
+for file in chromium-1/chrome-linux/chrome chromium-1/chrome-linux/icon firefox-2/firefox/firefox; do echo > "$HOME/.cache/ms-playwright/$file"; done
+chmod +x "$HOME"/.cache/ms-playwright/*/*/[cf]*; chmod -x "$HOME"/.cache/ms-playwright/*/*/icon
+check "prototype: browsers" "$(proto browsers | sed -n "s|^$HOME/.cache/ms-playwright/||p" | flat)" "chromium-1/chrome-linux/chrome;firefox-2/firefox/firefox"
+check "prototype: wrong calls" "$(code proto) $(code proto new .) $(code proto new . '?') $(code proto run "$other") $(code proto start "$other" x -- true) $(code proto commit "$other" '') $(code proto remove "$tmp/nope") $(code proto browsers x) $(code proto new "$tmp" x)" "2 2 2 2 2 2 2 2 3"
+check "prototype: nothing was touched" "$([ "$(state)" = "$before" ] && echo same) $(git rev-parse feature)" "same $(git rev-parse main)"
+
 echo "$passed passed, $failed failed ($tmp)"
 [ "$failed" -eq 0 ]

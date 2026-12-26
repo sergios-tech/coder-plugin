@@ -31,6 +31,8 @@ All notable changes to this project are listed here. The format follows
   no code.
 - **`coder-spec`**: turns an idea, a ticket or a conversation into a specification with numbered acceptance
   criteria. It asks only what the project can't answer, and with `--no-questions` it lists what it assumed.
+- **`coder-prototype`**: answers one design question by trying it, with a small program or three layouts of a page,
+  on a throwaway branch in its own worktree, and writes the answer into the specification.
 - **`coder-plan`**: cuts a specification, a ticket or a clear idea into units that can each be built, reviewed
   and merged on their own, with their dependencies, proofs and open decisions, in a file that `coder-loop` reads.
 - **`coder-tasks`**: turns findings, plan steps or a specification into a task list in which each task
@@ -62,5 +64,6 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/break-check.sh`** breaks the code for one test run and puts it back byte for byte, also after an
   interrupt, a hang or a hard kill.
 - **`scripts/repeat-run.sh`** runs a command many times and counts how often it fails and how long it takes.
+- **`scripts/prototype.sh`** makes, runs, commits and removes a prototype in its own worktree, and works nowhere else.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
