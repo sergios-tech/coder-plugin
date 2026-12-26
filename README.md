@@ -19,7 +19,7 @@ If your version doesn't know `--marketplace` yet, do it in two steps:
 /plugin install sergios-tech@sergios-tech
 ```
 
-Then start a new session, or type `/reload-plugins`. When you type `/coder-`, the 18 skills are listed.
+When you type `/coder-`, the 18 skills are listed. If they aren't, type `/reload-plugins` or start a new session.
 
 - **Update:** type `/plugin`, open the plugin on the tab "Installed", and choose "Update now".
 - **Remove:** the same place, "Uninstall". What the skills wrote stays in `~/.local/state/sergios-tech/` until you delete it.
