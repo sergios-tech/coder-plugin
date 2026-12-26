@@ -21,6 +21,9 @@ Skills that review, simplify and verify a code change in any language, turn what
 | `/sergios-tech:coder-tests` | Writes tests for behaviour that exists, or builds new behaviour test first. Breaks the code on purpose to show that each new test can fail, and puts it back. Reports the bugs its tests find. | `TESTS WRITTEN`, `FAIL` or `NONE` |
 | `/sergios-tech:coder-debug` | Finds out why something goes wrong: a wrong result, a failure that comes and goes, slow code, a red CI run. Shows the problem with a command first, then proves the cause by experiments on a copy. `--fix` repairs it and leaves a test. | `DEBUG FIXED`, `CAUSE`, `NOT REPRODUCED` or `UNSOLVED` |
 | `/sergios-tech:coder-commit` | Turns the commits of a branch into one on top of the current base: rebase, conflicts, the project's checks, squash, and a proof that the content is the same. Keeps a backup branch, and asks before every push. | `COMMIT DONE`, `STOPPED` or `NONE` |
+| `/sergios-tech:coder-tickets` | Writes a Story, a Task or a Bug from a topic, notes, an error output or an existing ticket. Looks up its facts in the project, runs the steps of a bug, and marks what isn't proven. A script checks the form. `--no-questions` lists what is open instead of asking. | `TICKET READY`, `SENT` or `INCOMPLETE` |
+
+By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` pushes, opens pull requests or merges, and only in the forms that its launch sheet lists and you approve. Only `coder-loop` and `coder-run-tasks` commit.
 
 By default the first three take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` opens pull requests or merges. It pushes only in the forms that its launch sheet lists and you approve, and `coder-commit` only after you said yes to that push. Only `coder-loop`, `coder-run-tasks` and `coder-commit` commit.
 By default `coder-review`, `coder-deep-review`, `coder-simplify` and `coder-verify` take the branch's commits since the default branch plus uncommitted and untracked files. `--base <ref>` compares with another ref, and `--dir <path>` works on another checkout. Only `coder-loop` pushes, opens pull requests or merges, and only in the forms that its launch sheet lists and you approve. Only `coder-loop` and `coder-run-tasks` commit.
@@ -51,6 +54,8 @@ By default the first three take the branch's commits since the default branch pl
 `coder-tests` takes a behaviour, a file, a spec or a plan's unit, and without any text the change. Its tests check what a caller or user sees, so they survive a rewrite, and their expected values come from what is documented, not from what the code returns. When such a test fails, the bug is reported and existing code stays as it is.
 
 `coder-debug` takes a symptom, a failing command, a log file or an issue, and `--base <ref>` for a version that still worked. Without `--fix` no file of the project changes; with it, the repair and its test reach your checkout only after they passed on the copy. A cause counts as proven when one change there makes the problem go away and taking it back brings the problem back. What it can't reproduce it reports as such, with what is missing, and without a guess.
+
+`coder-tickets` needs no tracker: it prints the text and writes it to `~/.local/state/sergios-tech/tasks/`, or to the place given with `--out`. It uses the project's own issue template if there is one. A rewritten ticket keeps every fact that is still true, and the report names those that are not. It sends a ticket only if you ask for it, the session has a tool for your tracker, and you have approved the text.
 
 The agent `sergios-tech:task-executor` does one task from a list in a context of its own, proves it with a check, and returns a short summary. It never commits, and it leaves out a destructive step that the user has not approved.
 
@@ -90,12 +95,13 @@ Each skill pre-approves what it always needs, so it can start in a session that 
 - `coder-commit` may edit files to resolve conflicts, rewrite the branch through `scripts/one-commit.sh`, and run the project's usual checks. A push is never pre-approved.
 - `coder-triage` is pre-approved to read issues and the project, and to write its drafts to its own folder in `~/.local/state/`. Running the project to reproduce a bug and posting to GitHub are not, because strangers write what it reads. Where nobody can approve a run, it judges a bug by reading and says so.
 - `coder-prototype` may read the project, write to its worktree and to the folder for notes, and run any command inside that worktree through `scripts/prototype.sh`, so it runs the project's code too. A specification anywhere else is changed only if you or the session allow it.
+- `coder-tickets` may read the project and GitHub issues, and write to the same folder in `~/.local/state/`. To see a bug happen it may also run the project with the usual commands, such as `node`, `python3` and `npx`. Start the session inside the project for that; with `--dir`, the session often refuses to run a program in another folder.
 - `coder-run-tasks` is pre-approved to keep its records and to commit through `scripts/task-run.sh`. The session must allow its agents to edit files and run the project's checks.
 - In a session that asks before each command, the reviewers of `coder-review` read without asking. A checker asks once when it wants to run the changed code; if you decline, it judges by reading.
 - `coder-retro` may write to the folder of a run in `~/.local/state/sergios-tech/loops/`, and run commands in the copies of the project that it makes there. So it runs the project's code. A change to the project itself is not pre-approved: a session that asks before edits asks for each one that you have chosen.
 - `coder-loop` runs over many turns, with workers in the background, where nobody answers a permission prompt. The session must allow the writes on the launch sheet and the project's own commands without asking.
 
-Use `coder-simplify`, `coder-verify`, `coder-ship-check`, which runs both, `coder-tests`, `coder-debug`, `coder-retro` and `coder-prototype` only on code you would run yourself.
+Use `coder-simplify`, `coder-verify`, `coder-ship-check`, which runs both, `coder-tests`, `coder-debug`, `coder-retro`, `coder-prototype` and, for a bug, `coder-tickets` only on code you would run yourself.
 
 In a headless run, reviewers still working ten minutes after the session's last turn are stopped, and the session's error output names the setting that lifts this limit. Lift it for large changes.
 
@@ -105,6 +111,7 @@ In a headless run, reviewers still working ten minutes after the session's last 
 - `scripts/git-read.sh` is git for reading only.
 - `scripts/audit-run.sh` keeps the books of an audit: the files in scope, divided among the readers, whether each answer is complete and quotes code that is really there, what is still to do, and the report.
 - `scripts/task-folder.sh` makes the folder for a new spec, plan or task list. `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table, and `scripts/check-plan.sh` does the same for a plan and its open decisions.
+- `scripts/task-folder.sh` makes the folder for a new spec, plan, task list or ticket. `scripts/check-tasks.sh` checks a list for missing proofs, wrong dependencies and gaps in its coverage table, and `scripts/check-plan.sh` does the same for a plan and its open decisions. `scripts/check-ticket.sh` checks a ticket for its title, its blocks, vague criteria and leftovers of the template.
 - `scripts/issue-read.sh` reads GitHub issues through `gh`: which are new, and the newest brief by someone with write access.
 - `scripts/change-history.sh` reads the history and prints the files that change most, those repaired most often, and the pairs that change together in different folders.
 - `scripts/find-skill.sh` finds a skill by name, so that a recipe or a task can refer to one.

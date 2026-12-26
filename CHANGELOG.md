@@ -48,6 +48,8 @@ All notable changes to this project are listed here. The format follows
   shows the problem first and proves the cause by experiments on a copy. `--fix` repairs it and leaves a test.
 - **`coder-commit`**: turns a branch into one commit on its current base and proves that the content is the same.
   It keeps a backup branch and asks before every push. **`scripts/one-commit.sh`** does the git work.
+- **`coder-tickets`**: writes a Story, a Task or a Bug for any tracker, with facts from the project, steps that
+  were run and criteria that a test can prove wrong. An existing ticket keeps what is still true.
 - **`task-executor`**: an agent that does one task from a list in a context of its own, proves it with
   a check, and returns a short summary.
 - **`scripts/freeze-change.sh`** captures the change for the skills that judge one, and
@@ -59,6 +61,9 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
 - **`scripts/task-folder.sh`** makes the folder for a spec, a plan, a task list or a report and never reuses one that is in
   use. **`scripts/check-tasks.sh`** checks a list and **`scripts/check-plan.sh`** a plan before it is handed over.
+- **`scripts/task-folder.sh`** makes the folder for a spec, a plan, a task list or a ticket and never reuses one
+  that is in use. **`scripts/check-tasks.sh`** checks a list, **`scripts/check-plan.sh`** a plan and
+  **`scripts/check-ticket.sh`** a ticket before it is handed over.
 - **`scripts/loop-wait.sh`** holds the waits and locks of a loop.
 - **`scripts/retro.sh`** prints the facts of a loop run and tries remedies on copies of the project.
 - **`scripts/task-run.sh`** keeps the records of a run and makes its commits.

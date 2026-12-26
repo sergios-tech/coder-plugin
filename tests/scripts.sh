@@ -187,6 +187,105 @@ check "plan: missing file" "$(code "$SH" "$here/check-plan.sh" "$tmp/nope.md")" 
 check "plan: a folder" "$(code "$SH" "$here/check-plan.sh" "$tmp")" 2
 check "plan: no argument" "$(code "$SH" "$here/check-plan.sh")" 2
 
+# ---- check-ticket.sh
+judged() { # options and file -> exit code, then what it says without the summary
+  "$SH" "$here/check-ticket.sh" "$@" > "$tmp/result"
+  echo "$? $(sed '$d' "$tmp/result" | tr '\n' ';')"
+}
+ticket() { # type, text -> the same
+  printf '%b' "$2" > "$tmp/ticket.md"; judged --type "$1" "$tmp/ticket.md"
+}
+swap() { # name of an example, sed commands... -> the same for the changed example
+  local name=$1 args=(); shift
+  for edit in "$@"; do args+=(-e "$edit"); done
+  sed "${args[@]}" "$tmp/$name.md" > "$tmp/ticket.md"; judged --type "$name" "$tmp/ticket.md"
+}
+for name in story task bug; do
+  guide=$here/../skills/coder-tickets/references/$name.md
+  awk '/^````markdown/ { on = 1; next } /^````$/ { on = 0 } on' "$guide" > "$tmp/$name.md"
+  awk '/^```markdown/ { on = 1; next } /^```$/ { on = 0 } on' "$guide" > "$tmp/template.md"
+  check "ticket: the example of a $name" "$(judged --type "$name" "$tmp/$name.md")" "0 "
+  check "ticket: a $name is recognized" "$("$SH" "$here/check-ticket.sh" "$tmp/$name.md" | tail -1)" "$(tail -1 "$tmp/result")"
+  check "ticket: the bare template of a $name" "$(judged --type "$name" "$tmp/template.md" | cut -c 1-17)$(grep -vc 'left over from the template$' "$tmp/result")" "1 PROBLEM line 1:1"
+done
+check "ticket: summary" "$(tail -1 "$tmp/result" | cut -d , -f 1-3)" "bug: 12 of 12 blocks, 3 criteria, 0 open"
+check "ticket: open points are counted" "$("$SH" "$here/check-ticket.sh" "$tmp/story.md")" "story: 3 of 3 blocks, 5 criteria, 1 open, 0 to verify, 0 problems, 0 warnings"
+check "ticket: CRLF" "$(sed "s/\$/$(printf '\r')/" "$tmp/bug.md" > "$tmp/ticket.md"; judged "$tmp/ticket.md")" "0 "
+check "ticket: a name like an assignment" "$(cp "$tmp/task.md" "$tmp/type=bug"; cd "$tmp" && judged "type=bug")" "0 "
+
+# The title
+short='\n\n## Info\n\nAs a baker,\nI want x,\nso that y.\n\n## Technical Notes\n\nNone.\n\n## Acceptance Criteria\n\n- The oven rings after 5 minutes.\n'
+check "title: good" "$(ticket story "# Bake a cake$short")" "0 "
+check "title: missing" "$(ticket story "${short#??}")" '1 PROBLEM no title: the first line reads "# <title>";'
+check "title: an empty file" "$(ticket story '\n' | cut -d ';' -f 1)" '1 PROBLEM no title: the first line reads "# <title>"'
+check "title: no heading" "$(ticket story "Bake a cake$short")" '1 PROBLEM line 1: the title is no heading; write "# <title>";'
+eighty=$(printf 'ab cd fgh %.0s' 1 2 3 4 5 6 7 8)
+check "title: 80 characters" "$(ticket story "# ${eighty% }x$short")" "0 "
+check "title: 81 characters" "$(ticket story "# ${eighty}x$short")" "1 PROBLEM the title has 81 characters (at most 80);"
+check "title: characters, not bytes" "$(ticket story "# $(printf '%s' "${eighty% }" | sed 's/ab/\\303\\251\\342\\202\\254/g')x$short")" "0 "
+check "title: full stop" "$(ticket story "# Bake a cake.$short")" "1 PROBLEM the title ends with a full stop;"
+for title in 'Story: bake a cake' '[Story] Bake a cake' 'User story - bake a cake' 'Bug : cake is burnt' 'TASK \0342\0200\0224 bake a cake' 'Bake a cake (task)'; do
+  check "title: $title" "$(ticket story "# $title$short")" "1 PROBLEM the title names the type, which has a place of its own in a tracker;"
+done
+check "title: a task list is no type" "$(ticket story "# Task list shows the oldest first$short")" "0 "
+check "title: too short" "$(ticket story "# Cake$short")" "0 WARN the title has fewer than three words;"
+check "title: no symptom" "$(swap bug '1s/.*/# Login bug: it does not work/')" '0 WARN the title says "bug"; name the symptom;WARN the title says "does not work"; name what happens instead;'
+
+# The blocks
+check "blocks: missing" "$(swap task '/^## Scope/,/^$/d')" '1 PROBLEM the block "Scope" is missing;'
+check "blocks: wrong order" "$(swap task 's/^## Scope/## X/; s/^## Tests/## Scope/; s/^## X/## Tests/')" '1 PROBLEM line 34: "Out of Scope" comes after "Tests"; the order is Info, Technical Details, Acceptance Criteria, Scope, Out of Scope, Authorization, Tests, Summary;'
+check "blocks: twice" "$(ticket story "# Bake a cake$short\n## Info\n\nmore\n")" '1 PROBLEM line 17: the block "Info" is there twice;'
+check "blocks: of another type" "$(ticket story "# Bake a cake$short\n## Scope\n\n- all of it\n")" '1 PROBLEM line 17: a story has no block "scope";'
+check "blocks: unknown" "$(ticket story "# Bake a cake$short\n## Links\n\n- a page\n")" '0 WARN line 17: "links" is no block of the template;'
+check "blocks: a heading inside one" "$(swap story 's/^- Orders.*/### Tests/')" "0 "
+none_in() { printf '%s' "# Bake a cake$short" | sed "s/None\\./$1/"; }
+check "blocks: not applicable" "$(ticket story "$(none_in 'Not applicable')")" "0 "
+empty='1 PROBLEM line 9: "Technical Notes" is empty; write "None." or "Not applicable.";'
+check "blocks: empty" "$(ticket story "$(none_in '')")" "$empty"
+check "blocks: only a label" "$(ticket story "$(none_in '**Unit:**')")" "1 PROBLEM line 11: nothing follows \"Unit:\";${empty#1 }"
+check "blocks: only a comment" "$(ticket story "$(none_in '<!-- what\\n\\nto do -->')")" "1 WARN line 11: a comment, perhaps left over from the template;${empty#1 }"
+check "blocks: only output" "$(ticket story "$(none_in '```\\n<some output here>\\n```')")" "0 "
+check "blocks: open code" "$(ticket story "# Bake a cake$short\n\`\`\`\nx\n")" "1 PROBLEM line 17: the code block is never closed;"
+check "blocks: label before a label" "$(ticket story "$(none_in '- **Cause:**\\n- **Place:** x\\n- Two:\\n  - a')")" '1 PROBLEM line 11: nothing follows "Cause:";'
+check "blocks: empty item" "$(ticket story "$(none_in '- a\\n-\\n- [ ]')")" "1 PROBLEM line 12: an empty list item;PROBLEM line 13: an empty list item;"
+check "blocks: the same twice" "$(ticket story "$(none_in '- The oven rings after 5 minutes')")" "0 WARN line 15: says the same as line 11;"
+
+# What a type needs
+check "story: no role" "$(ticket story "# Bake a cake$(printf '%s' "$short" | sed 's/As a baker/The baker/')")" '1 PROBLEM line 3: the info of a story reads "As a ...", "I want ...", "So that ...";'
+check "story: in one line" "$(ticket story "# Bake a cake$(printf '%s' "$short" | sed 's/,\\nI/, I/; s/,\\nso/, so/')")" "0 "
+check "bug: steps without numbers" "$(swap bug 's/^[12]\. /- /')" "1 PROBLEM line 14: the steps to reproduce are not numbered;"
+check "bug: no steps" "$(swap bug 's/^1\. .*/None./; /^2\. /d')" "0 WARN line 14: without steps nobody can reproduce the bug;"
+check "bug: no effort and severity" "$(swap bug '/^- Effort/d; /^- Severity/d')" '0 WARN no line "Effort: ...";WARN no line "Severity: ...";'
+
+# The criteria
+criteria() { ticket story "# Bake a cake${short%- The oven*}$1"; }
+check "criteria: none" "$(criteria 'None.\n')" "1 PROBLEM no acceptance criterion: each one is a list item;"
+check "criteria: no list" "$(criteria 'The oven rings.\n')" "1 PROBLEM no acceptance criterion: each one is a list item;"
+check "criteria: boxes, numbers and parts" "$(criteria '- [ ] a\n- [x] b:\n  - c\n1. d\n   and more\n')$(tail -1 "$tmp/result")" "0 story: 3 of 3 blocks, 3 criteria, 0 open, 0 to verify, 0 problems, 0 warnings"
+check "criteria: vague" "$(criteria '- The oven works\n  correctly.\n- It is user-friendly, etc.\n')" '1 PROBLEM line 15: no test can prove "works correctly" wrong;PROBLEM line 17: no test can prove "user-friendly" wrong;'
+check "criteria: perhaps vague" "$(criteria '- It closes the door properly.\n')" '0 WARN line 15: can a test prove "properly" wrong?;'
+check "criteria: vague words in code and quotes" "$(criteria '- It prints "works fine" for `is fast`.\n- Networks finely reset.\n')" "0 "
+
+# What is left over
+check "left over: to be filled in" "$(ticket story "$(none_in '- TODO\\n- **Place:** ...\\n- It costs TBD.')")" '1 PROBLEM line 11: "TODO" is still to be filled in;PROBLEM line 12: "Place: ..." is still to be filled in;WARN line 13: something is still to be filled in;'
+check "left over: a TODO in the code is a fact" "$(ticket story "$(none_in 'The TODO in `a.py` asks for `<some more words>`.')")" "0 "
+check "left over: one word" "$(ticket story "$(none_in 'See <place>.')")" '0 WARN line 11: "<place>" may be left over from the template, unless it is code; that needs backticks;'
+check "left over: links, HTML and code" "$(ticket story "$(none_in '<https:\/\/example.com\/a> <kbd>x<\/kbd> <br \/> <img src=\"a b\"> List<int or str> 1 < 2 > 0')")" "0 "
+
+# Without markup, and with blocks of the project
+text='Bake a cake\n\nInfo:\n\nAs a baker,\nI want x,\nso that y.\n\nTechnical Notes\n\nIt prints this:\n\n    <no such oven>\n\nAcceptance Criteria\n\n- The oven rings.\n'
+check "text: good" "$(ticket story "$text")" "0 "
+check "text: missing block" "$(ticket story "$(printf '%s' "$text" | sed 's/Technical Notes/Notes/')")" '1 PROBLEM the block "Technical Notes" is missing;'
+own='# Cake is burnt\n\n**What happened?**\n\nIt is black.\n\n**Version:**\n\n1.2\n'
+own_check() { printf '%b' "$1" > "$tmp/ticket.md"; judged --blocks "$2" "$tmp/ticket.md"; }
+no_criteria='WARN the template has no block "Acceptance criteria"; say elsewhere when the work is done;'
+check "own blocks: bold" "$(own_check "$own" 'What happened?|Version')" "0 $no_criteria"
+check "own blocks: order" "$(own_check "$own" 'Version | What happened?')" "1 PROBLEM line 7: \"Version\" comes after \"What happened?\"; the order is Version, What happened?;$no_criteria"
+check "own blocks: headings, with a criterion" "$(own_check '# Cake is burnt\n\n### Version\n\n1\n\n### Acceptance criteria\n\n- x works fine\n\n### Tests\n\n- y\n' 'Version|Acceptance criteria')" '1 WARN line 11: "tests" is no block of the template;PROBLEM line 9: no test can prove "works fine" wrong;'
+check "own blocks: empty" "$(own_check '# Cake is burnt\n\n### Version\n\n### Acceptance criteria\n' 'Version|Acceptance criteria')" '1 PROBLEM line 3: "Version" is empty; write "None." or "Not applicable.";PROBLEM line 5: "Acceptance criteria" is empty; write "None." or "Not applicable.";PROBLEM no acceptance criterion: each one is a list item;'
+form() { code "$SH" "$here/check-ticket.sh" "$@"; }
+check "ticket: wrong calls" "$(form) $(form "$tmp") $(form "$tmp/nope.md") $(form --type epic "$tmp/bug.md") $(form --type) $(form --blocks '' "$tmp/bug.md") $(form "$tmp/bug.md" "$tmp/bug.md") $(form --what "$tmp/bug.md")" "2 2 2 2 2 2 2 2"
+
 # ---- task-folder.sh
 folder() { HOME=$tmp/user "$SH" "$here/task-folder.sh" "$@"; }
 mkdir -p "$tmp/My Shop/sub" && git init -q "$tmp/My Shop" && cd "$tmp/My Shop/sub" || exit 1
@@ -212,6 +311,8 @@ mv "$today-new-idea/SPEC.md" "$today-new-idea/PLAN.md"
 check "folder: a name never leads to a plan" "$(folder new-idea)" "$today-new-idea-2"
 mv "$today-new-idea/PLAN.md" "$today-new-idea/ARCHITECTURE.md"
 check "folder: a name never leads to a report" "$(folder new-idea)" "$today-new-idea-2"
+mv "$today-new-idea/ARCHITECTURE.md" "$today-new-idea/TICKET.md"
+check "folder: a name never leads to a ticket" "$(folder new-idea)" "$today-new-idea-2"
 check "folder: --dir, relative" "$(folder --dir lists/a)" "$tmp/My Shop/sub/lists/a"
 check "folder: outside a repository" "$(cd "$tmp/my run" && folder x)" "$tmp/user/.local/state/sergios-tech/tasks/my-run/$(date +%Y-%m-%d)-x"
 check "folder: no name" "$(code folder)" 2
