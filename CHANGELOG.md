@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
+The first release: 18 skills, one agent, and the scripts and checks behind them.
+
 ### Added
 
 - **`coder-review`**: searches a change for bugs from several viewpoints, then has each finding
@@ -59,9 +63,7 @@ All notable changes to this project are listed here. The format follows
   change together in different folders. It leaves out generated files and what only moves or formats code.
 - **`scripts/audit-run.sh`** keeps the books of an audit: its files, readers, findings, checks and report.
 - **`scripts/find-skill.sh`** finds a skill by name in the project, among the user's skills or in a plugin.
-- **`scripts/task-folder.sh`** makes the folder for a spec, a plan, a task list or a report and never reuses one that is in
-  use. **`scripts/check-tasks.sh`** checks a list and **`scripts/check-plan.sh`** a plan before it is handed over.
-- **`scripts/task-folder.sh`** makes the folder for a spec, a plan, a task list or a ticket and never reuses one
+- **`scripts/task-folder.sh`** makes the folder for a spec, a plan, a task list, a report or a ticket and never reuses one
   that is in use. **`scripts/check-tasks.sh`** checks a list, **`scripts/check-plan.sh`** a plan and
   **`scripts/check-ticket.sh`** a ticket before it is handed over.
 - **`scripts/loop-wait.sh`** holds the waits and locks of a loop.
@@ -76,3 +78,6 @@ All notable changes to this project are listed here. The format follows
 - **`scripts/prototype.sh`** makes, runs, commits and removes a prototype in its own worktree, and works nowhere else.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
+
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sergios-tech/sergios-tech-plugin/releases/tag/v0.1.0

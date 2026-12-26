@@ -1,10 +1,26 @@
 {
   "name": "sergios-tech",
+  "displayName": "Sergio's Tech · Coder",
   "version": "0.1.0",
-  "description": "Review, simplify and verify a code change with nothing else installed: no other plugin, no second AI tool.",
+  "description": "18 skills from the first idea to a reviewed, tested pull request: specify, plan, build, test, debug, review, verify and commit, in any language. coder-loop chains them and works through a whole batch unattended after one approval. Needs only git.",
   "author": {
     "name": "Sergio Jovanotti",
     "url": "https://github.com/sergios-tech"
   },
-  "license": "MIT"
+  "homepage": "https://github.com/sergios-tech/sergios-tech-plugin",
+  "repository": "https://github.com/sergios-tech/sergios-tech-plugin",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "code-review",
+    "testing",
+    "debugging",
+    "planning",
+    "specification",
+    "task-list",
+    "pull-requests",
+    "unattended",
+    "workflow",
+    "angular"
+  ]
 }
