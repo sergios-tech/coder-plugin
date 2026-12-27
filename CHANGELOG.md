@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`coder-loop`**: `answer <run folder>` also asks about units that are parked for an outside cause. Once you say that it
+  is repaired, the working run goes on with them.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

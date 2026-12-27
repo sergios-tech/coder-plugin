@@ -137,7 +137,7 @@ Text: <the question, or the reason the unit stopped>
 Options: <the options, when it is a question>
 Recommendation: <the recommended option and why>
 Answer: <empty until the conductor writes the user's answer; for a report: `retry <time>: <what was repaired>`>
-Answered: <user | recommendation, and the ISO-8601 time; written together with the answer, absent while it is empty and for a report>
+Answered: <user | recommendation, and the ISO-8601 time; written together with the answer, absent while it is empty, and for a report released with `retry=` or in the run's own session>
 ```
 
 - **Dispatch**: every worker writes its brief's stamp here first, before any other step (worker-brief "Start or resume"). The conductor accepts a `Status:` only while this equals the row's Dispatch, so a status the previous worker left is never read as the current worker's result.

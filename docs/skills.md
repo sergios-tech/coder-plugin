@@ -164,7 +164,7 @@ It brings the branch onto its current base, resolves conflicts, runs the project
 Works a plan, a spec, a task list, GitHub issues or Jira tickets unattended to branches, pull requests or merges, after one approval. Each unit gets a worker that writes, reviews, verifies and ships it. `dry-run` only shows the plan.
 
 - **Arguments:** `<source> [profile=<path>] [recommendations] [ship=local|pr|merge] [merge=<units|all|none>] [plan=<units>] [parallel=<1-3>] [dry-run] [after=<run folder>] [approve <run folder>] [answer <run folder>] [resume [<run folder>] [retry=<units>]] [notes]`
-- **Several sessions:** `approve` asks for the approval and starts nothing, so that a session that can't ask can then `resume` the run. `answer` puts the open questions of a run to you while it works in another session, and the run goes on by itself. `after=` waits until another run has ended.
+- **Several sessions:** `approve` asks for the approval and starts nothing, so that a session that can't ask can then `resume` the run. `answer` puts the open questions of a run to you while it works in another session, and the run goes on by itself. It also asks about units that are parked for an outside cause, so that you can release them. `after=` waits until another run has ended.
 - **While it runs:** a file `control.md` in the run folder can hold it. `Hold: push` or `Hold: merge` stops every unit before that step, `Except: <units>` lets some go on, and `Merge: outside` leaves merging to you or to a merge queue. Delete the file or write `Hold: none` to go on.
 - **Last line:** a report on every unit
 
