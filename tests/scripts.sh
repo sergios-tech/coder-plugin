@@ -576,7 +576,9 @@ polled() { # mergeable, answers... -> the result line and the number of reads
 }
 check "ci: green after pending" "$(polled MERGEABLE 'a\tpending\n' 'a\tpass\nb\tskipping\n')" "CI-POLL A terminal, 2 reads"
 check "ci: red, even in conflict" "$(polled CONFLICTING 'a\tpass\nb\tfail\n')" "CI-POLL A terminal, 1 reads"
-check "ci: cancelled is red" "$(polled UNKNOWN 'a\tcancel\n')" "CI-POLL A terminal, 1 reads"
+check "ci: only canceled, though gh prints fail" "$(polled canceled 'a\tfail\nb\tpass\n')" "CI-POLL A canceled, 1 reads"
+check "ci: canceled and failed is red" "$(polled failed 'a\tfail\nb\tfail\n')" "CI-POLL A terminal, 1 reads"
+check "ci: a cancellation that can't be confirmed is red" "$(polled '' 'a\tcancel\n')" "CI-POLL A terminal, 1 reads"
 check "ci: conflict" "$(polled CONFLICTING 'a\tpass\n')" "CI-POLL A conflict, 1 reads"
 check "ci: all skipped" "$(polled MERGEABLE 'a\tskipping\nb\tskipping\n')" "CI-POLL A skipped, 1 reads"
 check "ci: no checks, read twice" "$(polled MERGEABLE 'no checks reported on the branch\n')" "CI-POLL A no-checks, 2 reads"

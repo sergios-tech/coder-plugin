@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The waits and locks of a loop run. Each call ends by itself and prints one result line.
 #   loop-wait.sh ci UNIT OWNER/REPO PR [MINUTES]         poll the checks of a pull request on GitHub
-#       CI-POLL UNIT terminal|skipped|no-checks|conflict|error|timeout, then the check rows
+#       CI-POLL UNIT terminal|canceled|skipped|no-checks|conflict|error|timeout, then the check rows
 #   loop-wait.sh worker UNIT WORKER STAMP FOLDER [WORKTREE...]   watch a worker that may still run
 #       WORKER-DONE UNIT WORKER STATUS   or   WORKER-STALE UNIT WORKER
 #   loop-wait.sh job PID-FILE STATE-FILE                 wait up to 9 minutes for a background job
@@ -80,7 +80,12 @@ ci)
     if [ "$rows" -gt 0 ]; then
       errors=0
       [ "$(count pending)" -eq 0 ] || continue
-      [ "$(count 'fail|cancel')" -eq 0 ] || say terminal "$out"
+      if [ "$(count 'fail|cancel')" -gt 0 ]; then
+        # "gh pr checks" prints "fail" for a canceled check too, so its real result is read again.
+        only=$(gh pr view "$pr" --repo "$repo" --json statusCheckRollup -q '[.statusCheckRollup[] | .conclusion // .state // ""]
+          | if any(. == "CANCELLED") and all(IN("CANCELLED", "SUCCESS", "SKIPPED", "NEUTRAL")) then "canceled" else "failed" end' 2>/dev/null)
+        if [ "$only" = canceled ]; then say canceled "$out"; else say terminal "$out"; fi
+      fi
       green=terminal; [ "$(count skipping)" -lt "$rows" ] || green=skipped
     elif printf '%s' "$out" | grep -q 'no checks reported'; then
       none=$((none + 1)); [ "$none" -lt 2 ] || green=no-checks
