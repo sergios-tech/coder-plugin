@@ -6,6 +6,53 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+A review of the whole plugin. Its findings were checked by somebody else before they were repaired.
+
+### Security
+
+- **`coder-review`**: text of a ticket that is passed on as the intent can no longer run as a shell command.
+- `scripts/git-read.sh` no longer reads files outside the repository.
+
+### Changed
+
+- **`coder-loop`**: a review finding that was there before the change is reported and no longer repaired, unless the
+  requirement fails without it. A finding that comes from an earlier repair makes the worker look at that repair as a
+  whole instead of patching it again.
+- **`coder-loop`**: the launch sheet names the extra reviewers that get the code, and all permissions a run needs.
+- The documents say more exactly what each skill may do without asking, and what an extra reviewer can read.
+
+### Fixed
+
+- **`coder-loop`**
+  - A finished run lets go even if its terminal stays open. A run with `after=` used to wait for ever, and nobody else
+    could resume it.
+  - A draft whose merge is left to others is marked ready, instead of a new worker being started again and again.
+  - A run notices every answer given with `answer`, also after a resume and just before it finishes.
+  - Waiting for somebody else's merge also ends on a conflict, or when `control.md` changes. A hold is read again
+    directly before each push and merge.
+  - A pull request that somebody merges or closes while its checks run is noticed at once.
+  - Locks: a branch name with a slash works, a wait starts from zero after an interruption, a half-made lock is removed,
+    and two sessions can't take over the same run at the same moment.
+  - A unit that was parked because the forge didn't answer can go on with `retry=`.
+  - A recommendation is no longer recorded as your answer.
+- **`coder-deep-review`**
+  - An audit in which nobody said what they read, or whose findings nobody checked, no longer ends with `PASS`.
+  - Projects with a space in their path can be audited.
+- **`coder-commit`**
+  - After a conflict, changes made in a merge inside the branch can no longer be lost without a word.
+  - A branch with one commit and a merge of its base is squashed instead of refused.
+  - The printed commands work in a folder with a space in its name.
+- **`coder-run-tasks`** and **`coder-tasks`**: a task that is proven by a look is accepted, a file that you commit
+  during a break can be used, lists with Windows line ends work, and a list in which everything waits for you is valid.
+- **`coder-tests`**: `--affected` keeps every step from running the whole suite, also for the tasks of a plan.
+- **`coder-spec`**, **`coder-plan`** and **`coder-tickets`**: with `--dir`, an issue number is looked up in that project.
+- **`coder-prototype`** works only in folders that it made, also before the first one exists.
+- **`coder-ship-check`** works in a repository without a commit.
+- An edit made in the same second as the last commit is no longer missing from the change under review.
+- An extra reviewer that fails without a message is reported as failed.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added
@@ -120,7 +167,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.2.0...v0.2.1

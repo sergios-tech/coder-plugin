@@ -39,7 +39,7 @@ task_text() {
     /^[ \t]*```/ { fence = !fence }
     on' "$list"
 }
-field() { task_text "$1" | sed -n "s/^[[:space:]]*[-*]*[[:space:]]*\**$2:\**[[:space:]]*//p"; }
+field() { task_text "$1" | tr -d '\r' | sed -n "s/^[[:space:]]*[-*]*[[:space:]]*\**$2:\**[[:space:]]*//p"; }
 # number, box, tags, title, separated by tabs
 tasks() {
   awk '
@@ -238,6 +238,8 @@ open)
   if fatal=$(printf '%s\n' "$problems" | grep -E 'used twice|needs a number|no tasks'); then
     echo "$fatal" | head -5 >&2; die 3 "the list can't be run like this"
   fi
+  # Such a list is sound when everything in it is blocked. Run, it would end as "all tasks done".
+  [ -n "$(tasks)" ] || die 3 "no tasks in the list yet"
   mkdir -p "$run" || exit 2
   if [ ! -f "$ledger" ]; then
     {
@@ -262,6 +264,15 @@ open)
       N="| $n | $title | PENDING | - | - |" awk '/^\|/ { t = 1 } t && !/^\|/ { print ENVIRON["N"]; t = 0 } { print }' "$ledger" > "$ledger.new" &&
         mv -f "$ledger.new" "$ledger"
     done
+    # A file that the user has committed since then holds nobody's open work any more, so its note goes. In a
+    # repository that can't be read every note stays.
+    repos | while IFS= read -r repo; do
+      if git -C "$repo" status --porcelain > /dev/null 2>&1; then changed_in "$repo"
+      else sed -n 's/^Changed before the run: //p' "$ledger" | grep -F "$repo/"; fi
+    done | awk '
+      side == 1 { still[$0] = 1; next }
+      index($0, note) != 1 || (substr($0, length(note) + 1) in still)
+      ' note='Changed before the run: ' side=1 - side=2 "$ledger" > "$ledger.new" && mv -f "$ledger.new" "$ledger"
     echo "RESUMED $ledger"
   fi
   [ -z "$problems" ] || printf '%s\n' "$problems" | head -10
@@ -297,6 +308,13 @@ start)
     for skill in $(field "$n" Skills | tr -d '`' | tr ',' ' '); do
       where=$(repos | head -1)
       if found=$("$here/find-skill.sh" "${where:-.}" "$skill"); then printf '\nBefore your first edit, read %s and follow it.\n' "$found"
+        # Read as a file, a skill still has these names where a session would have put the folders.
+        # shellcheck disable=SC2016
+        for name in '${CLAUDE_PLUGIN_ROOT}' '${CLAUDE_SKILL_DIR}'; do
+          grep -qF "$name" "$found" || continue
+          case $name in *PLUGIN*) folder=${found%/skills/*} ;; *) folder=${found%/*} ;; esac
+          printf 'In it, %s stands for %s\n' "$name" "$folder"
+        done
       else echo "MISSING SKILL $skill" >&2; fi
     done
     [ -n "$(repos)" ] || printf '\nThese files are in no repository. Before you change or delete one, copy it to %s, with its folders.\n' "$run/backup-$n"
@@ -306,7 +324,9 @@ start)
       [ -z "$before" ] || printf '\nAlready changed in the working tree:\n\n%s\n' "$before"
     fi
   } > "$brief" || exit 2
-  set_row "$n" IN_PROGRESS "$(row "$n" 5)" "began $(now)"
+  # After a failure the column holds its text, not the commits of the task.
+  record=$(row "$n" 5); [ "$(status "$n")" != ERROR ] || record=-
+  set_row "$n" IN_PROGRESS "$record" "began $(now)"
   echo "BRIEF $brief"
   echo "TASK $n $(tasks | grep "^$n	" | cut -f 3,4 | tr '\t' ' ')"
   task_text "$n" | grep -E '^[[:space:]]*[-*]*[[:space:]]*\**(Files|Tests|Verify|Done when|Approved):'

@@ -5,7 +5,7 @@
 # A task is a line "- [ ] <number>. <title>" at the start of a line, with its fields indented below:
 # "Verify:" or "Done when:", and optionally "Depends:" and "Covers:". A "## Coverage" table has the
 # columns id, demand and tasks; the tasks of a demand that waits for an answer are "blocked", and
-# "## Blocked on you" says why.
+# "## Blocked on you" says why. A list without a task is sound only when something is blocked.
 #
 # Prints one line per problem, then a summary. Exit 0: the list is sound. 1: it has problems.
 # 2: it could not be read.
@@ -30,6 +30,7 @@ function field(line, name) {  # the text after "Name:", or "" when it is empty o
   return index(line, name ":") == 1 ? trim(substr(line, length(name) + 2)) : ""
 }
 
+{ sub(/\r$/, "") }
 /^[ \t]*```/ { fence = !fence; next }
 fence { next }
 /^## / { section = tolower(trim(substr($0, 4))); task = 0; next }
@@ -73,7 +74,7 @@ section == "coverage" && /^\|/ {
 }
 
 END {
-  if (!count) problem("no tasks: none of the lines starts with \"- [ ] <number>. <title>\"")
+  if (!count && !blocked) problem("no tasks: none of the lines starts with \"- [ ] <number>. <title>\"")
   for (i = 1; i <= count; i++) {
     t = order[i]
     if (open[t]) opened++

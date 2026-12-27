@@ -30,7 +30,9 @@ question on the way: take the narrowest reading and name it in the summary.
 - **Base:** `--base`, if given. Otherwise run
   `"${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" "<checkout>" status --porcelain`. If it prints anything,
   the uncommitted work is the scope and the base is `HEAD`. If not, the scope is the branch: give neither
-  skill a `--base`, and both take the commits since the default branch.
+  skill a `--base`, and both take the commits since the default branch. If the first value of the
+  fingerprint is `none`, the repository has no commit yet: the scope is everything in it, and neither
+  skill gets a `--base`.
 
 ## 2. Simplify
 

@@ -30,7 +30,7 @@ code. Write such tests, and show for each one that it can fail.
 ## 1. Read the arguments and freeze the start
 
 `--dir` is the checkout, by default the current folder. `--base` is the ref to compare with. `--affected` says
-that the caller runs the whole suite later (section 8). The rest is the text. An unknown option ends the run
+that the caller runs the whole suite later (sections 2 and 8). The rest is the text. An unknown option ends the run
 with `TESTS NONE (unknown option <name>)`. Then run these two, without `--base` when it was not given. The
 first repairs the checkout if an earlier run was killed during a break.
 
@@ -53,8 +53,9 @@ a text, else end with `TESTS NONE (empty change)`. On any other failure end with
 
 Read the tests closest to the code, their helpers, and the test command that the project's agent instruction
 files, manifest or CI name. New tests use the same tool, folder, naming, helpers and style, and go into
-the file that already covers that code if there is one. Run the existing tests once. What fails now is
-not yours to repair: report it.
+the file that already covers that code if there is one. Run the existing tests once; with `--affected`,
+only the test files that import or exercise the code in question. What fails now is not yours to repair:
+report it.
 
 No tests in the project: use the test tool that comes with the language, and say so. If there is none, or if
 tests cannot start here, end with `TESTS NONE (<reason>)`.
@@ -147,8 +148,8 @@ else every break looks noticed.
 ## 7. When a test fails and the expectation is right
 
 Read the source of the expected value again. If it holds, you have found a bug. In code from section 5, repair
-it. In code that was there before, report it and leave both as they are: do not repair the code, bend the
-test to it or skip the test.
+it, run the tests again, and note `START` again as in section 6. In code that was there before, report it and
+leave both as they are: do not repair the code, bend the test to it or skip the test.
 
 ## 8. Last checks
 

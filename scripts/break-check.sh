@@ -115,8 +115,9 @@ finish() { # stop the command, put the files back, release the checkout; can be 
   [ -z "$group" ] || stop "$group"
   group=''
   if [ -d "$store/saved" ]; then
-    back=$(put_back) || { lost=1 mine=''; return; }
+    back=$(put_back) || lost=1
     printf '%s\n' "$back" | grep '^KEPT ' >&2
+    [ -z "$lost" ] || { mine=''; return; }
     pause
     renew
   fi
@@ -147,7 +148,7 @@ while [ -z "$mine" ]; do
   mine=1
   if alive "$store/command"; then stop "$(cut -d ' ' -f 1 "$store/command")"; fi
   if [ -d "$store/saved" ]; then
-    found=$(put_back) || { mine=''; exit 2; }
+    found=$(put_back) || { printf '%s\n' "$found" | grep '^KEPT ' >&2; mine=''; exit 2; }
     echo "PUT BACK after an interrupted check:"
     printf '%s\n' "$found" | sed 's/^/  /'
     pause

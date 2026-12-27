@@ -2,7 +2,7 @@
 name: coder-tickets
 description: 'Use when a ticket or issue must be written or rewritten for a tracker: a Story, a Task or a Bug. Triggers: "write a ticket for this", "file a bug", "make this a user story", "clean up this issue", or a finding or an error output that someone else will work on. Reads the project, runs the steps of a bug, and writes one ticket whose acceptance criteria a test can prove wrong. Works without a tracker and sends nothing without approval. A full specification is coder-spec, a list to work through coder-tasks.'
 argument-hint: "[story|task|bug] <topic, notes, ticket or finding> [--out <file>] [--for jira|github|text] [--dir <checkout>] [--no-questions]"
-allowed-tools: 'Read Grep Glob Edit(~/.local/state/sergios-tech/tasks/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/check-ticket.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/check-ticket.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash(gh issue view *) Bash(python3 *) Bash(node *) Bash(npm test *) Bash(npm run *) Bash(npx *) Bash(pnpm test *) Bash(pnpm run *) Bash(yarn test *) Bash(yarn run *) Bash(uv run *) Bash(make *) Bash(go run *) Bash(go test *) Bash(cargo run *) Bash(cargo test *) Bash(dotnet run *) Bash(dotnet test *)'
+allowed-tools: 'Read Grep Glob Edit(~/.local/state/sergios-tech/tasks/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/check-ticket.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/check-ticket.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh *) Bash(gh issue view *) Bash(python3 *) Bash(node *) Bash(npm test *) Bash(npm run *) Bash(npx *) Bash(pnpm test *) Bash(pnpm run *) Bash(yarn test *) Bash(yarn run *) Bash(uv run *) Bash(make *) Bash(go run *) Bash(go test *) Bash(cargo run *) Bash(cargo test *) Bash(dotnet run *) Bash(dotnet test *)'
 ---
 
 # Write a ticket
@@ -36,7 +36,9 @@ tell when it is done.
 ## 1. Read the input
 
 Read a ticket with the tool the session has for its tracker, comments included; for GitHub that is
-`gh issue view <number or link> --comments`. If the input can't be read, end with
+`gh issue view <number or link> --comments`. With `--dir`, a bare number also needs `--repo <owner/name>` behind
+it: the name that `"${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh" repo "<checkout>"` prints as `repo=`. If the
+input can't be read, end with
 `TICKET INCOMPLETE (cannot read <what>: <error>)`. If it holds no work, end with
 `TICKET INCOMPLETE (nothing to write about)`.
 
@@ -127,7 +129,7 @@ Write it to `<folder>/TICKET.md`, in the folder that this script makes and print
 the rest is the description.
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words>
+"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words> "<checkout>"
 ```
 
 ## 5. Check it

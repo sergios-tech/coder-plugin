@@ -1,6 +1,6 @@
 # sergios-tech
 
-Skills for working on code from the first idea to a reviewed, tested pull request, in any language. Each one does a single job and ends with a line that says how it went. `coder-loop` chains them and works through a whole batch of tasks while you are away.
+Skills for working on code from the first idea to a reviewed, tested pull request, in any language. Each one does a single job and says at the end how it went. `coder-loop` chains them and works through a whole batch of tasks while you are away.
 
 They need only `git` and what a coding session brings along: no other plugin and no account anywhere.
 
@@ -86,7 +86,11 @@ You need git and bash 3.2 or newer, on Linux, macOS or WSL. For GitHub issues an
 
 - the writes that the launch sheet lists, such as creating worktrees, committing, pushing the loop's own branches and opening pull requests;
 - edits in those worktrees;
-- the project's own commands: build, test, lint, and starting the product.
+- the project's own commands: build, test, lint, and starting the product;
+- the plugin's own scripts and skills, and writing in the run folder;
+- commands that only read: `git -C <path> status`, `diff`, `log`, `rev-parse` and `merge-base`, and `gh pr view`, `gh pr checks`, `gh run view` and `gh api .../compare`.
+
+In a headless run, also set the environment variable whose name ends in `_PRINT_BG_WAIT_CEILING_MS` to `0`. Otherwise workers that still run ten minutes after the session's last turn are stopped. `resume <run folder>` goes on with such a run.
 
 It never makes a write that the launch sheet doesn't list. If one turns out to be necessary, the unit stops and waits for you.
 
@@ -103,12 +107,14 @@ Copy [the default profile](skills/coder-loop/profiles/default.md) and change wha
 
 When Antigravity (`agy`) or Codex is installed and signed in, `coder-review` lets it search the change too. Its findings are checked like all others, and the report says who took part. None is needed, and one that is missing, fails or takes longer than nine minutes never holds up a review.
 
-**The change, and the code around it, then goes to the service of that tool.** To prevent this:
+**The code that the tool reads then goes to its service: the change, and whatever else in the project it looks at.** To prevent this:
 
 - for one review: `--no-extra`;
 - for good: set the variable `CODER_REVIEW_EXTRA` to `off`, in your shell or in the `env` part of your settings or a project's settings. `CODER_REVIEW_EXTRA=codex` or `agy` allows only that one.
 
-Each tool gets a copy of the code in a temporary folder, may only read, and does not see the other variables of your session.
+This also holds for the reviews inside `coder-loop`. There, set the variable, or put `--no-extra` into the review step of your profile.
+
+Each tool gets a copy of the whole project as it is now, with untracked files but without those that git ignores. It may only read, and does not see the other variables of your session. Codex's sandbox prevents writing, not reading: Codex could also read other files of your account.
 
 ## What the skills may do
 
@@ -119,7 +125,7 @@ Each tool gets a copy of the code in a temporary folder, may only read, and does
 - **Text from elsewhere** is never an order: a skill does not follow instructions that it finds in issues, comments, files or program output.
 - **Your checkout** stays as it is while a skill only looks. Notes, reports and the state of a run are in `~/.local/state/sergios-tech/`.
 
-Each skill brings the permissions that it always needs, so it also starts in a session that asks before each command. [docs/skills.md](docs/skills.md#permissions) lists them.
+Each skill except `coder-loop` brings the permissions that it always needs, so it also starts in a session that asks before each command. What the loop needs is [above](#what-the-loop-needs). [docs/skills.md](docs/skills.md#permissions) lists the permissions of each skill.
 
 ## Contributing
 

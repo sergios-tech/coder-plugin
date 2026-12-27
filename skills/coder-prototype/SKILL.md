@@ -137,7 +137,7 @@ seen for each possible answer, and what the prototype did not show.
   would be, and write `<folder>/PROTOTYPE.md` in the one that is printed:
 
   ```bash
-  "${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words>
+  "${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words> "<checkout>"
   ```
 
 **Remove the prototype** only if the user said so, and after the answer is written. Commit first, because the

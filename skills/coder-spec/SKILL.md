@@ -3,7 +3,7 @@ name: coder-spec
 description: 'Use when an idea, a ticket or what a conversation has settled must become a written specification before anyone plans or codes it. Triggers: "write a spec for this", "turn this ticket into a spec", "what exactly should this do". Reads the project, asks only what the project cannot answer, and writes one SPEC.md with numbered acceptance criteria that can each be checked from outside the code. With --no-questions it asks nothing and lists what it assumed. It plans and codes nothing.'
 argument-hint: "[idea, file or ticket] [--no-questions] [--out <file>] [--dir <checkout>]"
 disable-model-invocation: true
-allowed-tools: 'Read Grep Glob Edit(~/.local/state/sergios-tech/tasks/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash(gh issue view *)'
+allowed-tools: 'Read Grep Glob Edit(~/.local/state/sergios-tech/tasks/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh *) Bash(gh issue view *)'
 ---
 
 # Turn an idea into a specification
@@ -33,7 +33,9 @@ left to the plan.
 ## 1. Read the input
 
 Read a ticket with the tool the session has for its tracker, comments included; for GitHub that is
-`gh issue view <number or link> --comments`. If the input can't be read, end with
+`gh issue view <number or link> --comments`. With `--dir`, a bare number also needs `--repo <owner/name>` behind
+it: the name that `"${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh" repo "<checkout>"` prints as `repo=`. If the
+input can't be read, end with
 `SPEC NONE (cannot read <what>: <error>)`. If it holds nothing to specify, end with
 `SPEC NONE (nothing to specify)`. Note every demand in it, because step 6 goes back to them.
 
@@ -108,7 +110,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/coder-spec/references/format.md` and follow i
 one it prints. The plan and the task list can lie beside it later.
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words>
+"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words> "<checkout>"
 ```
 
 With `--out`, find out whether the file exists by reading it with the file tool; `ls` would need an approval

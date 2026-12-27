@@ -1,8 +1,8 @@
 ---
 name: coder-run-tasks
-description: 'Use when a TASKS.md or another numbered task list must be worked through to the end, or when a run that stopped must go on. Triggers: "run the task list", "work through TASKS.md", "resume the tasks", "redo task 4", or a loop that has a fix list. Gives each task to a fresh agent, checks its proof, commits it, and keeps the progress on disk, so that a cleared or closed session loses nothing. It does not write the list (coder-tasks does) and never pushes.'
+description: 'Use when a TASKS.md or another numbered task list must be worked through to the end, or when a run that stopped must go on. Triggers: "run the task list", "work through TASKS.md", "resume the tasks", "retry task 4", or a loop that has a fix list. Gives each task to a fresh agent, checks its proof, commits it, and keeps the progress on disk, so that a cleared or closed session loses nothing. It does not write the list (coder-tasks does) and never pushes.'
 argument-hint: "[list or folder] [task number] [--model <name>]"
-allowed-tools: 'Read Agent TaskCreate TaskUpdate TaskList TodoWrite Bash("${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-run.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-run.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *)'
+allowed-tools: 'Read Agent TaskCreate TaskUpdate TaskList TodoWrite Bash("${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-run.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-run.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Skill(sergios-tech:coder-tasks)'
 ---
 
 # Work through a task list
@@ -36,7 +36,7 @@ numbered; let `coder-tasks` turn that into a proper one. It prints:
 
 | Line | Meaning |
 |---|---|
-| `NEXT <n> ...` | the task to do now. `(in progress, ...)`: an earlier session stopped in the middle of it. `NEXT none`: go to step 5 |
+| `NEXT <n> ...` | the task to do now. `(in progress, ...)`: an earlier session stopped in the middle of it. `NEXT none`: nothing can start now. If there is an `UNAPPROVED` line that you have not asked about, go to step 2, else to step 5 |
 | `WAVE <n> <n> ...` | these can run at the same time, see step 4 |
 | `UNAPPROVED <n> ...` | needs the user's approval before it can start |
 | `WAITS <n> for <m>` | can't start before task m is done |
@@ -44,7 +44,7 @@ numbered; let `coder-tasks` turn that into a proper one. It prints:
 | `PROBLEM ...` | a weakness of the list. Go on, and name it in the report |
 
 With a task number in the arguments, do only that task, then step 5. This is also how a failed task runs
-again.
+again. A task that is done does not run again: say so, and offer a new task for what is wrong with it.
 
 ## 2. Ask once, before the first task
 
@@ -52,7 +52,8 @@ Afterwards the user should be able to walk away. If a person is there, put every
 one round of questions, each with a recommendation:
 
 - **Each `UNAPPROVED` task:** what exactly it removes or changes. For each yes, run
-  `task-run.sh approve <list> <n> "the user approved <what>"`. The others are left out.
+  `task-run.sh approve <list> <n> "the user approved <what>"`. The others are left out. Then run `open`
+  again for the new `NEXT` and `WAVE`.
 - **`(default branch)`:** a new branch for this run (recommended), or commits right there.
 - **Files changed before the run:** a task that needs one of them can't be committed, because the commit
   would mix two people's work. Offer to stop, so that the user can commit first.
@@ -91,8 +92,9 @@ Go from task to task without asking whether to continue.
 3. **Check the evidence.** `task-run.sh changes <list>` prints what git sees. Accept the task when all of
    this holds:
    - The status is `DONE`.
-   - Build/tests is `PASS`, and the command covers what `start` printed under Verify or Done when. If only
-     the proof is missing and it is quick, run it yourself and look at its last lines.
+   - Build/tests is `PASS`, and the command covers what `start` printed under Verify or Done when. For a
+     manual check, `n/a (manual: <what was seen>)` counts as `PASS` if what was seen is what the task asks
+     for. If only the proof is missing and it is quick, run it yourself and look at its last lines.
    - The files in the summary are the `CHANGED` ones. A changed file that the summary leaves out is
      committed too if the task needed it, such as a lockfile. Otherwise leave it and report it.
 4. **Check the criteria** of a `[hard]` task, as
@@ -112,7 +114,7 @@ Go from task to task without asking whether to continue.
    with a note as the last argument that quotes what went wrong, and hand it over again. After the second
    failure run `task-run.sh fail <list> <n> "<reason>" -- <its changed files>`. That saves the edits as a
    patch and takes them out, so that the next task starts from working code. A `BLOCKED` task gets no
-   second try: what it lacks won't appear by itself. Never switch a hook or a check off.
+   second try, because what it lacks won't appear by itself: run `fail` at once. Never switch a hook or a check off.
 
 Stop before the end only when two tasks in a row failed for the same outside reason, such as a service
 that is down. The rest would fail in the same way.

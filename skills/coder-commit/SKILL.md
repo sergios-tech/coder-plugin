@@ -41,7 +41,7 @@ the remote. It fetches the base and the branch, and changes nothing else. By its
   after a yes call `check` again with `--others-ok`. In every other case, and when nobody can answer, end with
   `COMMIT STOPPED (<reason>)` and list what the script printed.
 
-With `ahead=1` and `behind=0` the branch is one commit already. Go to step 5, unless the user asked for another message.
+With `ahead=1`, `merges=0` and `behind=0` the branch is one commit already. Go to step 5, unless the user asked for another message.
 
 ## 2. Bring it onto the base
 
@@ -64,7 +64,11 @@ ONE rebase "ROOT"
   If you are not certain how two changes fit together, run `ONE abort "ROOT"`, which puts the branch back, and end
   with `COMMIT STOPPED (conflict in <files>)`. Say what each side wants.
 - `STOPPED`: a merge inside the branch had changes of its own, which a rebase drops. Show the files and the
-  command that goes back. End here.
+  command that goes back. After a conflict the script names each such merge as `merge=`, with its files as
+  `differs=`, or as `unchecked=` when git could not compare it. Look at each one with `GIT show <merge>`, and tell
+  the user what it changed itself and whether the branch still has that. End with `COMMIT STOPPED (<reason>)`.
+- `NOTHING`: the base holds every change already, and the branch now stands on the base. Say so, give the
+  way back, `git -C ROOT reset --hard <start>`, and end with `COMMIT NONE (<reason>)`.
 
 ## 3. Run the project's checks
 

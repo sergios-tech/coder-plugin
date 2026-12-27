@@ -2,23 +2,44 @@
 """A stand-in for gh that answers from JSON files, so that no test needs a network or an account.
 
 Put this folder first in PATH and name the data folder in GH_DATA. It holds:
-  repo.json         {"name": "owner/name", "branch": "main", "head": "<sha>"}
-  issues.json       [{"number", "title", "body", "author", "created", "state", "labels", "pull", "comments":
+  repo.json         {"name": "owner/name", "branch": "main", "head": "<sha>"}; also "squashMergeAllowed",
+                    "mergeCommitAllowed" and "rebaseMergeAllowed", each true unless it is given here
+  issues.json       [{"number", "title", "body", "author", "created", "state", "reason", "labels", "pull", "comments":
                     [{"id", "author", "created", "body"}]}]
   permissions.json  {"<login>": "admin" | "write" | "read"}; anyone else may only read
-  labels.json       [{"name", "description"}]
+  labels.json       [{"name", "description", "color"}]
   signed-out        when this file exists, every call fails as without a sign-in
   no-push           when this file exists, nobody's rights can be read, as for a user who can't push
   log               written here: one line for each call, "read" or "WRITE", then its arguments as JSON
 
-A write changes issues.json, so a later read sees it. --jq uses jq if it is installed. The filters of
+A write changes issues.json or labels.json, so a later read sees it. A write with an option that this
+stand-in doesn't carry out fails and changes nothing. --jq uses jq if it is installed. The filters of
 our own scripts work without it (FILTERS below; GH_NO_JQ=1 forces that).
 """
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
+from urllib.parse import parse_qsl
 
 DATA = Path(os.environ["GH_DATA"])
 TITLES = {"open": "OPEN", "closed": "CLOSED"}
+REASONS = {"completed": "COMPLETED", "not planned": "NOT_PLANNED"}
+# The options that each writing command carries out.
+WRITES = {
+    "issue comment": {"--repo", "--body", "--body-file"},
+    "issue edit": {"--repo", "--add-label", "--remove-label", "--title", "--body", "--body-file"},
+    "issue close": {"--repo", "--comment", "--reason"},
+    "label create": {"--repo", "--description", "--color"},
+}
+SHORT = {"-R": "--repo", "-q": "--jq", "-L": "--limit", "-l": "--label", "-s": "--state", "-S": "--search", "-t": "--title",
+         "-b": "--body", "-F": "--body-file", "-r": "--reason", "-c": "--comment", "-A": "--author"}
+SHORT_API = {"-F": "--field", "-f": "--raw-field", "-X": "--method", "-H": "--header"}
+SHORT_LABEL = {"-c": "--color", "-d": "--description"}
+API_VALUES = {"--jq", "--method", "--raw-field", "--field", "--input", "--header"}
+PR_FIELDS = """additions assignees author autoMergeRequest baseRefName body changedFiles closed closedAt comments commits
+    createdAt deletions files headRefName headRefOid headRepository headRepositoryOwner id isCrossRepository isDraft labels
+    latestReviews maintainerCanModify mergeCommit mergeStateStatus mergeable mergedAt mergedBy milestone number
+    potentialMergeCommit projectCards projectItems reactionGroups reviewDecision reviewRequests reviews state
+    statusCheckRollup title updatedAt url""".split()
 
 
 def first_line(text):
@@ -55,8 +76,9 @@ def log(kind):
         fh.write("%s %s\n" % (kind, json.dumps(sys.argv[1:])))
 
 
-def parse(args, with_value):
-    """Splits arguments into words and options; an option's short name leads to its long one."""
+def parse(args, with_value, short=None):
+    """Splits arguments into words and options; an option's short name leads to its long one. A value can
+    stand after its option or be joined to it: --state=all, -sall."""
     words, options, args = [], {}, list(args)
     while args:
         arg = args.pop(0)
@@ -64,13 +86,28 @@ def parse(args, with_value):
             words.append(arg)
             continue
         name, eq, value = arg.partition("=")
-        name = {"-R": "--repo", "-q": "--jq", "-L": "--limit", "-l": "--label", "-s": "--state", "-S": "--search",
-                "-b": "--body", "-F": "--body-file", "-r": "--reason", "-c": "--comment", "-A": "--author"}.get(name, name)
+        if not arg.startswith("--") and len(arg) > 2:
+            name, eq, value = arg[:2], "=", arg[3:] if arg[2] == "=" else arg[2:]
+        name = {**SHORT, **(short or {})}.get(name, name)
         if name in with_value:
             options.setdefault(name, []).append(value if eq else args.pop(0) if args else fail("flag needs an argument: " + arg))
         else:
             options[name] = [True]
     return words, options
+
+
+def check_write(command, options):
+    for name in options:
+        if name not in WRITES[command]:
+            fail("this stand-in does not carry out %s for: gh %s" % (name, command))
+
+
+def pick(full, fields):
+    """The fields that --json names. The real gh refuses one that it doesn't know."""
+    unknown = [f for f in fields if f not in full]
+    if unknown:
+        fail('Unknown JSON field: "%s"' % unknown[0])
+    return {f: full[f] for f in fields}
 
 
 def show(data, options):
@@ -93,9 +130,11 @@ rights = load("permissions.json", {})
 
 
 def find(word):
-    m = re.search(r"(?:^|/|#)(\d+)$", str(word))
+    m = re.fullmatch(r"#?(\d+)|https://github\.com/([^/]+/[^/]+)/(?:issues|pull)/(\d+)", word)
+    if m and m.group(2):
+        check_repo({"--repo": [m.group(2)]})
     for issue in issues:
-        if m and issue["number"] == int(m.group(1)):
+        if m and issue["number"] == int(m.group(1) or m.group(3)):
             return issue
     fail("GraphQL: Could not resolve to an issue or pull request with the number of %s. (repository.issue)" % word)
 
@@ -117,12 +156,9 @@ def as_view(issue, fields):
                       "createdAt": c["created"], "url": "%s#issuecomment-%d" % (web(issue), c["id"])}
                      for c in issue["comments"]],
         "closed": issue["state"] == "closed", "updatedAt": issue["created"], "closedAt": None, "id": "I_%d" % issue["number"],
-        "stateReason": "",
+        "stateReason": issue.get("reason", ""),
     }
-    unknown = [f for f in fields if f not in full]
-    if unknown:
-        fail('Unknown JSON field: "%s"' % unknown[0])
-    return {f: full[f] for f in fields}
+    return pick(full, fields)
 
 
 def as_comment(issue, comment):
@@ -150,9 +186,25 @@ def view_text(issue, comments):
     print("\n".join(lines))
 
 
+def body_of(options):
+    if "--body" in options:
+        return options["--body"][-1]
+    if "--body-file" not in options:
+        fail("this stand-in needs --body or --body-file")
+    file = options["--body-file"][-1]
+    return sys.stdin.read() if file == "-" else Path(file).read_text()
+
+
+def add_comment(issue, body):
+    number = 1 + max([c["id"] for i in issues for c in i["comments"]] + [9000])
+    issue["comments"].append({"id": number, "author": os.environ.get("GH_USER", "maintainer"),
+                              "created": "2026-12-20T12:00:%02dZ" % (number % 60), "body": body})
+    return "%s#issuecomment-%d" % (web(issue), number)
+
+
 def issue_command(action, args):
     words, options = parse(args, {"--repo", "--json", "--jq", "--limit", "--label", "--state", "--search", "--author", "--body",
-                                  "--body-file", "--reason", "--comment", "--add-label", "--remove-label", "--milestone"})
+                                  "--body-file", "--reason", "--comment", "--add-label", "--remove-label", "--milestone", "--title"})
     check_repo(options)
     fields = options["--json"][-1].split(",") if "--json" in options else None
     if action == "view":
@@ -172,26 +224,31 @@ def issue_command(action, args):
             print("%d\t%s\t%s\t%s\t%s" % (i["number"], TITLES[i["state"]], i["title"], ", ".join(i.get("labels", [])), i["created"]))
         return None
     # What is left writes.
+    if "issue " + action not in WRITES:
+        fail("unknown command %r for \"gh issue\"" % action)
+    check_write("issue " + action, options)
     issue = find(words[0] if words else fail("accepts 1 arg(s), received 0"))
     if action == "comment":
-        body = options["--body"][-1] if "--body" in options else \
-            sys.stdin.read() if options["--body-file"][-1] == "-" else Path(options["--body-file"][-1]).read_text()
-        number = 1 + max([c["id"] for i in issues for c in i["comments"]] + [9000])
-        issue["comments"].append({"id": number, "author": os.environ.get("GH_USER", "maintainer"),
-                                  "created": "2026-12-20T12:00:%02dZ" % (number % 60), "body": body})
-        print("%s#issuecomment-%d" % (web(issue), number))
+        print(add_comment(issue, body_of(options)))
     elif action == "edit":
-        names = [n for value in options.get("--add-label", []) for n in value.split(",")]
-        for name in names:
+        added, removed = ([n for value in options.get(option, []) for n in value.split(",")]
+                          for option in ("--add-label", "--remove-label"))
+        for name in added + removed:
             if name not in [label["name"] for label in labels]:
                 fail("failed to update %s: '%s' not found" % (web(issue), name))
-        issue["labels"] = sorted(set(issue.get("labels", [])) | set(names))
+        issue["labels"] = sorted((set(issue.get("labels", [])) | set(added)) - set(removed))
+        issue["title"] = options.get("--title", [issue["title"]])[-1]
+        if "--body" in options or "--body-file" in options:
+            issue["body"] = body_of(options)
         print(web(issue))
     elif action == "close":
-        issue["state"] = "closed"
+        reason = options.get("--reason", ["completed"])[-1]
+        if reason not in REASONS:
+            fail("invalid argument %r for \"--reason\": valid values are {%s}" % (reason, "|".join(REASONS)))
+        if "--comment" in options:
+            add_comment(issue, options["--comment"][-1])
+        issue["state"], issue["reason"] = "closed", REASONS[reason]
         print("Closed issue #%d (%s)" % (issue["number"], issue["title"]))
-    else:
-        fail("unknown command %r for \"gh issue\"" % action)
     return save()
 
 
@@ -201,9 +258,23 @@ def refuse(message, status):
     fail("gh: %s (HTTP %d)" % (message, status))
 
 
-def api(args):
-    words, options = parse(args, {"--jq", "--method", "-X", "-f", "--raw-field", "--field", "--body-file", "--input", "-H", "--header"})
-    path = words[0].lstrip("/").partition("?")[0] if words else fail("accepts 1 arg(s), received 0")
+def method_of(options):
+    """What gh api sends: the method that was named, else POST as soon as there is something to send."""
+    sends = any(name in options for name in ("--field", "--raw-field", "--input"))
+    return options.get("--method", ["POST" if sends else "GET"])[-1].upper()
+
+
+def page(rows, query, options):
+    """The rows of one page. With --paginate, gh goes on to the last one."""
+    size = min(int(query.get("per_page", 30)), 100)
+    start = (int(query.get("page", 1)) - 1) * size
+    return rows[start:] if "--paginate" in options else rows[start:start + size]
+
+
+def api(words, options):
+    path, _, query = words[0].lstrip("/").partition("?") if words else fail("accepts 1 arg(s), received 0")
+    # With GET, the fields become part of the query.
+    query = dict(parse_qsl("&".join([query] + options.get("--raw-field", []) + options.get("--field", []))))
     prefix = "repos/%s/" % repo["name"]
     missing = ("Not Found", 404)
     if not path.startswith(prefix):
@@ -216,9 +287,9 @@ def api(args):
             refuse("Must have push access to view collaborator permission.", 403)
         return show({"permission": rights.get(parts[1], "read")}, options)
     if parts == ["issues"]:
-        found = [i for i in sorted(issues, key=lambda i: -i["number"]) if i["state"] == "open"]
+        found = [i for i in sorted(issues, key=lambda i: -i["number"]) if query.get("state", "open") in ("all", i["state"])]
         return show([dict({"number": i["number"], "title": i["title"], "comments": len(i["comments"])},
-                          **({"pull_request": {"url": web(i)}} if i.get("pull") else {})) for i in found], options)
+                          **({"pull_request": {"url": web(i)}} if i.get("pull") else {})) for i in page(found, query, options)], options)
     if parts[:2] == ["issues", "comments"]:
         for issue in issues:
             for comment in issue["comments"]:
@@ -227,7 +298,7 @@ def api(args):
         refuse(*missing)
     if parts[0] == "issues" and parts[-1] == "comments":
         found = [i for i in issues if str(i["number"]) == parts[1]] or refuse(*missing)
-        return show([as_comment(found[0], c) for c in found[0]["comments"]], options)
+        return show([as_comment(found[0], c) for c in page(found[0]["comments"], query, options)], options)
     return refuse(*missing)
 
 
@@ -236,17 +307,18 @@ def main():
     if args[:1] == ["--version"]:
         return print("gh version 2.46.0 (stand-in)")
     group, action = (args + ["", ""])[:2]
-    method = any(a in ("-X", "--method", "-f", "-F", "--field", "--raw-field", "--input") or a.startswith("--method=") for a in args)
-    writes = method if group == "api" else action not in ("view", "list", "status", "token", "checks", "diff")
+    call = parse(args[1:], API_VALUES, SHORT_API) if group == "api" else None
+    writes = method_of(call[1]) != "GET" if call else action not in ("view", "list", "status", "token", "checks", "diff")
     log("WRITE" if writes else "read")
     if (DATA / "signed-out").exists():
         fail("To get started with GitHub CLI, please run:  gh auth login\nAlternatively, populate the GH_TOKEN "
              "environment variable with a GitHub API authentication token.", 4)
     if group == "api":
-        return fail("this stand-in writes nothing through gh api") if writes else api(args[1:])
+        return fail("this stand-in writes nothing through gh api") if writes else api(*call)
     if group == "issue":
         return issue_command(action, args[2:])
-    words, options = parse(args[2:], {"--repo", "--json", "--jq", "--limit", "--search", "--state", "--head", "--description", "--color"})
+    words, options = parse(args[2:], {"--repo", "--json", "--jq", "--limit", "--search", "--state", "--head", "--description", "--color"},
+                           SHORT_LABEL if group == "label" else None)
     if group == "auth" and action == "token":
         return fail("no oauth token found for github.com")
     if group == "auth":
@@ -255,20 +327,30 @@ def main():
         check_repo({"--repo": words} if words else {})
         full = {"nameWithOwner": repo["name"], "defaultBranchRef": {"name": repo["branch"]}, "url": "https://github.com/" + repo["name"],
                 "name": repo["name"].split("/")[1], "owner": {"login": repo["name"].split("/")[0]},
-                "visibility": "PUBLIC", "isPrivate": False, "viewerPermission": "ADMIN"}
+                "visibility": "PUBLIC", "isPrivate": False, "viewerPermission": "ADMIN",
+                **{f: repo.get(f, True) for f in ("squashMergeAllowed", "mergeCommitAllowed", "rebaseMergeAllowed")}}
         if "--json" not in options:
             return print("name:\t" + repo["name"])
-        return show({f: full.get(f) for f in options["--json"][-1].split(",")}, options)
+        return show(pick(full, options["--json"][-1].split(",")), options)
     check_repo(options)
     if group == "label" and action == "list":
         if "--json" in options:
-            return show([{f: label.get(f, "") for f in options["--json"][-1].split(",")} for label in labels], options)
+            fields = options["--json"][-1].split(",")
+            return show([pick({"color": "", **label}, fields) for label in labels], options)
         return print("\n".join("%s\t%s" % (label["name"], label["description"]) for label in labels))
     if group == "label" and action == "create":
-        (DATA / "labels.json").write_text(json.dumps(labels + [{"name": words[0], "description": ""}]))
+        check_write("label create", options)
+        name = words[0] if words else fail("cannot create label: name argument required")
+        if name.lower() in [label["name"].lower() for label in labels]:
+            fail("label with name %r already exists" % name)
+        label = {"name": name, "description": options.get("--description", [""])[-1], "color": options.get("--color", [""])[-1]}
+        (DATA / "labels.json").write_text(json.dumps(labels + [label]))
         return None
     if group == "pr" and action == "list":
-        return show([], options) if "--json" in options else None
+        if "--json" not in options:
+            return None
+        pick(dict.fromkeys(PR_FIELDS), options["--json"][-1].split(","))
+        return show([], options)
     return fail("this stand-in has no answer for: gh " + " ".join(args))
 
 

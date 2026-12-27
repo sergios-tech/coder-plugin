@@ -44,9 +44,9 @@ first. Take the first one that is `finished`, or with `--last <n>` the first n. 
 
 The first line has the state. A named run that is `going` ends with
 `RETRO INCOMPLETE (<run> is still going: <unit> <status>)`, because half a run gives half the evidence. One that
-never started ends with `RETRO NONE (<run> never ran)`. If the last line of every run says that nothing went wrong,
-end with `RETRO NONE (nothing went wrong)`. The head of the script explains the other lines. Two runs that worked on
-the same commits are one piece of evidence, not two.
+never started, or was cancelled at the launch, ends with `RETRO NONE (<run> never ran)`. If the last line of
+every run says that nothing went wrong, end with `RETRO NONE (nothing went wrong)`. The head of the script
+explains the other lines. Two runs that worked on the same commits are one piece of evidence, not two.
 
 ## 2. Find what came back
 

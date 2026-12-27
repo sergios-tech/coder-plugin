@@ -27,8 +27,11 @@ quiet() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c commit.gpgS
 all=${HOME:?}/.local/state/sergios-tech/prototypes
 
 place() { # TREE -> tree, branch and run, if it is the worktree of a prototype
+  local home
   tree=$(cd -- "$1" 2>/dev/null && pwd) || die 2 "no such folder: $1"
-  case $(cd -- "$tree" && pwd -P) in "$(cd -- "$all" 2>/dev/null && pwd -P)"/*/*) ;; *) die 3 "not made by this script: $1" ;; esac
+  # Without the folder there is no prototype. An empty name here would let any path through.
+  home=$(cd -- "$all" 2>/dev/null && pwd -P) || die 3 "not made by this script: $1"
+  case $(cd -- "$tree" && pwd -P) in "$home"/*/*) ;; *) die 3 "not made by this script: $1" ;; esac
   [ "$(git -C "$tree" rev-parse --show-toplevel 2>/dev/null)" -ef "$tree" ] || die 3 "not the top of a worktree: $1"
   branch=$(git -C "$tree" symbolic-ref --quiet --short HEAD)
   case $branch in prototype/*) ;; *) die 3 "$1 is on ${branch:-no branch}, not on a prototype's branch" ;; esac

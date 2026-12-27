@@ -45,6 +45,9 @@ PROJECT_FILES = {
     "plan.md", "STATE.md", "UNITS.md", ".loop-state.md", ".tasks-state.md", "revisions.md",
 }
 
+# Folders that belong to a skill, even when it doesn't have them.
+OWN_FOLDERS = {"references", "profiles"}
+
 
 def fail(path, rule):
     failures.append(path)
@@ -169,15 +172,17 @@ def check_references(path, body, skill_dir, names):
                 missing.add("%s:%s" % (plugin, name))
 
     if path.endswith(".md"):
-        refs = [m.group(1).split("#", 1)[0] for m in MDLINK.finditer(body)]
+        refs = [(m.group(1).split("#", 1)[0], True) for m in MDLINK.finditer(body)]
         fenced = re.sub(r"(?ms)^\s*```.*?^\s*```", "", body)
-        refs += [m.group(1).strip() for m in BACKTICK.finditer(fenced)]
-        for ref in refs:
+        refs += [(m.group(1).strip(), False) for m in BACKTICK.finditer(fenced)]
+        for ref, is_link in refs:
             if not re.match(r"^[\w.-][\w./-]*\.md$", ref) or os.path.basename(ref) in PROJECT_FILES:
                 continue
             first = ref.split("/", 1)[0]
-            if "/" in ref and not ref.startswith("..") and not os.path.isdir(os.path.join(skill_dir, first)):
-                continue  # a path in the project, not in the skill
+            # A link always leads to a file of ours. A name in backticks can be a path in the project.
+            ours = is_link or first in OWN_FOLDERS or os.path.isdir(os.path.join(skill_dir, first))
+            if "/" in ref and not ref.startswith("..") and not ours:
+                continue
             if ref in names or os.path.exists(os.path.join(here, ref)) or os.path.exists(os.path.join(skill_dir, ref)):
                 continue
             missing.add(ref)

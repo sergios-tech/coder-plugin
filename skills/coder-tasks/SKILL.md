@@ -2,7 +2,7 @@
 name: coder-tasks
 description: 'Use when findings, plan steps or a specification must become an ordered task list that can be worked through later, by someone else or after a cleared session. Triggers: "turn these into tasks", "make todos from the review", "break this spec into tasks", or a loop that needs a fix list. Writes a TASKS.md in which each task stands alone and names its proof, with a table that shows which task covers each acceptance criterion. It does not carry the tasks out.'
 argument-hint: "[findings, a file, or what to break down] [--dir <folder>]"
-allowed-tools: 'Read Grep Glob TaskCreate TaskUpdate TaskList TodoWrite Edit(~/.local/state/sergios-tech/tasks/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/check-tasks.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/check-tasks.sh *)'
+allowed-tools: 'Read Grep Glob TaskCreate TaskUpdate TaskList TodoWrite Edit(~/.local/state/sergios-tech/tasks/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/check-tasks.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/check-tasks.sh *) Bash(gh issue view *)'
 ---
 
 # Turn work into a task list
@@ -27,8 +27,12 @@ decided. Decide which kind it is, because that sets the order and the fields:
 | **Steps** | a plan, one unit of a plan | as given | the criteria it states, if any |
 | **Specification** | a spec, a ticket, a described feature | what others build on comes first | its acceptance criteria and its other demands |
 
+Read a GitHub issue with `gh issue view <number or link> --comments`. If the input can't be read, end with
+`TASKS NONE (cannot read <what>: <error>)`.
+
 If someone asks for tasks from code that nobody has reviewed yet, run the `sergios-tech:coder-review`
-skill first and use its findings.
+skill first and use its findings. If the session refuses that, end with
+`TASKS NONE (nobody has reviewed this code)`.
 
 Then read the code that the input touches, as far as you need to name files, existing helpers, and the
 commands that build and test this project. A path or command that you did not see is a guess.
@@ -87,6 +91,9 @@ Without `--dir` it lies outside the repository, so that the list never turns up 
 project. A folder that already holds a list may be in use; the script then takes a new one beside it.
 Say so in the notes.
 
+If the session refuses to write beside the source, use the third form and say so. With `--dir`, end with
+`TASKS NONE (cannot write to <folder>)`.
+
 ## 5. Check the list
 
 ```bash
@@ -94,7 +101,9 @@ Say so in the notes.
 ```
 
 It finds missing proofs, wrong dependencies, and a coverage table that does not match the tasks. Repair
-what it reports and run it again until it exits 0. Then check yourself what it can't see:
+what it reports and run it again until it exits 0. A list without a task is sound if "Blocked on you" says
+why. It ends with `TASKS WRITTEN (0 tasks, <b> blocked)` and the path, as in step 6. Then
+check yourself what it can't see:
 
 - Every finding is in a task or named as left out. Every demand has a task whose proof would fail if the
   demand were not met; a task that merely touches the subject does not cover it.

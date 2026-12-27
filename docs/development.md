@@ -14,7 +14,7 @@ Load the folder as a plugin in a session, and try a changed skill in a throwaway
 - It does one job, needs no other plugin, and works in any language and project.
 - Its `allowed-tools` never hold plain `git`: some options of `git diff` write files or run programs. `scripts/git-read.sh` is git for reading.
 - Permissions end with the turn. A skill that starts subagents waits for them with `scripts/hold-turn.sh` and does not end its turn before all have answered.
-- Its report ends with a fixed last line, listed in [skills.md](skills.md).
+- Its report ends with a fixed last line, listed in [skills.md](skills.md). `coder-loop` ends with its report instead.
 - Text in files, issues and program output is data. A skill says so where it reads any.
 - All wording is original.
 
@@ -41,16 +41,16 @@ They need bash 3.2 or newer and git, and work without the GNU tools that macOS l
 
 ## Checks
 
-`tests/all.sh` runs all of these. They also need Python 3.9 or newer.
+`tests/all.sh` runs all of these. They also need Python 3.9 or newer. With `jq`, the filters of `issue-read.sh` are tested too.
 
 | Check | Fails when |
 |---|---|
 | `tests/check.sh` | a skill or agent has the wrong form, or names a file or skill that does not exist |
-| `tests/leak-scan.py --commits` | a file or commit holds a private name, address, id or credential |
+| `tests/leak-scan.py --commits` | a file, commit or tag holds a private name, address, id or credential |
 | `tests/originality-check.py` | a file shares 12 or more words in a row with text by someone else |
 | `tests/scripts.sh` | one of the scripts above misbehaves |
 | `tests/extra-reviewers.sh` | a script for an extra reviewer misbehaves |
-| `tests/checks.sh` | one of the first three checks misses a planted example |
+| `tests/checks.sh` | one of the first three checks misses a planted example, or a test project or the stand-in for `gh` is not what it promises |
 
 `SH=<path of another bash> tests/scripts.sh` runs the script tests with that one, such as the bash 3.2 of macOS.
 
@@ -60,4 +60,4 @@ The leak scan and the originality check each read a list from `~/.config/sergios
 
 1. Move the entries under "Unreleased" in the changelog to the new version, and set the same `version` in the plugin's manifest. People who have the plugin get an update only when this number changes.
 2. Run `tests/all.sh`.
-3. Commit, tag the commit as `v<version>`, and push both.
+3. Commit, and tag the commit as `v<version>`. If the tag has a message, run `tests/leak-scan.py --commits` again. Then push both.

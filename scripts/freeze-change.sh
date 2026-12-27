@@ -45,8 +45,9 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
 # The working tree as a git tree, built in a private index so the user's stays as it is.
+# The copy keeps its time: by that, git knows which files it has to read again.
 index=$(git rev-parse --git-path index)
-[ ! -f "$index" ] || cp -- "$index" "$tmp/index"
+[ ! -f "$index" ] || cp -p -- "$index" "$tmp/index"
 GIT_INDEX_FILE=$tmp/index git add -A -- . 2>"$tmp/err" || die "cannot read the working tree: $(cat "$tmp/err")"
 work=$(GIT_INDEX_FILE=$tmp/index git write-tree)
 head=$(resolve HEAD || echo none)

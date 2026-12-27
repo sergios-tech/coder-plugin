@@ -32,6 +32,7 @@ keep() { fact "$1" "$2" >> "$store"; }             # the last line of a name cou
 of() { [ ! -f "$store" ] || sed -n "s/^$1=//p" "$store" | tail -n 1; }
 sha() { git rev-parse --verify --quiet --end-of-options "$1^{commit}"; }
 short() { git rev-parse --short "$1"; }
+quoted() { printf '%q' "$1"; } # for a command that somebody will copy into a shell
 clean() { [ -z "$(git status --porcelain)" ]; }
 busy() { # an operation that was left half way
   local name
@@ -46,22 +47,55 @@ expect() { # the step that must have come before, and the tip that it left
   clean || stop "the working tree is no longer clean"
 }
 
+lost() { # reason: the rebased branch lacks something. No later step may take it for the result
+  keep step lost
+  stop "$1; to go back: git reset --hard $(short "$(of start)")"
+}
+other_files() { git diff --name-only --no-renames "$1" "$2" | LC_ALL=C sort; }
+merges_kept() { # stops when a merge inside the branch held changes of its own that are not in the result
+  local want=$1 merge auto files own='' unread='' # want: the merge of both sides, if it is known
+  for merge in $(git rev-list --merges "$(of base_sha)..$(of start)"); do
+    # A merge that had conflicts gives 1 and a tree with the markers in it, which differs where it was resolved.
+    # Anything else is a git without this command, or a merge of more than two.
+    auto=''
+    if [ "$(git rev-list --parents -n 1 "$merge" | wc -w)" -eq 3 ]; then
+      auto=$(git merge-tree --write-tree --no-messages "$merge^1" "$merge^2" 2>/dev/null) || [ $? -eq 1 ] || auto=''
+    fi
+    auto=$(printf '%s\n' "$auto" | sed -n '1p')
+    if [ -z "$auto" ]; then
+      unread="$unread $(short "$merge")"; fact unchecked "$(git log -1 --format='%h %s' "$merge")"
+      continue
+    fi
+    # A file that is as it was before the rebase, or as the merge of both sides has it, has lost nothing.
+    files=$(LC_ALL=C comm -12 <(other_files "$auto" "$merge") <(other_files "$(of start)" HEAD))
+    [ -z "$want" ] || files=$(LC_ALL=C comm -12 <(printf '%s\n' "$files") <(other_files "$want" HEAD))
+    [ -n "$files" ] || continue
+    own="$own $(short "$merge")"; fact merge "$(git log -1 --format='%h %s' "$merge")"
+    printf '%s\n' "$files" | sed 's/^/differs=/'
+  done
+  [ -z "$own" ] || lost "a rebase leaves merges out, and these held changes of their own:$own$unread"
+  [ -z "$unread" ] || lost "a rebase leaves merges out, and git can't tell here whether these held changes of their own:$unread"
+}
 rebased() { # after the last replayed commit
   local tip want got
   tip=$(sha HEAD)
-  keep tip "$tip"; keep step rebased
+  keep tip "$tip"
   fact tip "$tip"
   fact ahead "$(git rev-list --count "$(of base_sha)..HEAD")"
   # Without conflicts the result must equal a merge of both sides. It doesn't when a merge inside
   # the branch held changes of its own, because a rebase leaves merges out.
-  if [ -z "$(of conflicts)" ] && want=$(git merge-tree --write-tree "$(of base_sha)" "$(of start)" 2>/dev/null); then
-    got=$(git rev-parse "HEAD^{tree}")
-    if [ "$want" != "$got" ]; then
-      git diff --stat "$got" "$want"
-      stop "the rebase lost changes that a merge inside the branch had made; to go back: git reset --hard $(short "$(of start)")"
-    fi
+  want=$(git merge-tree --write-tree "$(of base_sha)" "$(of start)" 2>/dev/null) || want=''
+  got=$(git rev-parse "HEAD^{tree}")
+  if [ "$want" = "$got" ]; then
     fact compared 'same content as a merge of both sides'
+  elif [ -n "$want" ] && [ -z "$(of conflicts)" ]; then
+    git diff --stat "$got" "$want"
+    lost "the rebase lost changes that a merge inside the branch had made"
+  else
+    # What was resolved by hand may differ, so each merge is looked at by itself.
+    merges_kept "$want"
   fi
+  keep step rebased
   [ "$(sha HEAD)" != "$(of base_sha)" ] || end "NOTHING (the base already holds every change of the branch)"
   end REBASED
 }
@@ -200,7 +234,7 @@ case $step in
     trap - INT TERM HUP
     keep tip "$(sha HEAD)"; keep before "$tip"; keep backup "$backup"; keep onto "$onto"; keep step squashed
     fact backup "$backup"; fact commit "$(git log -1 --format='%h %s')"
-    fact back "git -C $root reset --hard $backup"
+    fact back "git -C $(quoted "$root") reset --hard $(quoted "$backup")"
     end SQUASHED
     ;;
   prove)
@@ -216,9 +250,10 @@ case $step in
     if clean; then fact tree clean; else git status --porcelain | sed -n '1,20p'; no "the tree is not clean"; fi
     [ "$behind" -eq 0 ] || fact note "the branch stays $behind commits behind $(of base)"
     if [ -n "$(of remote)" ]; then
+      name=$(quoted "$(of branch)") to=$(quoted "$(of remote)")
       if [ "$(of lease)" = "$(sha HEAD)" ]; then fact push 'nothing to push'
-      elif [ -n "$(of lease)" ]; then fact push "git -C $root push --force-with-lease=refs/heads/$(of branch):$(of lease) $(of remote) $(of branch)"
-      else fact push "git -C $root push --set-upstream $(of remote) $(of branch)"; fi
+      elif [ -n "$(of lease)" ]; then fact push "git -C $(quoted "$root") push --force-with-lease=refs/heads/$name:$(of lease) $to $name"
+      else fact push "git -C $(quoted "$root") push --set-upstream $to $name"; fi
     fi
     [ -z "$wrong" ] || end "NOT PROVED ($wrong)"
     end PROVED

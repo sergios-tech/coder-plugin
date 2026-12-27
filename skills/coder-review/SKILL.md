@@ -23,7 +23,8 @@ Limits for the whole run:
 
 - **Effort:** a leading `low`, `medium` or `high`. Default `medium`. `xhigh` and `max` run as `high`.
 - **Scope:** `--base` or `--commit`. Default: the branch's commits plus uncommitted and new files.
-- **`--intent`:** what the change should achieve. Keep it out of shell commands.
+- **`--intent`:** what the change should achieve. Keep it out of shell commands, except in
+  the cleaned form of step 3.
 - **`--dir`:** the checkout, by default the current folder. **Other bare words:** paths from its root.
 - **`--no-extra`:** leave out the extra reviewers of step 3.
 - **Unknown option:** stop with `REVIEW INCOMPLETE (unknown option <name>)`; do not ignore it.
@@ -83,7 +84,7 @@ Above 2000 `lines` or 40 `files`, one reader starts to skim. Then follow
 **Extra reviewers.** Unless `--no-extra` was given, start these right before your searchers. It returns at once:
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/extra-review.sh" start "<out>" "<root>" "<intent, if given, without quotes and $>"
+"${CLAUDE_PLUGIN_ROOT}/scripts/extra-review.sh" start "<out>" "<root>" "<intent, if given, on one line, without quotes, backticks, backslashes and $>"
 ```
 
 Antigravity (`agy`) and Codex, where installed, now search a copy of the code. They replace no searcher of yours.
@@ -96,6 +97,7 @@ answers in this turn. Nobody sees another's results. Do not repeat their work me
 it. Some sessions start every subagent in the background. A call then returns without an answer, and the
 answers arrive between your next calls. Call this, alone, again and again, until all of them are there:
 `"${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh" 20`
+One that has not answered after 60 minutes of this counts as failed.
 
 The prompt:
 

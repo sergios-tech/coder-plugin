@@ -86,6 +86,7 @@ Give each checker up to three candidates and start all of them in one message, e
 Never end the turn while one is still working: the permissions of this skill end with it. Some sessions start every
 subagent in the background. A call then returns without an answer, and the answers arrive between your next calls.
 Call this, alone, again and again, until all of them are there: `"${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh" 20`
+One that has not answered after 60 minutes of this counts as failed.
 
 ```text
 Someone proposes another shape for parts of a code base. Each proposal may be right or wrong. Find out why
@@ -128,7 +129,7 @@ another, and say in the report that the check was not independent.
 Write `ARCHITECTURE.md` in the folder that this script makes and prints:
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" architecture
+"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" architecture "<checkout>"
 ```
 
 - **Head:** the date, `Repository:` with the absolute path, `Commit:` with the newest one, what was asked, and what

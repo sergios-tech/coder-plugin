@@ -89,8 +89,8 @@ A ready issue that one change can't hold stays ready, but the report sends it to
 
 ## 4. Draft
 
-Make a folder with `"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" triage-<the issue numbers>` and write each
-comment to `<folder>/<number>.md` with the file tool. Write as a maintainer would, in the language of the issue,
+Make a folder with `"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" triage-<the issue numbers> "<checkout>"` and write
+each comment to `<folder>/<number>.md` with the file tool. Write as a maintainer would, in the language of the issue,
 without naming a tool. A later run and `coder-loop` find a comment by its first line, so keep that exactly:
 
 ```markdown

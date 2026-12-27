@@ -7,6 +7,9 @@ here=$(cd "$(dirname "$0")/../scripts" && pwd)
 SH=${SH:-bash}
 tmp=$(cd "$(mktemp -d)" && pwd)
 mkdir "$tmp/tmp" "$tmp/bin" "$tmp/home"
+# Started from a git hook, the tests would otherwise work on the repository that git's variables name.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars) GIT_SSH_COMMAND
 export TMPDIR=$tmp/tmp GIT_CONFIG_GLOBAL=$tmp/gitconfig GIT_CONFIG_NOSYSTEM=1 HOME=$tmp/home
 git config --global user.email test@example.com
 git config --global user.name test
@@ -68,7 +71,8 @@ CODER_REVIEW_EXTRA=codex both; check "only one wanted" "$(state agy), $(state co
 
 echo '[ "$1" != login ] || exit 1' | fake codex; both; check "not signed in" "$(state codex), $(state agy)" "not used (not signed in), took part, 1 candidates"
 echo '[ "$1" != login ] || exit 0; echo "quota is used up" >&2; exit 1' | fake codex; both; check "it fails" "$(state codex), $(state agy)" "failed (quota is used up), took part, 1 candidates"
-echo '[ "$1" != login ] || exit 0' | fake codex; both; check "it says nothing" "$(state codex)" "failed (no usable answer)"
+good_codex; echo 'exit 7' | fake agy; both; check "it fails without a word, the next one still counts" "$(state agy), $(state codex) $(grep -cF "$one" "$tmp/found")" "failed (it ended with exit 7 and no message), took part, 1 candidates 1"
+good_agy; echo '[ "$1" != login ] || exit 0' | fake codex; both; check "it says nothing" "$(state codex)" "failed (no usable answer)"
 good_codex; sed 's/"change_read":true/"change_read":false/' "$tmp/bin/codex" > "$tmp/c" && cat "$tmp/c" > "$tmp/bin/codex"; both
 check "it could not read the change" "$(state codex)" "failed (it could not read the change)"
 echo 'echo "{\"status\":\"SUCCESS\",\"response\":\"I am waiting\",\"json_schema\":{\"claim\":{}}}"' | fake agy; both

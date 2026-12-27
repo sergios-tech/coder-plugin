@@ -55,9 +55,8 @@ changed_files() { # old tree, new tree -> how many files differ, and the first f
 
 # Sorts the files in scope into files.txt (lines, path, note) and skipped.txt (reason, path).
 sort_files() {
-  local git="git -C $root --no-pager"
-  $git grep -z -c -I -e '' "$work" | tr '\0' '\t' | sed 's/^[^:]*://' > "$tmp/counts"
-  $git grep -z -n -I -i -E -e '@generated|auto-?generated|automatically generated|generated.*do not (edit|modify)|do not (edit|modify).*generated' "$work" |
+  git --no-pager grep -z -c -I -e '' "$work" | tr '\0' '\t' | sed 's/^[^:]*://' > "$tmp/counts"
+  git --no-pager grep -z -n -I -i -E -e '@generated|auto-?generated|automatically generated|generated.*do not (edit|modify)|do not (edit|modify).*generated' "$work" |
     tr '\0' '\t' | sed 's/^[^:]*://' | awk -F '\t' '$2 + 0 <= 10 { print $1 }' > "$tmp/made"
   awk -F '\t' -v tmp="$tmp" -v kind="$kind" '
     function lines_in(file,   line, n) { n = 0; while ((getline line < file) > 0) at[++n] = line; return n }
@@ -337,19 +336,22 @@ check_reader() {
     awk -F '\t' -v name="$1" -v every="$(fact topics)" '
       function plain(s) { gsub(/`/, "", s); sub(/^[ \t*-]+/, "", s); sub(/[ \t]+$/, "", s); return s }
       BEGIN { split(every, t, " "); for (i in t) topic[t[i]] = 1; split("TOPIC WHERE CODE GOES_WRONG REPAIR", need, " ") }
-      NR == FNR { if ($2 == "READ") { gsub(/\001/, ",", $3); k = split($3, part, ","); for (i = 1; i <= k; i++) read[plain(part[i])] = 1 }
+      FILENAME == ARGV[1] { if ($2 ~ /READ$/ && $3 != "-") told = 1 # not NR == FNR: without any field that file is empty
+        if ($2 == "READ") { gsub(/\001/, ",", $3); k = split($3, part, ","); for (i = 1; i <= k; i++) read[plain(part[i])] = 1 }
         else if ($2 == "NOT READ") { k = split($3, part, "\001"); for (i = 1; i <= k; i++) not_read[++nots] = plain(part[i]) }
         else if ($1 > 0) { if ($2 == "CLAIM") { if ($1 in seen) print "finding " $1 ": the number is used twice"; seen[$1] = 1; order[++found] = $1 } gsub(/ /, "_", $2); value[$1, $2] = $3 }
         next }
       FNR == 1 || name == "x" { next }
-      { ok = ($2 in read); for (i = 1; i <= nots && !ok; i++) ok = index(not_read[i], $2) == 1
+      { ok = ($2 in read); for (i = 1; i <= nots && !ok; i++) ok = index(not_read[i], $2) == 1 && substr(not_read[i], length($2) + 1) ~ /^ *(:|$)/
         if (!ok) missing = missing (missing == "" ? "" : ", ") $2 }
       END {
         for (i = 1; i <= found; i++) { n = order[i]
           for (k = 1; k <= 5; k++) if (value[n, need[k]] == "" || value[n, need[k]] == "-") { f = need[k]; gsub(/_/, " ", f); print "finding " n ": " f " is missing" }
           if (value[n, "TOPIC"] != "" && !(plain(value[n, "TOPIC"]) in topic)) print "finding " n ": TOPIC is one of: " every
-          if (value[n, "WHERE"] != "" && value[n, "WHERE"] !~ /:[0-9]/) print "finding " n ": WHERE needs path:line" }
-        if (missing != "") print "neither under READ nor under NOT READ: " missing }' "$tmp/fields" "$run/units/$1.txt"
+          where = value[n, "WHERE"]; gsub(/`/, "", where); sub(/\001.*/, "", where)
+          if (where != "" && where !~ /:[0-9]+(-[0-9]+)?( *\(old\))?$/) print "finding " n ": WHERE needs one path:line and nothing after it; more places go under ALSO" }
+        if (missing != "") print "neither under READ nor under NOT READ: " missing
+        else if (!told) print "it names no file under READ or NOT READ" }' "$tmp/fields" "$run/units/$1.txt"
     while IFS=$'\t' read -r n where code; do
       said=$(quoted "$where" "$code"); [ -z "$said" ] || echo "finding $n: $said"
     done < <(awk -F '\t' '$2 == "WHERE" { w = $3; gsub(/`/, "", w); sub(/\001.*/, "", w); where[$1] = w } $2 == "CODE" && $3 != "-" { code[$1] = $3 }
@@ -435,7 +437,8 @@ ready() {
 }
 next_step() {
   local name open='' said
-  said=$(moved); [ -z "$said" ] || { echo "MOVED since the audit began: $said"; echo "NEXT report"; return 1; }
+  said=$(moved) || die "cannot compare the code with that at the start of the audit"
+  [ -z "$said" ] || { echo "MOVED since the audit began: $said"; echo "NEXT report"; return 1; }
   for name in $(names units txt); do
     if check_reader "$name" > "$tmp/said"; then echo "DONE $name: $(awk -F '\t' '$2 == "CLAIM"' "$tmp/fields" | wc -l | tr -d ' ') candidates"; grep '	NOT READ	' "$tmp/fields" | cut -f 3 | tr '\001' '\n' | grep -viE '^(-|none.*)$' | sed "s/^/NOT READ by $name: /"
     else cat "$tmp/said"; open="$open $name"; fi
@@ -463,7 +466,8 @@ report() {
   local name min top out said incomplete='' last list=$run/report.md total checkers
   min=$(sed -n 's/^min=//p' "$run/view.txt"); top=$(sed -n 's/^top=//p' "$run/view.txt"); out=$(sed -n 's/^out=//p' "$run/view.txt")
   add() { incomplete="$incomplete${incomplete:+; }$1"; }
-  said=$(moved); [ -z "$said" ] || add "the code moved during the audit, $said"
+  said=$(moved) || add "the code could not be compared with that at the start"
+  [ -z "$said" ] || add "the code moved during the audit, $said"
   : > "$tmp/not-read"
   for name in $(names units txt); do
     check_reader "$name" > /dev/null; case $? in 0) ;; *) add "no usable answer from reader $name" ;; esac
@@ -473,6 +477,7 @@ report() {
   candidates > "$tmp/candidates"; : > "$tmp/merged"; : > "$tmp/dropped"
   if [ -s "$tmp/candidates" ]; then
     if [ -s "$run/merge.txt" ] && [ -z "$(read_merge)" ]; then
+      [ "$(cksum < "$run/merge.txt")" = "$(cat "$run/merge.sum" 2>/dev/null)" ] || add "the claims were not given out after the last merge"
       for name in $(names claims md); do check_checker "$name" > /dev/null || add "no usable answer from checker $name"; done
     else add "the candidates were not merged and checked"; fi
   fi

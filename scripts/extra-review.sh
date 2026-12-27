@@ -98,7 +98,9 @@ one() { # name, checkout, tree
     wait "$pid" 2>/dev/null; rc=$?
     kill -KILL -- "-$watch" 2>/dev/null; wait "$watch" 2>/dev/null
     if [ -e "$work/limit" ]; then reason="no answer within $limit seconds"
-    elif [ "$rc" -ne 0 ]; then reason=$(grep -v '^[[:space:]]*$' "$run/extra-$name.log" | tail -n 1 | cut -c1-200)
+    elif [ "$rc" -ne 0 ]; then
+      reason=$(grep -v '^[[:space:]]*$' "$run/extra-$name.log" | tail -n 1 | cut -c1-200)
+      reason=${reason:-it ended with exit $rc and no message}
     elif ! grep -q '"findings"' "$run/extra-$name.json" 2>/dev/null; then reason='no usable answer'
     elif ! grep -qE '"change_read": *true' "$run/extra-$name.json"; then reason='it could not read the change'
     fi

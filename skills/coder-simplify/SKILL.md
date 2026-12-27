@@ -78,6 +78,7 @@ Start read-only subagents together in one message, each call with `run_in_backgr
 run side by side, but you get all answers in this turn. If a call returns without an answer, the session has
 started it in the background. Then don't end the turn, because the permissions of this skill end with it. Call
 this, alone, again and again, until every answer has arrived: `"${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh" 20`
+One that has not answered after 60 minutes of this counts as failed: do its job yourself.
 
 Each agent costs much the same however little it reads, so their number follows the size:
 - **Small** (`lines` at most 300 and `files` at most 10): two. One searches the repository for

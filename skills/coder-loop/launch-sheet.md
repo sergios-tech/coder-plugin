@@ -46,7 +46,8 @@ Skipped keys: <the adapter's `Skipped keys:` list (range keys that do not exist 
 - Assumed criteria: <each unit whose text named no checkable result, with the results proposed for it, or none>. Approving the sheet makes them that unit's requirement. To change them, answer Revise with `<id>: <what must be true when it is done>`.
 - Open decisions of the plan: <each `D-<n>` with its question, its recommendation and the units that wait for it, or none>. Approving the sheet takes each recommendation. To decide otherwise, answer Revise with `D-<n>: <answer>`.
 - Steps that can't be undone: <each unit whose requirement asks to change a database schema, to migrate or delete data, or to remove files or features, with that step in its own words, or none>. Approving the sheet approves exactly these steps.
-- Permissions: the workers run in the background, where nobody answers a permission prompt. The session must allow the writes below, and the project's own commands, without asking.
+- Permissions: the workers run in the background, where nobody answers a permission prompt. The session must allow, without asking: the writes below, the project's own commands, the plugin's skills and its scripts in `<scripts>`, and the commands that only read (`git -C <path> status`, `diff`, `log`, `rev-parse`, `merge-base`, and the profile's reads of PRs/MRs and pipelines).
+- Extra reviewers: when a tool that `coder-review` takes as an extra reviewer is installed and signed in, each review round also gives the code to its service, at every ship level. To prevent it, answer Cancel and start again with `CODER_REVIEW_EXTRA=off` in the session's environment, or with a profile whose review step has `--no-extra`.
 
 ## Stages
 

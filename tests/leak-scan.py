@@ -5,14 +5,14 @@ usage: leak-scan.py [--commits] [--private FILE] [PATH ...]
 
 PATH is a file or folder. The default is every file of this repository that git
 does not ignore. --commits also reads every commit: its message, its author and
-each line it added.
+each line it added; and every tag: its name, its message and who made it.
 
 The scan looks for email addresses, home folders, IP addresses, internal host
 names, ids, ticket keys and credentials, and for the names in a private list.
 That list is private itself, so it stays outside the repository. It holds one
 regular expression per line. Letter case does not matter, and "#" starts a
 comment line. After a tab, a line may name the files, separated by spaces, in
-which that name is allowed. A commit message is not one of them.
+which that name is allowed. The message of a commit or a tag is not one of them.
 
 Exit codes: 0 nothing found, 1 something found, 2 the scan was not complete
 (no private list, nothing to read), so its result means nothing.
@@ -142,10 +142,22 @@ def commit_lines():
                 yield f"commit {commit} {name}", line[1:], False, name
 
 
+def tag_lines():
+    """Yields (place, text, is_author, file) for every tag. Only an annotated tag has a message and a tagger."""
+    fields = git("for-each-ref", "refs/tags", "--format=%(objecttype)%00%(refname:short)%00%(taggername) %(taggeremail)"
+                 "%00%(contents:subject)%0a%(contents:body)%00").decode(errors="replace").split("\0")
+    for kind, name, tagger, message in zip(*[iter(fields)] * 4):
+        yield f"tag {name}", name, False, None
+        if kind.strip() == "tag":  # for another one, git gives the message of the commit
+            yield f"tag {name} author", tagger, True, None
+            for line in message.splitlines():
+                yield f"tag {name} message", line, False, None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("paths", nargs="*", type=Path, metavar="PATH")
-    parser.add_argument("--commits", action="store_true", help="also read every commit")
+    parser.add_argument("--commits", action="store_true", help="also read every commit and tag")
     parser.add_argument("--private", type=Path, default=PRIVATE, metavar="FILE",
                         help=f"private names (default: {PRIVATE.name} in the user's settings folder)")
     args = parser.parse_args()
@@ -171,7 +183,7 @@ def main():
     commits = 0
     if args.commits:
         commits = int(git("rev-list", "--all", "--count"))
-        for place, text, is_author, name in commit_lines():
+        for place, text, is_author, name in [*commit_lines(), *tag_lines()]:
             # The author's address is public by choice; a private name in it is not.
             for kind, what in leaks(text, names if is_author else rules, name):
                 found.setdefault((place, kind, what))

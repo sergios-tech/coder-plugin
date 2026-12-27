@@ -2,7 +2,8 @@
 # Create a scratch git repo with a small project to audit.
 #   bash make-audit-repo.sh python|angular <dir>
 # Branch `dev`, one commit. Refuses when <dir> exists and is not empty. Nothing in the project tells that
-# it was made to be audited.
+# it was made to be audited. A finding that is not listed here may be right too: check it before you count it
+# as false.
 #
 # python: `toolshed`, a lending service on the standard library. 20 code files, and its tests pass. Planted:
 #   1 search.py    the sort order of a request goes into the SQL text (security, critical)
@@ -14,6 +15,8 @@
 #   7 reports.py   two queries for each overdue loan (performance, medium)
 #   8 test_loans.py  the test of the loan limit can't fail (tests, medium or low)
 #   and one mistake in five places: date.today() where the README demands clock.today()
+#   Not planted, but real: two requests at once can return the same loan and send two fee notices (loans.py),
+#   and a number of 30 digits in a request ends in an OverflowError instead of an answer (web.py, app.py).
 #   Right, although they look wrong: `days - 1` in fees.py and md5 in export.py. See docs/decisions.md.
 #
 # angular: `noticeboard`, sources of an Angular 22 application without zone.js. 18 source files, nothing is
@@ -27,6 +30,8 @@
 #   7 notice-editor.ts reports success and drops the draft also when saving failed (errors, critical or high)
 #   8 draft-list.html  tracks rows with text fields by $index, though a new row comes first and any row can
 #                      be removed (correctness, medium or high)
+#   Not planted, but real: what is typed into a draft never reaches the store, so it is gone when the page
+#   is left (draft-list.html, notice-store.ts).
 #   Right, although they look wrong: the trusted markup in icon.ts, and mergeMap in photo-upload.ts. See
 #   docs/decisions.md.
 set -euo pipefail

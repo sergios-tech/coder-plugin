@@ -49,7 +49,7 @@ A profile is one markdown file that holds every project-specific fact the engine
   - The merge procedure: its lock, the ready write that takes a Draft PR/MR out of Draft, the method per lane, the pin to Head, and how a merge queue checks the base itself. The allowed side effects of a merge.
   - Merge queue of the forge (default: none, the run merges by itself): that it merges, the write that adds a green, ready PR/MR to it, how a PR/MR shows that it left the queue unmerged, and what the unit does then (SKILL.md "Held and merged outside").
   - Open PRs/MRs with their changed files, for the overlap list (default on GitHub: SKILL.md launch step 3, Overlap; other forges without a lookup: `not read`).
-  - Pipeline status: the command, its terminal values and the green and red rule (default on GitHub: SKILL.md "CI-PENDING poll", every row `pass` or `skipping` green, any `fail` or `cancel` red), and the poll deadline (default: 120 minutes).
+  - Pipeline status: the command, its terminal values and the green and red rule (default on GitHub: SKILL.md "CI-PENDING poll", every row `pass` or `skipping` green, any `fail` or `cancel` red unless "Canceled by a merge" there applies), and the poll deadline (default: 120 minutes).
   - The failed-check read: the command that prints the log of a failed check (default on GitHub: `gh run view <run id> --repo <owner/repo> --log-failed`).
   - The flaky rule and its retry write (default: none, so every red is real).
   - The PR/MR read for the conductor's evidence check and the worker's Draft and merged reads in the merge step (default on GitHub: `gh pr view <n> --repo <owner/repo> --json headRefOid,state,isDraft`).

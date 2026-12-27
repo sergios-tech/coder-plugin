@@ -8,6 +8,9 @@ set -u
 here=$(cd "$(dirname "$0")/../scripts" && pwd)
 SH=${SH:-bash}
 tmp=$(mktemp -d)
+# Started from a git hook, the tests would otherwise work on the repository that git's variables name.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars) GIT_SSH_COMMAND
 export TMPDIR=$tmp GIT_CONFIG_GLOBAL=$tmp/gitconfig GIT_CONFIG_NOSYSTEM=1
 git config --global user.email test@example.com
 git config --global user.name test
@@ -49,6 +52,14 @@ printf '\0\1\2' > binary
 check "binary file" "$(code freeze --out ../out)" 0
 ln -s "$tmp/repo" "$tmp/link"
 check "through a symlink" "$(code freeze --dir ../link --out ../out)" 0
+# As large as before, and in the second in which git wrote its index: only the time of the index tells.
+mkdir "$tmp/quick"; seen=''
+for n in 1 2 3; do # the clock may move on between the two; then git sees the edit anyway
+  (cd "$tmp/quick" && rm -rf .git && git init -q && echo 1 > f && git add f && git commit -qm one && echo 0 > f; sleep 1.1
+    freeze --fingerprint > "$tmp/quick.is"; git add f; echo "$(git rev-parse HEAD) $(git write-tree)" > "$tmp/quick.want")
+  seen=$seen$(cmp -s "$tmp/quick.is" "$tmp/quick.want" && echo "seen ")
+done
+check "an edit of the same size at once" "$seen" "seen seen seen "
 check "unknown ref" "$(code freeze --base nope --out ../out)" 2
 check "missing value" "$(code freeze --base)" 2
 check "not a checkout" "$(code freeze --dir "$tmp" --out ../out)" 2
@@ -67,6 +78,8 @@ check "status" "$(code reader . status --short)" 0
 copy=$(reader . copy main~1)
 check "copy holds every file" "$(cd "$copy" && find . -type f | sort | tr '\n' ' ')" "./.gitattributes ./a ./d/n b "
 check "copy holds the old text" "$(cat "$copy/a")" FOO
+copy=$(reader d copy main)
+check "copy from a subfolder holds every file too" "$(cd "$copy" && find . -type f | sort | tr '\n' ' ')" "./.gitattributes ./a ./d/n b "
 check "copy leaves no index" "$(find "$tmp" -name '*.index')" ""
 
 refuse() { check "refused: $*" "$(code reader . "$@")" 2; }
@@ -86,6 +99,23 @@ refuse config -l
 refuse -c "alias.x=!touch $tmp/pwned" x
 refuse copy --help
 refuse copy nope
+# Nothing outside the repository is read
+echo private > "$tmp/private"; mkdir "$tmp/plain"; echo private > "$tmp/plain/x"; ln -s "$tmp/plain" "$tmp/read/out"
+refuse diff --no-index /dev/null "$tmp/private"
+refuse diff --no-index /dev/null a
+refuse diff /dev/null "$tmp/private"
+refuse diff --stat -- ../private a
+refuse diff a d/../../private
+refuse diff /dev/null out/x
+refuse diff ../plain out/
+refuse grep --no-index -e private
+check "refused: a folder that is no repository" "$(code reader "$tmp/plain" grep --no-index -e '') $(code reader "$tmp/plain" diff /dev/null x) $(code reader "$tmp/plain" status)" "2 2 2"
+check "refused: outside, from a subfolder" "$(code reader d diff ../a ../../private)" 2
+check "two paths inside are compared" "$(reader . diff -- a "$tmp/read/d/n b"; code reader . diff -- a 'd/n b') $(reader d diff --name-only HEAD~1 -- ../a) $(code reader . diff HEAD out)" "0 a 0"
+echo x >> a; check "a value that looks like a path" "$(reader . diff HEAD -S /tmp --stat; code reader . diff HEAD -S /tmp)" 0
+check "two trees" "$(reader . diff --name-only 'main~1^{tree}' 'main^{tree}') $(reader . diff --no-indent-heuristic --name-only HEAD -- a)" "a a"
+git checkout -q a; rm out; git worktree add -q "$tmp/read tree" main~1 2>/dev/null
+check "in a worktree" "$(reader "$tmp/read tree" show HEAD:a) $(reader "$tmp/read tree/d" diff --name-only main -- ../a) $(ls "$(reader "$tmp/read tree/d" copy main)" | tr '\n' ' ')" "FOO a a d "
 check "nothing was run or written" "$([ -e "$tmp/pwned" ] && echo written)$(git status --short)" ""
 
 # ---- check-tasks.sh
@@ -101,6 +131,8 @@ check "list: good" "$(list "# T\n\n## Tasks\n\n$one\n$two$table")" "0 "
 check "list: summary" "$(tail -1 "$tmp/result")" "2 tasks (2 open), 0 blocked, 2 demands (0 without a task yet), 0 problems"
 check "list: no table" "$(list '- [ ] 1. A\n  Verify: x\n- [x] 2. Done long ago\n')" "0 "
 check "list: CRLF" "$(list '- [ ] 1. A\r\n  - Verify: x\r\n  - Depends: none\r\n')" "0 "
+check "list: CRLF, with every field" "$(list "$(printf '%s' "$one$two$table" | sed 's/\\n/\\r\\n/g')")" "0 "
+check "list: CRLF, empty proof" "$(list '- [ ] 1. A\r\n  - Verify:\r\n')" "1 task 1: has neither Verify nor Done when;"
 check "list: fenced example" "$(list '```\n- [ ] 9. Example\n```\n- [ ] 1. A\n  - Verify: x\n')" "0 "
 check "list: empty" "$(list '# Nothing\n')" '1 no tasks: none of the lines starts with "- [ ] <number>. <title>";'
 check "list: no number" "$(list '- [ ] Title\n- [ ] 1. A\n  - Verify: x\n')" "1 line 1: a task needs a number and a title;"
@@ -121,6 +153,8 @@ check "table: less than Covers" "$(rows '' '  - Covers: AC-3\n')" "1 task 1: cov
 check "table: blocked" "$(rows '| AC-2 | b | blocked |\n' '\n## Blocked on you\n\n- Which one?\n')" "0 "
 check "table: blocked, summary" "$(tail -1 "$tmp/result")" "1 tasks (1 open), 1 blocked, 2 demands (1 without a task yet), 0 problems"
 check "table: blocked without a question" "$(rows '| AC-2 | b | blocked |\n' '\n## Blocked on you\n\n- None\n')" '1 coverage: a demand is blocked, but "Blocked on you" lists nothing;'
+check "list: everything is blocked" "$(list '## Blocked on you\n\n- Which one?\n\n## Coverage\n| Demand | What | Tasks |\n|---|---|---|\n| AC-1 | a | blocked |\n')" "0 "
+check "list: no task, and nothing blocked" "$(list '## Blocked on you\n\n- None\n')" '1 no tasks: none of the lines starts with "- [ ] <number>. <title>";'
 check "list: missing file" "$(code "$SH" "$here/check-tasks.sh" "$tmp/nope.md")" 2
 check "list: a folder" "$(code "$SH" "$here/check-tasks.sh" "$tmp")" 2
 check "list: no argument" "$(code "$SH" "$here/check-tasks.sh")" 2
@@ -313,6 +347,12 @@ mv "$today-new-idea/PLAN.md" "$today-new-idea/ARCHITECTURE.md"
 check "folder: a name never leads to a report" "$(folder new-idea)" "$today-new-idea-2"
 mv "$today-new-idea/ARCHITECTURE.md" "$today-new-idea/TICKET.md"
 check "folder: a name never leads to a ticket" "$(folder new-idea)" "$today-new-idea-2"
+mv "$today-new-idea/TICKET.md" "$today-new-idea/42.md"
+check "folder: a name never leads to a folder that holds something" "$(folder new-idea)" "$today-new-idea-2"
+mkdir -p "$tmp/Other Shop/sub" && git init -q "$tmp/Other Shop"
+check "folder: named after the checkout" "$(folder idea "$tmp/Other Shop/sub")" "${today%/my-shop/*}/other-shop/${today##*/}-idea"
+check "folder: named after a folder that is no checkout" "$(cd "$tmp" && folder idea "my run")" "${today%/my-shop/*}/my-run/${today##*/}-idea"
+check "folder: no such checkout" "$(code folder idea "$tmp/nope") $(code folder idea . .)" "2 2"
 check "folder: --dir, relative" "$(folder --dir lists/a)" "$tmp/My Shop/sub/lists/a"
 check "folder: outside a repository" "$(cd "$tmp/my run" && folder x)" "$tmp/user/.local/state/sergios-tech/tasks/my-run/$(date +%Y-%m-%d)-x"
 check "folder: no name" "$(code folder)" 2
@@ -440,6 +480,30 @@ run start "$work/run" 5 > /dev/null; echo z >> a
 check "hook: rejects" "$(run commit "$work/run" 5 m l -- a 2>&1 >/dev/null | head -1)" "lint: bad style"
 check "hook: task still open, nothing staged" "$(rows_of | tr ';' '\n' | tail -1) $(git diff --cached --name-only)" "5 IN_PROGRESS "
 
+new_run '## Tasks\n\n- [ ] 1. A\n  - Verify: x\n'
+run open "$work/run" > /dev/null; run start "$work/run" 1 > /dev/null; run fail "$work/run" 1 'tests failed' > /dev/null
+run start "$work/run" 1 > /dev/null; echo x >> a
+check "commit: after a failure the record holds only the commit" "$(run commit "$work/run" 1 m l -- a | head -1)" "COMMITTED $(git rev-parse --short HEAD)"
+
+new_run '## Tasks\n\n- [ ] 1. A\n  - Verify: x\n'
+echo theirs >> src/b; run open "$work/run" > /dev/null; git commit -qm 'the user commits one' -- mine
+check "resume: a file committed since then is free" "$(run open "$work/run" | grep '^REPOSITORY') $(grep '^Changed before' "$work/run/.tasks-state.md")" "REPOSITORY $work/repo on feat, 1 files were changed before the run Changed before the run: $work/repo/src/b"
+run start "$work/run" 1 > /dev/null; echo x >> mine
+check "resume: its new edits can be committed" "$(code run commit "$work/run" 1 m l -- mine) $(code run commit "$work/run" 1 m l -- src/b)" "0 3"
+mv .git .away; run open "$work/run" > /dev/null 2>&1; mv .away .git
+check "resume: notes stay when git can't read the repository" "$(grep -c '^Changed before' "$work/run/.tasks-state.md")" 1
+
+new_run '## Blocked on you\n\n- Which one?\n'
+check "open: a list without tasks" "$(run open "$work/run" 2>&1) $(code run open "$work/run") $([ -e "$work/run/.tasks-state.md" ] || echo none)" "task-run: no tasks in the list yet 3 none"
+
+new_run '## Tasks\n\n- [ ] 1. A\n  - Verify: x\n  - Covers: AC-1\n  - Skills: coder-verify, plain\n\n## Coverage\n\n| Demand | What | Tasks |\n|---|---|---|\n| AC-1 | a is changed | 1 |\n'
+awk '{ printf "%s\r\n", $0 }' "$work/run/TASKS.md" > "$work/l" && mv "$work/l" "$work/run/TASKS.md"
+tool_home=$HOME/.claude; skill_in "$tool_home" plain; tool_home=$tool_home/skills; echo 'run "${CLAUDE_SKILL_DIR}/x.sh"' >> "$tool_home/plain/SKILL.md"
+run open "$work/run" > /dev/null
+check "start: CRLF, every skill is found" "$(run start "$work/run" 1 2>&1 | grep MISSING)" ""
+check "brief: CRLF, the last demand" "$(grep -c '^- AC-1: a is changed' "$work/run/task-1.md")" 1
+check "brief: what the folders in a skill's file stand for" "$(grep '^In it, ' "$work/run/task-1.md" | flat)" "In it, \${CLAUDE_PLUGIN_ROOT} stands for ${here%/scripts};In it, \${CLAUDE_SKILL_DIR} stands for $tool_home/plain"
+
 # Waves
 wave() { new_run "## Tasks\n\n$1"; run open "$work/run" | grep '^WAVE'; }
 p() { printf -- '- [ ] %s. [parallel] T\\n  - Files: %s\\n  - Verify: x\\n%b' "$1" "$2" "${3-}"; }
@@ -566,28 +630,63 @@ export LOOP_WAIT_SECONDS=0.05 LOOP_WAIT_CALL_SECONDS=1
 waits() { "$SH" "$here/loop-wait.sh" "$@"; }
 loop=$tmp/loop; mkdir -p "$loop/A" "$tmp/bin"; state=$loop/A/STATE.md; cd "$tmp" || exit 1
 # A stand-in for gh: each call to "pr checks" prints the next of the files 1, 2, 3 and so on, then the last again.
+# "pr view" reads pr.json, with only the fields that were asked for, and runs the filter that it was given. Without
+# jq it prints the answer that the filter should give.
 export GH=$tmp/gh
-printf '%s\n' '#!/bin/sh' 'case "$2" in view) cat "$GH/mergeable"; exit ;; esac' 'n=$(($(cat "$GH/n") + 1)); echo $n > "$GH/n"' \
-  'while [ "$n" -gt 1 ] && [ ! -f "$GH/$n" ]; do n=$((n - 1)); done; cat "$GH/$n"' > "$tmp/bin/gh"; chmod +x "$tmp/bin/gh"
-polled() { # mergeable, answers... -> the result line and the number of reads
-  rm -rf "$GH"; mkdir "$GH"; echo 0 > "$GH/n"; echo "$1" > "$GH/mergeable"; shift
+command -v jq > /dev/null || echo "loop-wait.sh: the filters for gh were not tested, because that needs jq"
+cat > "$tmp/bin/gh" <<'END'
+#!/bin/sh
+if [ "$2" = view ]; then
+  echo >> "$GH/views"
+  [ -f "$GH/pr.json" ] || exit 1
+  while [ $# -gt 0 ]; do case $1 in --json) fields=$2 ;; -q) filter=$2 ;; esac; shift; done
+  if command -v jq > /dev/null; then jq "{$fields}" "$GH/pr.json" | jq -r "$filter"
+  else case $fields in *Rollup*) cat "$GH/checks.txt" ;; *) cat "$GH/state.txt" ;; esac; fi
+  exit
+fi
+n=$(($(cat "$GH/n") + 1)); echo $n > "$GH/n"
+while [ "$n" -gt 1 ] && [ ! -f "$GH/$n" ]; do n=$((n - 1)); done
+cat "$GH/$n"
+END
+chmod +x "$tmp/bin/gh"
+github() { # STATE MERGEABLE [MERGE-COMMIT|- [canceled|failed CONCLUSION|none...]] -> what "pr view" answers from now on
+  local state=$1 mergeable=$2 merge=${3--} checks=${4-failed} all='' one commit=null
+  [ $# -lt 4 ] || shift 4
+  [ "$merge" = - ] || commit="{\"oid\": \"$merge\"}"
+  for one in "$@"; do [ "$one" != none ] || one=''; all="$all${all:+, }{\"conclusion\": \"$one\"}"; done
+  echo "$checks" > "$GH/checks.txt"; [ "$merge" != - ] || merge=head123
+  echo "$state $merge $mergeable" > "$GH/state.txt"
+  printf '{"state": "%s", "mergeable": "%s", "mergeCommit": %s, "headRefOid": "head123", "statusCheckRollup": [%s]}\n' \
+    "$state" "$mergeable" "$commit" "$all" > "$GH/pr.new"; mv -f "$GH/pr.new" "$GH/pr.json"
+}
+polled() { # what github gets, or nothing when gh can't read it; answers... -> the result line and the number of reads
+  rm -rf "$GH"; mkdir "$GH"; echo 0 > "$GH/n"
+  # shellcheck disable=SC2086
+  [ -z "$1" ] || github $1; shift
   local n=0 answer; for answer in "$@"; do n=$((n + 1)); printf '%b' "$answer" > "$GH/$n"; done
   echo "$(PATH=$tmp/bin:$PATH waits ci A o/r 7 1 | head -1), $(cat "$GH/n") reads"
 }
-check "ci: green after pending" "$(polled MERGEABLE 'a\tpending\n' 'a\tpass\nb\tskipping\n')" "CI-POLL A terminal, 2 reads"
-check "ci: red, even in conflict" "$(polled CONFLICTING 'a\tpass\nb\tfail\n')" "CI-POLL A terminal, 1 reads"
-check "ci: only canceled, though gh prints fail" "$(polled canceled 'a\tfail\nb\tpass\n')" "CI-POLL A canceled, 1 reads"
-check "ci: canceled and failed is red" "$(polled failed 'a\tfail\nb\tfail\n')" "CI-POLL A terminal, 1 reads"
-check "ci: a cancellation that can't be confirmed is red" "$(polled '' 'a\tcancel\n')" "CI-POLL A terminal, 1 reads"
-check "ci: conflict" "$(polled CONFLICTING 'a\tpass\n')" "CI-POLL A conflict, 1 reads"
-check "ci: all skipped" "$(polled MERGEABLE 'a\tskipping\nb\tskipping\n')" "CI-POLL A skipped, 1 reads"
-check "ci: no checks, read twice" "$(polled MERGEABLE 'no checks reported on the branch\n')" "CI-POLL A no-checks, 2 reads"
-check "ci: three errors" "$(polled MERGEABLE 'HTTP 502\n')" "CI-POLL A error, 3 reads"
-check "ci: errors in between don't add up" "$(polled MERGEABLE 'HTTP 502\n' 'HTTP 502\n' 'a\tpending\n' 'HTTP 502\n' 'HTTP 502\n' 'a\tpass\n')" "CI-POLL A terminal, 6 reads"
-(sleep 0.6; echo MERGEABLE > "$GH/mergeable") &
-check "ci: waits while GitHub still works out whether it can merge" "$(polled UNKNOWN 'a\tpass\n' | sed 's/, 1 reads/, too early/; s/, [0-9]* reads//')" "CI-POLL A terminal"
-polled MERGEABLE 'a\tpass\n' > /dev/null
+check "ci: green after pending" "$(polled 'OPEN MERGEABLE' 'a\tpending\n' 'a\tpass\nb\tskipping\n')" "CI-POLL A terminal, 2 reads"
+check "ci: red, even in conflict" "$(polled 'OPEN CONFLICTING - failed SUCCESS FAILURE' 'a\tpass\nb\tfail\n')" "CI-POLL A terminal, 1 reads"
+check "ci: only canceled, though gh prints fail" "$(polled 'OPEN UNKNOWN - canceled CANCELLED SUCCESS SKIPPED NEUTRAL' 'a\tfail\nb\tpass\n')" "CI-POLL A canceled, 1 reads"
+check "ci: canceled and failed is red" "$(polled 'OPEN UNKNOWN - failed CANCELLED FAILURE' 'a\tfail\nb\tfail\n')" "CI-POLL A terminal, 1 reads"
+check "ci: a cancellation that can't be confirmed is red" "$(polled 'OPEN UNKNOWN' 'a\tcancel\n')" "CI-POLL A terminal, 1 reads"
+check "ci: conflict" "$(polled 'OPEN CONFLICTING' 'a\tpass\n')" "CI-POLL A conflict, 1 reads"
+check "ci: all skipped" "$(polled 'OPEN MERGEABLE' 'a\tskipping\nb\tskipping\n')" "CI-POLL A skipped, 1 reads"
+check "ci: no checks, read twice" "$(polled 'OPEN MERGEABLE' 'no checks reported on the branch\n')" "CI-POLL A no-checks, 2 reads"
+check "ci: three errors" "$(polled 'OPEN MERGEABLE' 'HTTP 502\n')" "CI-POLL A error, 3 reads"
+check "ci: errors in between don't add up" "$(polled 'OPEN MERGEABLE' 'HTTP 502\n' 'HTTP 502\n' 'a\tpending\n' 'HTTP 502\n' 'HTTP 502\n' 'a\tpass\n')" "CI-POLL A terminal, 6 reads"
+(sleep 0.6; github OPEN MERGEABLE) &
+check "ci: waits while GitHub still works out whether it can merge" "$(polled 'OPEN UNKNOWN' 'a\tpass\n' | sed 's/, 1 reads/, too early/; s/, [0-9]* reads//')" "CI-POLL A terminal"
+polled 'OPEN MERGEABLE' 'a\tpass\n' > /dev/null
 check "ci: rows are printed" "$(PATH=$tmp/bin:$PATH waits ci A o/r 7 1 | tail -1)" "a	pass"
+check "ci: canceled, and one has no result yet" "$(polled 'OPEN UNKNOWN - failed CANCELLED none' 'a\tfail\n')" "CI-POLL A terminal, 1 reads"
+check "ci: merged, though a check is red" "$(polled 'MERGED UNKNOWN abc123 failed FAILURE' 'a\tfail\n')" "CI-POLL A merged abc123, 1 reads"
+check "ci: merged, without a merge commit" "$(polled 'MERGED UNKNOWN' 'a\tpass\n')" "CI-POLL A merged head123, 1 reads"
+check "ci: closed, with canceled checks" "$(polled 'CLOSED UNKNOWN - canceled CANCELLED' 'a\tfail\n')" "CI-POLL A closed, 1 reads"
+check "ci: closed, without checks" "$(polled 'CLOSED UNKNOWN' 'no checks reported on the branch\n')" "CI-POLL A closed, 2 reads"
+check "ci: green, but the pull request can't be read" "$(polled '' 'a\tpass\n')" "CI-POLL A error, 3 reads"
+github OPEN MERGEABLE
 check "ci: timeout" "$(PATH=$tmp/bin:$PATH waits ci A o/r 7 0)" "CI-POLL A timeout"
 
 stamp=$(date -u +%Y-%m-%dT%H:%M:%SZ) old=2020-01-01T00:00:00Z
@@ -595,6 +694,11 @@ is() { printf '# A\n\nStatus: %s\nDispatch: %s\nUpdated: never\n\nUpdated: a lat
 is SHIPPED "$stamp"; check "worker: done" "$(waits worker A w1 "$stamp" "$loop/A")" "WORKER-DONE A w1 SHIPPED"
 is SHIPPED "$old"; touch -t 202001010000 "$state" "$loop/A"
 check "worker: an older worker's status doesn't count" "$(waits worker A w1 2021-01-01T00:00:00Z "$loop/A")" "WORKER-STALE A w1"
+# The files are old, but the worker began just now and has not written anything yet.
+is SHIPPED "$old"; touch -t 202001010000 "$state" "$loop/A"
+(sleep 1; is SHIPPED "$stamp") &
+check "worker: a new one gets time to begin" "$(waits worker A w1 "$stamp" "$loop/A")" "WORKER-DONE A w1 SHIPPED"
+wait
 is RUNNING "$old"; (sleep 1; is PARKED "$old") &
 check "worker: still running, then done" "$(waits worker A w1 "$old" "$loop/A")" "WORKER-DONE A w1 PARKED"
 touch -t 202001010000 "$state" "$loop/A"; is RUNNING "$old"; touch -t 202001010000 "$state" "$loop/A"; mkdir -p "$loop/wt"; echo x > "$loop/wt/new"
@@ -629,6 +733,20 @@ wait
 waits lock "$loop" merge C "$state" > /dev/null; waits conductor "$loop" > /dev/null
 check "sweep: only locks of units that don't run" "$(waits sweep "$loop" B) $(cd "$loop/locks" && echo *)" "SWEPT merge of C conductor verify"
 
+waits unlock "$loop" verify B > /dev/null
+name='merge-app-release/1.2'
+check "lock: a name with a slash" "$(waits lock "$loop" $name A "$state"; code waits lock "$loop" $name B "$state"; waits unlock "$loop" $name A)" "LOCK taken
+3
+LOCK released"
+waits lock "$loop" $name A "$state" > /dev/null
+check "sweep: a name with a slash" "$(waits sweep "$loop" B)" "SWEPT merge-app-release-1.2 of A"
+echo 0 > "$loop/A/.waits-for-verify"; echo 0 > "$loop/B/.waits-for-verify"; waits lock "$loop" verify C "$state" > /dev/null
+check "sweep: the waits of units that don't run" "$(waits sweep "$loop" B C)$(ls "$loop/A/.waits-for-verify" "$loop/B/.waits-for-verify" 2> /dev/null)" "$loop/B/.waits-for-verify"
+check "sweep: so the next wait starts anew" "$(code waits lock "$loop" verify A "$state" 5)" 3
+waits unlock "$loop" verify C > /dev/null
+mkdir "$loop/locks/verify" "$loop/locks/merge"; touch -t 202001010000 "$loop/locks/verify"
+check "sweep: a lock without an owner, once it is old" "$(waits sweep "$loop") $(cd "$loop/locks" && echo *)" "SWEPT verify without an owner conductor merge"
+
 rm -r "$loop/locks/conductor"
 check "conductor: taken, then yours" "$(waits conductor "$loop"; waits conductor "$loop")" "CONDUCTOR taken
 CONDUCTOR yours"
@@ -642,6 +760,32 @@ echo "pid=$other start=another since=x" > "$loop/locks/conductor/owner"
 check "conductor: the number belongs to another process now" "$(waits conductor "$loop")" "CONDUCTOR taken-over"
 echo "pid=$other start=$start since=x" > "$loop/locks/conductor/owner"; kill "$other"; wait "$other" 2>/dev/null
 check "conductor: owner is gone" "$(waits conductor "$loop")" "CONDUCTOR taken-over"
+# Two sessions at the same moment. A session is the first ancestor that is no shell, so each gets one with another name.
+ln -s "$(command -v bash)" "$tmp/bin/session"
+session() { "$tmp/bin/session" -c 'LOOP_WAIT_SECONDS=1 "$@"; echo $?' x "$SH" "$here/loop-wait.sh" conductor "$loop" > "$1"; }
+for try in "with a dead owner" "with no owner"; do
+  if [ "$try" = "with no owner" ]; then rm -r "$loop/locks/conductor"; else echo "pid=$other start=$start since=x" > "$loop/locks/conductor/owner"; fi
+  session "$tmp/first" & session "$tmp/second" & wait
+  check "conductor: two at once, $try" "$(cat "$tmp/first" "$tmp/second" | sed 's/^CONDUCTOR ta.*/CONDUCTOR has it/; s/busy .*/busy/' | sort | flat)" "0;3;CONDUCTOR busy;CONDUCTOR has it"
+done
+if [ -r /proc/self/stat ]; then
+  sh -c 'sleep 0.5 & echo $! > "$1"; exec sleep 4' sh "$tmp/pid" & parent=$!
+  sleep 0.2; ended=$(cat "$tmp/pid"); echo "pid=$ended start=$(sed 's/.*) //' "/proc/$ended/stat" | cut -d ' ' -f 20) since=x" > "$loop/locks/conductor/owner"
+  sleep 0.8
+  check "conductor: owner has ended, but its parent has not noticed" "$(grep -c ') Z ' "/proc/$ended/stat") $(waits conductor "$loop")" "1 CONDUCTOR taken-over"
+  kill $parent; wait $parent 2>/dev/null
+fi
+waits conductor "$loop" > /dev/null
+check "release: my own" "$(waits release "$loop"; ls "$loop/locks")" "CONDUCTOR released
+merge"
+check "release: none" "$(waits release "$loop"; echo $?)" "CONDUCTOR not yours
+0"
+sleep 30 & other=$!
+start=$(if [ -r "/proc/$other/stat" ]; then sed 's/.*) //' "/proc/$other/stat" | cut -d ' ' -f 20; else ps -o lstart= -p "$other" | tr -s ' ' '_'; fi)
+mkdir "$loop/locks/conductor"; echo "pid=$other start=$start since=x" > "$loop/locks/conductor/owner"
+check "release: another session's" "$(waits release "$loop"; ls "$loop/locks/conductor")" "CONDUCTOR not yours
+owner"
+kill "$other"; wait "$other" 2>/dev/null
 control() { printf '%s\n' "$@" > "$loop/control.md"; }
 rm -f "$loop/control.md"
 check "may: no control file" "$(waits may "$loop" A push "$state") $(waits may "$loop" A merge "$state")" "MAY yes MAY yes"
@@ -663,14 +807,28 @@ control 'Hold: everything'; check "may: an unknown hold is no permission" "$(cod
 control 'Merge: them'; check "may: an unknown merger is no permission" "$(code waits may "$loop" A merge "$state")" 2
 check "may: unknown step" "$(code waits may "$loop" A deploy "$state")" 2
 
-outside() { rm -rf "$GH"; mkdir "$GH"; echo "$1" > "$GH/mergeable"; PATH=$tmp/bin:$PATH waits merged A o/r 7 "${2-1}"; }
-check "merged: with the commit it has now" "$(outside 'MERGED abc123')" "MERGE-POLL A merged abc123"
-check "merged: closed" "$(outside 'CLOSED abc123')" "MERGE-POLL A closed"
+outside() { # what github gets, or nothing; minutes; control file
+  rm -rf "$GH"; mkdir "$GH"
+  # shellcheck disable=SC2086
+  [ -z "$1" ] || github $1
+  PATH=$tmp/bin:$PATH waits merged A o/r 7 "${2-1}" ${3+"$3"}
+}
+check "merged: with the commit it has now" "$(outside 'MERGED UNKNOWN abc123')" "MERGE-POLL A merged abc123"
+check "merged: without a merge commit" "$(outside 'MERGED UNKNOWN')" "MERGE-POLL A merged head123"
+check "merged: closed" "$(outside 'CLOSED UNKNOWN')" "MERGE-POLL A closed"
 check "merged: errors" "$(outside '')" "MERGE-POLL A error"
-check "merged: timeout" "$(outside 'OPEN abc123' 0)" "MERGE-POLL A timeout"
-(sleep 0.6; echo 'MERGED def456' > "$GH/mergeable") &
-check "merged: waits while it is open" "$(outside 'OPEN abc123')" "MERGE-POLL A merged def456"
+check "merged: timeout" "$(outside 'OPEN MERGEABLE' 0)" "MERGE-POLL A timeout"
+(sleep 0.6; github MERGED UNKNOWN def456) &
+check "merged: waits while it is open" "$(outside 'OPEN MERGEABLE')" "MERGE-POLL A merged def456"
 wait
+check "merged: a conflict, read twice" "$(outside 'OPEN CONFLICTING') $(grep -c '' "$GH/views")" "MERGE-POLL A conflict 2"
+control 'Merge: outside'
+check "merged: somebody else still merges" "$(outside 'OPEN CONFLICTING' 1 "$loop/control.md")" "MERGE-POLL A conflict"
+(sleep 0.6; control 'Merge: run') &
+check "merged: the run merges again" "$(outside 'OPEN MERGEABLE' 1 "$loop/control.md")" "MERGE-POLL A run"
+wait; rm "$loop/control.md"
+check "merged: the control file is gone" "$(outside 'OPEN MERGEABLE' 1 "$loop/control.md")" "MERGE-POLL A run"
+check "merged: merged counts first" "$(outside 'MERGED UNKNOWN abc123' 1 "$loop/control.md")" "MERGE-POLL A merged abc123"
 
 asked() { printf '%s\n' '# A' 'Status: PARKED' '' '## Question' 'Kind: question' 'Text: which?' "$@" > "$state"; }
 asked 'Answer:'; check "answered: nobody has yet" "$(waits answered A "$state" 0)" "ANSWER-TIMEOUT A"
@@ -681,11 +839,19 @@ wait
 check "answered: no such file" "$(code waits answered A "$tmp/none")" 2
 
 other_run=$tmp/other-run; mkdir -p "$other_run/locks/conductor"
-rows() { printf '%s\n' '# Loop state' '' '| Unit | Lane | Blockers | Base | Stage | Status |' '|---|---|---|---|---|---|' "$@" '' '## Decisions' '| 1 | q | o | c | RUNNING |' > "$other_run/.loop-state.md"; }
+answer=Approve approved=2026-01-01T00:00:00Z
+rows() { printf '%s\n' '# Loop state' '' "Approved at: $approved" '' 'Q1: x' 'Q2: Revise: less' 'Q1: x' "Q2: $answer" '' '| Unit | Lane | Blockers | Base | Stage | Status |' '|---|---|---|---|---|---|' "$@" '' '## Decisions' '| 1 | q | o | c | RUNNING |' > "$other_run/.loop-state.md"; }
 rows '| A | x | none | m | 6 Ship | MERGED |' '| B | x | none | m | - | SKIPPED |'
 check "after: finished, without a living session" "$(waits after "$other_run")" "AFTER finished"
 rows '| A | x | none | m | 6 Ship | MERGED |' '| B | x | none | m | 1 Implement, waits: answer | PARKED |' '| C | x | B | m | - | PENDING |'
 check "after: stopped, with what is open" "$(waits after "$other_run")" "AFTER stopped: B C"
+answer=Cancel approved=pending; rows '| A | x | none | m | - | READY |'
+check "after: cancelled at launch" "$(waits after "$other_run")" "AFTER finished"
+answer='' approved=pending; rows '| A | x | none | m | - | READY |'
+check "after: nobody approved it" "$(waits after "$other_run")" "AFTER not started"
+answer=Approve approved=2026-01-01T00:00:00Z; rows '| A | x | none | m | - | READY |'
+sed 's/| Base | Stage/| Base | More | Stage/; s/| m | -/| m | x | -/' "$other_run/.loop-state.md" > "$tmp/moved" && mv "$tmp/moved" "$other_run/.loop-state.md"
+check "after: a table with another column" "$(waits after "$other_run")" "AFTER stopped: A"
 sleep 3 & other=$!
 start=$(if [ -r "/proc/$other/stat" ]; then sed 's/.*) //' "/proc/$other/stat" | cut -d ' ' -f 20; else ps -o lstart= -p "$other" | tr -s ' ' '_'; fi)
 echo "pid=$other start=$start since=x" > "$other_run/locks/conductor/owner"; rows '| A | x | none | m | 6 Ship | MERGED |'
@@ -695,6 +861,11 @@ check "driven: another process has the number" "$(sed -i.bak "s/start=[^ ]*/star
 check "after: waits for the session that drives it" "$(s=$(date +%s); waits after "$other_run"; [ $(($(date +%s) - s)) -ge 1 ] && echo waited)" "AFTER finished
 waited"
 wait "$other" 2>/dev/null
+waits conductor "$other_run" > /dev/null
+check "after: a run that was released, while its session lives" "$(waits driven "$other_run" | cut -d ' ' -f 2; waits release "$other_run"; waits driven "$other_run" | cut -d ' ' -f 2; waits after "$other_run")" "yes
+CONDUCTOR released
+no
+AFTER finished"
 check "after: no run there" "$(code waits after "$tmp/none")" 2
 check "loop-wait: unknown command" "$(code waits push)" 2
 
@@ -712,7 +883,19 @@ check "issues: another branch is checked out" "$(issues repo issues | sed -n 's/
 sed -i.bak "s/$head/1234567890123456789012345678901234567890/" "$GH_DATA/repo.json"
 check "issues: a checkout behind GitHub" "$(issues repo issues | tail -n 2 | tr '\n' ' ')" "commit=$head current=no, GitHub has 1234567890123456789012345678901234567890 "
 mv "$GH_DATA/repo.json.bak" "$GH_DATA/repo.json"
+# A copy of the data in which the newest brief of issue 1 is comment 101, and 120 more issues are open.
+cp -R "$GH_DATA" "$tmp/many"
+python3 - "$tmp/many/issues.json" <<'PY'
+import json, sys
+issues = json.load(open(sys.argv[1]))
+texts = ["Me too."] * 100 + ["## Brief: ready to start\n\non the second page"]
+issues[0]["comments"] = [{"id": 5000 + n, "author": "mara", "created": "2026-12-03T10:00:00Z", "body": text} for n, text in enumerate(texts)]
+issues += [dict(issues[1], number=number, comments=[]) for number in range(12, 132)]
+json.dump(issues, open(sys.argv[1], "w"))
+PY
+command -v jq >/dev/null || echo "the filters of issue-read.sh were not tested: no jq"
 for GH_NO_JQ in 1 ''; do # without jq, then with it where it is installed, to try the filters themselves
+  [ -n "$GH_NO_JQ" ] || command -v jq >/dev/null || continue
   export GH_NO_JQ
   check "issues: new ones" "$(issues new $tally | tr '\n' '|')" "done 11: ready, by jon on 2026-12-02, comments since then: 1|new 10|done 9: ready, by mara on 2026-12-02, comments since then: 1|new 7|new 6|new 5|new 4|new 3|new 2|new 1|rest=0|"
   check "issues: a limit" "$(issues new $tally 2 | grep -v '^done' | tr '\n' ' ')" "new 10 new 7 rest=6 "
@@ -727,6 +910,8 @@ brief=$at/11#issuecomment-1101
 author=jon"
   check "issues: no carriage returns" "$(issues brief $tally 11 | tr -cd '\r' | wc -c | tr -d ' ')" 0
   check "issues: no brief" "$(issues brief $tally 1)" "brief=none"
+  check "issues: more than one page of comments" "$(GH_DATA=$tmp/many issues brief $tally 1 | tail -n 1)" "on the second page"
+  check "issues: more than one page of issues" "$(GH_DATA=$tmp/many issues new $tally 2 | tail -n 1)" "rest=128"
 done
 touch "$GH_DATA/no-push"
 check "issues: rights that can't be seen" "$(issues brief $tally 9 | tr '\n' ' ')" "ignored=$at/9#issuecomment-901 by mara: you may not see whether its author has write access brief=none "
@@ -738,7 +923,12 @@ says ulla 1 'Here it is.'
 check "issues: every outcome" "$(issues new $tally | sed 's/ on [0-9-]*,/,/' | grep -E '^(new|done [123]:)' | tr '\n' '|')" "new 10|new 7|new 6|new 5|new 4|done 3: declined, by jon, comments since then: 0|done 2: needs a person, by mara, comments since then: 0|done 1: needs information, by jon, comments since then: 1|"
 check "issues: a later brief replaces it" "$(says mara 9 '## Brief: ready to start
 second'; issues brief $tally 9 | tail -n 1)" second
-check "issues: the skill uses the same first lines" "$(grep -ohE '## (Brief|Triage): [a-z ]*' "$here/issue-read.sh" | sort -u)" "$(grep -ohE '## (Brief|Triage): [a-z ]*' "$here/../skills/coder-triage/SKILL.md" | sort -u)"
+for file in "$here/issue-read.sh" "$here/../skills/coder-triage/SKILL.md"; do
+  check "issues: the first lines in ${file##*/}" "$(grep -ohE "#+ *(Brief|Triage):[^\`']*" "$file" | LC_ALL=C sort -u)" "## Brief: ready to start
+## Triage: a maintainer decides
+## Triage: information needed
+## Triage: no change planned"
+done
 check "issues: no such issue" "$(code issues brief $tally 99) $(code issues brief other/thing 1) $(code issues new other/thing)" "1 1 1"
 check "issues: no such folder" "$(code issues repo "$tmp/none")" 1
 touch "$GH_DATA/signed-out"
@@ -757,7 +947,7 @@ audits=$HOME/.local/state/sergios-tech/audits
 opened() { audit open "$@" > "$tmp/opened"; run=$(sed -n 's/^run=//p' "$tmp/opened"); }
 said() { grep -E "$1" "$tmp/opened" | flat; }
 why_not() { audit open "$@" 2>&1 | sed 's/^audit-run: //' | flat; echo " $(code audit open "$@")"; }
-mkdir -p "$tmp/shed/src/ui" "$tmp/shed/lib/node_modules/x" "$tmp/shed/docs" "$tmp/shed/test"; cd "$tmp/shed" || exit 1
+mkdir -p "$tmp/my shed/src/ui" "$tmp/my shed/lib/node_modules/x" "$tmp/my shed/docs" "$tmp/my shed/test"; cd "$tmp/my shed" || exit 1
 git init -q
 printf 'def lend(tool):\n    if tool.free:\n\ttool.free =  False\n    return tool\n' > src/lend.py
 printf 'import lend\nassert True\n' > test/test_lend.py; printf 'one\ntwo\n' > 'src/a b.py'
@@ -773,7 +963,7 @@ check "audit: documents to read, without the license" "$(said '^(DOCUMENTS|NEXT)
 check "audit: the list of a reader" "$(flat < "$run/units/r1.txt")" "Topics: correctness state performance security structure errors tests accessibility;2	src/a b.py	-;13	src/late.js	-;4	src/lend.py	-;1	src/ui/page.html	-;1	src/ui/page.spec.ts	-;1	src/ui/page.ts	-;2	test/test_lend.py	-"
 check "audit: the checkout is as it was" "$(git status --porcelain)" ""
 opened src; check "audit: a folder" "$(said '^(scope|files|state)=')" "scope=src;files=6;state=new"
-opened "$tmp/shed/src/ui/" ./src/lend.py; check "audit: several paths" "$(said '^(scope|files)=')" "scope=src/lend.py, src/ui;files=4"
+opened "$tmp/my shed/src/ui/" ./src/lend.py; check "audit: several paths" "$(said '^(scope|files)=')" "scope=src/lend.py, src/ui;files=4"
 opened src/made.go; check "audit: a file that is named is never left out" "$(said '^(files|SKIPPED)')" "files=1"
 opened --dir src lend.py; check "audit: relative to --dir" "$(said '^scope=')" "scope=src/lend.py"
 opened src/lend.py; check "audit: no screens" "$(said '^left_out=')" "left_out=accessibility (no screens found in these files)"
@@ -801,11 +991,16 @@ check "answer: good" "$(answer r1 "$(finding 1 'Lends twice' state src/lend.py:3
 check "answer: with markup" "$(answer r1 "## 1. **Lends twice**\n- **TOPIC:** state\n- **WHERE:** \`src/lend.py:2-4\`\n- **CODE:** \`tool.free = False\`\n- **GOES WRONG:** a\n  -> b\n- **REPAIR:**\n\`\`\`\n## 9. no heading\nREAD: no field\n\`\`\`\n$all\nREAD: test/test_lend.py\n")" "OK r1"
 check "answer: nothing found, one file not read" "$(answer r1 "No findings.\n$all\nNOT READ: test/test_lend.py: it is too long\n")" "OK r1"
 check "answer: a file is missing" "$(answer r1 "No findings.\n$all")" "PROBLEM r1: neither under READ nor under NOT READ: test/test_lend.py"
+check "answer: a longer path does not stand for a file" "$(answer r1 "No findings.\n$all\nNOT READ: test/test_lend.python: too long\n")" "PROBLEM r1: neither under READ nor under NOT READ: test/test_lend.py"
+check "answer: not read, without a reason" "$(answer r1 "No findings.\n$all\nNOT READ:\n- \`test/test_lend.py\`\n")" "OK r1"
+check "answer: says nothing about the files" "$(answer r1 "No findings." | cut -c 1-66)" "PROBLEM r1: neither under READ nor under NOT READ: src/a b.py, src"
 all="$all\nREAD: test/test_lend.py\n"
 check "answer: another line" "$(answer r1 "$(finding 1 a state src/lend.py:1 'tool.free = False')$all")" "PROBLEM r1: finding 1: the quoted code is on line 3 of src/lend.py, not on 1"
 check "answer: invented code" "$(answer r1 "$(finding 1 a state src/lend.py:1 'tool.lost = True')$all")" "PROBLEM r1: finding 1: the quoted code is nowhere in src/lend.py"
 check "answer: invented file" "$(answer r1 "$(finding 1 a state src/lent.py:1 x)$all")" "PROBLEM r1: finding 1: no file src/lent.py"
-check "answer: incomplete" "$(answer r1 "## 1. a\nTOPIC: taste\nWHERE: src/lend.py\nCODE:\n$all")" "PROBLEM r1: finding 1: CODE is missing;PROBLEM r1: finding 1: GOES WRONG is missing;PROBLEM r1: finding 1: REPAIR is missing;PROBLEM r1: finding 1: TOPIC is one of: correctness state performance security structure errors tests accessibility;PROBLEM r1: finding 1: WHERE needs path:line"
+where="PROBLEM r1: finding 1: WHERE needs one path:line and nothing after it; more places go under ALSO"
+check "answer: text after the line" "$(answer r1 "$(finding 1 a state '`src/lend.py:3` (in lend)' 'tool.lost = True')$all") $(answer r1 "$(finding 1 a state 'src/lent.py:1, 2' x)$all")" "$where $where"
+check "answer: incomplete" "$(answer r1 "## 1. a\nTOPIC: taste\nWHERE: src/lend.py\nCODE:\n$all")" "PROBLEM r1: finding 1: CODE is missing;PROBLEM r1: finding 1: GOES WRONG is missing;PROBLEM r1: finding 1: REPAIR is missing;PROBLEM r1: finding 1: TOPIC is one of: correctness state performance security structure errors tests accessibility;$where"
 check "answer: a number twice" "$(answer r1 "$(finding 1 a state src/lend.py:2 tool.free)$(finding 1 b state src/lend.py:2 tool.free)$all" | cut -d ';' -f 1)" "PROBLEM r1: finding 1: the number is used twice"
 check "answer: a faulty one is asked for again" "$(audit next "$run" | tail -1)" "NEXT read r1"
 check "answer: of nobody" "$(code audit check "$run" r9) $(code audit check "$run" c1)" "2 2"
@@ -837,18 +1032,27 @@ check "report: ends with the result" "$(tail -1 "$run/report.md")" "DEEP REVIEW 
 shorter() { audit open --all "$@" > /dev/null; audit report "$run" | grep -E '^([0-9]|HIDDEN|DEEP)' | cut -c 1-60 | flat; }
 check "report: --min hides, and says so" "$(shorter --min high | sed 's/.*;H/H/')" "HIDDEN 1 more not listed (1 low), because of --min high.;DEEP REVIEW FINDINGS (2 critical, 1 high, 0 medium, 1 low)"
 check "report: --top never hides a critical one" "$(shorter --top 1)" "1. critical, confirmed, state, src/late.js:5: Problem 4;2. critical, confirmed, state, src/late.js:6: Problem 3;HIDDEN 2 more not listed (1 high, 1 low), because of --top 1;DEEP REVIEW FINDINGS (2 critical, 1 high, 0 medium, 1 low)"
+cp "$run/merge.txt" "$tmp/merge.txt"; echo '8 = r1.8' > "$run/merge.txt"; sed '/^drop/d' "$tmp/merge.txt" >> "$run/merge.txt"
+check "report: a candidate that was merged later and not checked" "$(audit report "$run" | tail -1)" "DEEP REVIEW INCOMPLETE (the claims were not given out after the last merge; so far 2 critical, 1 high, 0 medium, 1 low)"
+mv "$tmp/merge.txt" "$run/merge.txt"
 mv "$run/verdicts/c1.md" "$tmp/c1.md"
 check "report: a missing checker makes it incomplete" "$(audit report "$run" | tail -1)" "DEEP REVIEW INCOMPLETE (no usable answer from checker c1; so far 0 critical, 0 high, 6 medium, 1 low)"
 check "report: nothing left to find" "$(answer r1 "No findings.\n$all") $(rm "$run/merge.txt" "$run"/claims/*; audit next "$run" | tail -1) $(audit report "$run" | tail -1)" "OK r1 NEXT report DEEP REVIEW PASS"
 answer r1 "No findings.\n$(printf '%s' "$all" | sed 's/READ: test/NOT READ: test/')" > /dev/null
 check "report: a file nobody read" "$(audit report "$run" | tail -1)" "DEEP REVIEW INCOMPLETE (1 files not read; so far 0 critical, 0 high, 0 medium, 0 low)"
 
+answer r1 "No findings.\n$all" > /dev/null; mkdir "$tmp/bad-git"
+printf '#!/bin/sh\ncase " $* " in *" add -A "*) echo "no permission" >&2; exit 1 ;; esac\nexec "%s" "$@"\n' "$(command -v git)" > "$tmp/bad-git/git"; chmod +x "$tmp/bad-git/git"
+bad_git() { PATH=$tmp/bad-git:$PATH "$SH" "$here/audit-run.sh" "$@" 2>/dev/null; }
+check "code can't be compared with the start" "$(bad_git next "$run"; code bad_git next "$run") $(bad_git report "$run" | tail -1)" "2 DEEP REVIEW INCOMPLETE (the code could not be compared with that at the start; so far 0 critical, 0 high, 0 medium, 0 low)"
+answer r1 "No findings.\n$(printf '%s' "$all" | sed 's/READ: test/NOT READ: test/')" > /dev/null
+
 # Reports in the project, other code, and changes
 opened --all --out docs/audit.md; head -1 "$run/report.md" > docs/audit.md
 check "out: a report in the project is no change" "$(audit next "$run" | tail -1) $(audit open --all | grep -E '^(run|state|files)=' | flat)" "NEXT report run=$first;files=7;state=resumed"
-check "out: an earlier report may be replaced" "$(audit open --all --out docs/audit.md | grep '^out=')" "out=$tmp/shed/docs/audit.md"
-check "out: another file may not" "$(audit open --all --out docs/rules.md | grep '^out=')" "out=$tmp/shed/docs/rules-2.md"
-check "out: relative to where it was called" "$(cd "$tmp" && audit open --all --dir shed --out new.md | grep '^out=')" "out=$tmp/new.md"
+check "out: an earlier report may be replaced" "$(audit open --all --out docs/audit.md | grep '^out=')" "out=$tmp/my shed/docs/audit.md"
+check "out: another file may not" "$(audit open --all --out docs/rules.md | grep '^out=')" "out=$tmp/my shed/docs/rules-2.md"
+check "out: relative to where it was called" "$(cd "$tmp" && audit open --all --dir "my shed" --out new.md | grep '^out=')" "out=$tmp/new.md"
 rm docs/audit.md; echo x >> src/late.js; echo x > new.js
 check "code changed: during the audit" "$(audit next "$run" | flat) $(audit report "$run" | tail -1)" "MOVED since the audit began: 2 files changed: new.js, src/late.js;NEXT report DEEP REVIEW INCOMPLETE (the code moved during the audit, 2 files changed: new.js, src/late.js; 1 files not read; so far 0 critical, 0 high, 0 medium, 0 low)"
 opened --all; check "code changed: starts again and says why" "$(said '^(files|state|NEXT)')" "files=8;state=started again, because the code differs from the last audit of this scope: 2 files changed: new.js, src/late.js;NEXT read r1"
@@ -880,6 +1084,7 @@ opened --all --topics structure; check "groups: only structure" "$(sed -n 1p "$r
 opened --all --topics tests,errors; check "groups: without structure" "$(sed -n 1p "$run/units/g1.txt") $(sed -n 1p "$run/units/x.txt")" "Topics: errors tests Topics: across-files"
 check "answer: a topic nobody asked for" "$(answer x "$(finding 1 a security b/o.py:1 x)" | cut -d ';' -f 1)" "PROBLEM x: finding 1: TOPIC is one of: errors tests"
 opened --all; check "groups: the reader across files need not read all" "$(answer x "No findings.\n## Files\nREAD: a/m1.js\n")" "OK x"
+check "groups: but it says what it read" "$(answer x "I could not open the files.\n") $(answer x "No findings.\nREAD:\n")" "PROBLEM x: it names no file under READ or NOT READ PROBLEM x: it names no file under READ or NOT READ"
 
 # ---- break-check.sh
 export BREAK_CHECK_PAUSE=0
@@ -937,6 +1142,15 @@ check "command: writes to the file" "$(with sh -c 'echo more >> add; false') $(t
 check "command: deletes it" "$(with sh -c 'mv add "$1/away"' sh "$tmp")" "1 NOT NOTICED"
 check "command: makes a folder of it" "$(with sh -c 'mv add "$1/away"; mkdir add; echo x > add/x' sh "$tmp")" "1 NOT NOTICED"
 check "command: makes a link of it" "$(with sh -c 'mv add "$1/away"; ln -s ../outside add' sh "$tmp") $(cat ../outside)" "1 NOT NOTICED outside"
+# A file where the folder was: the second original has no place to go to.
+stuck() { { cat "$tmp/patch"; printf -- '--- a/only/one\n+++ b/only/one\n@@ -1 +1 @@\n-alone\n+broken\n'; } > "$tmp/two"; brk --patch "$tmp/two" -- sh -c 'echo more >> add; rm -r only; echo x > only' > "$tmp/result" 2>&1; echo $?; }
+kept_add() { sed -n 's/^KEPT \(.*\): add as it was found.*/\1/p' "$tmp/result" | while IFS= read -r f; do tail -1 "$f"; done; }
+check "not put back: says so and names the other file that was kept" "$(stuck) $(grep -c '^NOT PUT BACK: only/one\. ' "$tmp/result") $(kept_add)" "2 1 more"
+check "not put back: the original is still there" "$(cat "$(sed -n 's/^NOT PUT BACK: .* The original is //p' "$tmp/result")")" alone
+echo later >> add; brk --restore > "$tmp/result" 2>&1; rc=$?
+check "not put back: the next call says it too" "$rc $(grep -c '^NOT PUT BACK: only/one\. ' "$tmp/result") $(kept_add)" "2 1 later"
+rm only; sed '$d' add > "$tmp/add"; cat "$tmp/add" > add
+check "not put back: once there is room again" "$(judge --restore | sed 1q)" "0   only/one"
 
 # Time limit, interrupts, hard kills
 check "limit: a command that hangs and won't stop" "$(judge --timeout 1 --patch "$tmp/patch" -- sh -c 'sleep 60 & echo $! > "$1/child"; trap "" TERM; echo $$ > "$1/main"; while :; do sleep 1; done' sh "$tmp")" "3 TOO LONG"
@@ -1058,12 +1272,12 @@ last() { one "$@" > "$tmp/one" 2>&1 < "$tmp/message" || true; tail -n 1 "$tmp/on
 said() { sed -n "s/^$1=//p" "$tmp/one"; }
 put() { echo "$2" > "$1" && git add -- "$1" && git commit -qm "$3"; } # file, content, message
 shop() { # a clone with a remote, and a branch `feat` with two commits
-  rm -rf "$tmp/one-remote" "$tmp/one-repo" "$tmp/one-other"
-  git init -q --bare "$tmp/one-remote" && git clone -q "$tmp/one-remote" "$tmp/one-repo" 2>/dev/null && cd "$tmp/one-repo" || exit 1
+  rm -rf "$tmp/one-remote" "$tmp/one repo" "$tmp/one-other"
+  git init -q --bare "$tmp/one-remote" && git clone -q "$tmp/one-remote" "$tmp/one repo" 2>/dev/null && cd "$tmp/one repo" || exit 1
   printf '1\n2\n3\n4\n5\n6\n7\n8\n9\n' > list; git add list; git commit -qm 'base'; git push -q origin main; git remote set-head origin main
   git switch -qc feat; put a one 'add a'; put b two 'add b'
 }
-others() { git clone -q "$tmp/one-remote" "$tmp/one-other" && cd "$tmp/one-other" && git switch -q "$1" && put "$2" "$3" "$4" && git push -q origin "$1"; cd "$tmp/one-repo" || exit 1; } # branch, file, content, message
+others() { git clone -q "$tmp/one-remote" "$tmp/one-other" && cd "$tmp/one-other" && git switch -q "$1" && put "$2" "$3" "$4" && git push -q origin "$1"; cd "$tmp/one repo" || exit 1; } # branch, file, content, message
 printf 'Add a and b\n\nBecause.\n' > "$tmp/message"
 
 shop
@@ -1082,6 +1296,12 @@ check "one: the push is pinned to what was seen" "$(said push | sed 's/.* push/p
 others feat z other 'from elsewhere'
 check "one: the pinned push is refused after another push" "$(eval "$(said push)" 2>&1 | grep -c 'stale info')" 1
 check "one: unseen commits on the remote" "$(last check .) $(said unseen | sed 's/^[^ ]* //')" "STOPPED (origin/feat has commits that were never in this checkout) test: from elsewhere"
+
+shop; last check . > /dev/null; last squash . > /dev/null; back=$(said back); last prove . > /dev/null
+check "one: the printed push works in a folder with a space" "$(eval "$(said push)" > /dev/null 2>&1; git ls-remote origin feat | cut -f 1)" "$(git rev-parse HEAD)"
+check "one: the printed way back too" "$(eval "$back" > /dev/null; git rev-parse HEAD)" "$(git rev-parse backup/feat)"
+shop; git switch -q -c "it's"; last check . > /dev/null; last squash . > /dev/null; last prove . > /dev/null
+check "one: and with a quote in the branch" "$(eval "$(said push)" > /dev/null 2>&1; git ls-remote origin "it's" | cut -f 1)" "$(git rev-parse HEAD)"
 
 shop; git push -q -u origin feat; others main m new 'move main'; local=$(git rev-parse main)
 check "one: behind" "$(last check .) $(said behind)" "READY 1"
@@ -1119,8 +1339,34 @@ check "one: a hook refuses" "$(last check .) $(last squash . | sed 's/;.*//') $(
 printf '#!/bin/sh\necho hooked >> a; git add a\n' > .git/hooks/pre-commit
 check "one: a hook changes files" "$(last squash .) $(last prove . | sed 's/from .*/from/')" "SQUASHED NOT PROVED (the content differs from"
 
-shop; others main m new 'move main'; git fetch -q; git merge -q --no-ff --no-commit origin/main > /dev/null 2>&1; echo by hand > extra; git add extra; git commit -qm 'merge with a change of its own'; others2() { cd ../one-other && put n newer 'move again' && git push -q origin main; cd ../one-repo || exit 1; }; others2
+shop; mkdir -p .git/hooks; tip=$(git rev-parse HEAD); last check . > /dev/null
+printf '#!/bin/sh\ntouch "%s/hook-began"; sleep 1\n' "$tmp" > .git/hooks/pre-commit; chmod +x .git/hooks/pre-commit
+"$SH" "$here/one-commit.sh" squash . < "$tmp/message" > /dev/null 2>&1 & squash=$!
+until [ -e "$tmp/hook-began" ] || ! kill -0 $squash 2>/dev/null; do sleep 0.1; done
+kill -TERM $squash; wait $squash 2>/dev/null
+check "one: interrupted" "$? $(git rev-parse HEAD) $(git status --porcelain)$(git branch --list 'backup/*')" "130 $tip "
+
+shop; others main m new 'move main'; git fetch -q; git merge -q --no-ff --no-commit origin/main > /dev/null 2>&1; echo by hand > extra; git add extra; git commit -qm 'merge with a change of its own'; others2() { cd ../one-other && put n newer 'move again' && git push -q origin main; cd "../one repo" || exit 1; }; others2
 check "one: a merge with changes of its own" "$(last check .) $(said merges) $(last rebase . | sed 's/;.*//')" "READY 1 STOPPED (the rebase lost changes that a merge inside the branch had made"
+check "one: no step takes the result after that" "$(code one squash . < "$tmp/message") $(code one prove .)" "2 2"
+own_merge() { # a branch whose merge of the base has a change of its own, then a commit on `list`
+  shop; others main m new 'move main'; git fetch -q
+  git merge -q --no-ff --no-commit origin/main > /dev/null 2>&1; [ -z "$1" ] || { echo by hand > "$1"; git add "$1"; }; git commit -qm 'merge the base'
+  merge=$(git rev-parse --short HEAD); sed 's/5/five/' list > l && mv l list && git commit -qam 'five'; start=$(git rev-parse --short HEAD)
+}
+base_moves() { cd ../one-other && put "$1" "$2" 'move again' && git push -q origin main; cd "../one repo" || exit 1; }
+own_merge extra; base_moves list 1
+check "one: a conflict, and a merge with changes of its own" "$(last check .) $(last rebase .) $(printf '1\nfive\n' > list; last continue . list) $(said differs)" "READY CONFLICT STOPPED (a rebase leaves merges out, and these held changes of their own: $merge; to go back: git reset --hard $start) extra"
+check "one: no step takes that result" "$(code one squash . < "$tmp/message") $(code one prove .)" "2 2"
+own_merge ''; base_moves list 1
+check "one: a conflict, and a plain merge of the base" "$(last check .) $(last rebase .) $(printf '1\nfive\n' > list; last continue . list) $(last squash .) $(last prove .)" "READY CONFLICT REBASED SQUASHED PROVED"
+# A git that has no "merge-tree --write-tree"
+printf '#!/bin/sh\ncase " $* " in *" merge-tree "*) exit 129 ;; esac\nexec "%s" "$@"\n' "$(command -v git)" > "$tmp/bin/git"; chmod +x "$tmp/bin/git"
+own_merge extra; base_moves n newer
+check "one: an older git names the merges" "$(PATH=$tmp/bin:$PATH; last check .) $(PATH=$tmp/bin:$PATH; last rebase .)" "READY STOPPED (a rebase leaves merges out, and git can't tell here whether these held changes of their own: $merge; to go back: git reset --hard $start)"
+shop; others main m new 'move main'
+check "one: an older git, no merges" "$(PATH=$tmp/bin:$PATH; last check .) $(PATH=$tmp/bin:$PATH; last rebase .)" "READY REBASED"
+rm "$tmp/bin/git"
 shop; others main m new 'move main'; git fetch -q; git merge -q --no-edit origin/main; put c three 'add c'
 check "one: a merge of the base, level" "$(last check .) $(said behind) $(said merges) $(last squash .) $(last prove .)" "READY 0 1 SQUASHED PROVED"
 
@@ -1133,7 +1379,7 @@ check "one: one commit already" "$(said ahead) $(last prove .) $(said push)" "1 
 git worktree add -q ../one-tree -b side main; cd ../one-tree || exit 1; put s side 'side'
 check "one: in a worktree" "$(last check .) $(last squash .) $(last prove .)" "READY SQUASHED PROVED"
 check "one: wrong calls" "$(code one) $(code one check) $(code one what .) $(code one check "$tmp") $(code one check . --what) $(code one squash . none < "$tmp/message") $(code one squash . < /dev/null)" "2 2 2 2 2 2 2"
-cd ../one-repo && git switch -q main && put list changed 'change the list' && git switch -qc gone feat~1 2>/dev/null; git rm -q 'my list' 2>/dev/null || git rm -q list; git commit -qm 'delete the list'
+cd "../one repo" && git switch -q main && put list changed 'change the list' && git switch -qc gone feat~1 2>/dev/null; git rm -q 'my list' 2>/dev/null || git rm -q list; git commit -qm 'delete the list'
 check "one: a file deleted here and changed there" "$(last check . --base main) $(last rebase .) $(rm -f list; last continue . list) $(last prove .)" "READY CONFLICT REBASED PROVED"
 
 # ---- retro.sh
@@ -1289,6 +1535,9 @@ for place in . "$tmp/elsewhere" "${tree%/*}/taken-2" "${tree%/*}/link" "$other/.
 done
 git -C "$other" -c core.hooksPath=/dev/null checkout -q -b feature
 check "prototype: refused on another branch" "$(code proto commit "$other" x) $(code proto remove "$other") $(git branch --list feature | tr -d ' +')" "3 3 feature"
+git worktree add -q -b prototype/mine "$tmp/my tree" main 2>/dev/null; echo work > "$tmp/my tree/work"
+in_new_home() { HOME=$tmp/new-home code proto "$@"; }
+check "prototype: refused when there are none yet" "$(in_new_home commit "$tmp/my tree" x) $(in_new_home run "$tmp/my tree" -- true) $(in_new_home remove "$tmp/my tree") $(cat "$tmp/my tree/work") $(git log -1 --format=%s prototype/mine)" "3 3 3 work one"
 mkdir -p "$HOME/.cache/ms-playwright/chromium-1/chrome-linux" "$HOME/.cache/ms-playwright/firefox-2/firefox"
 for file in chromium-1/chrome-linux/chrome chromium-1/chrome-linux/icon firefox-2/firefox/firefox; do echo > "$HOME/.cache/ms-playwright/$file"; done
 chmod +x "$HOME"/.cache/ms-playwright/*/*/[cf]*; chmod -x "$HOME"/.cache/ms-playwright/*/*/icon
@@ -1296,5 +1545,5 @@ check "prototype: browsers" "$(proto browsers | sed -n "s|^$HOME/.cache/ms-playw
 check "prototype: wrong calls" "$(code proto) $(code proto new .) $(code proto new . '?') $(code proto run "$other") $(code proto start "$other" x -- true) $(code proto commit "$other" '') $(code proto remove "$tmp/nope") $(code proto browsers x) $(code proto new "$tmp" x)" "2 2 2 2 2 2 2 2 3"
 check "prototype: nothing was touched" "$([ "$(state)" = "$before" ] && echo same) $(git rev-parse feature)" "same $(git rev-parse main)"
 
-echo "$passed passed, $failed failed ($tmp)"
+echo "$passed passed, $failed failed ($tmp)$(command -v jq >/dev/null || echo '; the filters of issue-read.sh were not tested: no jq')"
 [ "$failed" -eq 0 ]

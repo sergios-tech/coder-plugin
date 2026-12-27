@@ -10,11 +10,13 @@ Every file a run keeps lives in the run folder (outside every git repository, ne
   plan.md                 spec source only: the plan the units come from
   spec-status.txt         spec source only: each repository the planner reads, its status --porcelain before planning
   launch-sheet.md         the sheet the user approved (template: launch-sheet.md)
+  control.md              the user, optional: holds the run while it works (SKILL.md "Held and merged outside")
   <unit>/STATE.md         worker: progress, evidence, decisions, open question
   <unit>/fix-<n>/TASKS.md fix list <n>, with its .tasks-state.md; <n> counts the unit's fix lists, not review rounds: the next is the highest existing fix-* plus 1, a folder that does not exist yet (worker-brief "Fix path"); a task that failed leaves `task-<k>-<repo>.patch` there
   <unit>/debug-<n>.md     the report of coder-debug on failure <n> (worker-brief "Cause first")
   <unit>/review-<n>.md    the review report of round <n>
   <unit>/review-rebase-<n>.md  the report of the conflict round after base-sync rebase <n> (worker-brief "Review bar and rounds"), outside the five
+  <unit>/review-sync-<k>.md  the report of the conflict round after pre-verify sync <k> (worker-brief "Base sync"), outside the five
   <unit>/pr-body.md       the PR/MR description the worker maintains
   <unit>/plan/            plan route: the unit's plan and TASKS.md, with its .tasks-state.md
   <unit>/plan-<k>/        plan route: tasks added after plan/TASKS.md exists, from plan-2/ (worker-brief "Stages", 1 Implement)
@@ -23,7 +25,7 @@ Every file a run keeps lives in the run folder (outside every git repository, ne
   wt/<unit>-base/         a red gate's throwaway base worktree, removed after the check (either mode)
 ```
 
-One writer per file: the conductor writes `.loop-state.md`, `UNITS.md`, `launch-sheet.md`, `<run folder>/revisions.md`, `plan.md` (through its planning subagent), `spec-status.txt` and `locks/conductor/`; a worker writes its own `<unit>/` folder, its worktrees and the profile locks it holds. A worker's report and its STATE.md are the conductor's inputs for a row; the conductor never edits a STATE.md except to write the `Answer:` line of a `## Question` block.
+One writer per file: the conductor writes `.loop-state.md`, `UNITS.md`, `launch-sheet.md`, `<run folder>/revisions.md`, `plan.md` (through its planning subagent), `spec-status.txt` and `locks/conductor/`; a worker writes its own `<unit>/` folder, its worktrees and the profile locks it holds. A worker's report and its STATE.md are the conductor's inputs for a row; the conductor never edits a STATE.md except to write the `Answer:` and `Answered:` lines of a `## Question` block. A session that runs `answer` writes the same two.
 
 ## `.loop-state.md`
 
@@ -32,7 +34,7 @@ One writer per file: the conductor writes `.loop-state.md`, `UNITS.md`, `launch-
 
 Source: <path | gh:<owner/repo> <selector> | jira:<scope>>
 Profile: <absolute path>
-Switches: <recommendations, ship=…, merge=…, plan=…, parallel=…, dry-run — as given, as a Revise changed them, then as resolved on Approve>
+Switches: <recommendations, ship=…, merge=…, plan=…, parallel=…, dry-run, after=<run folder> — as given, as a Revise changed them, then as resolved on Approve>
 Notes: <free-text notes verbatim, or none>
 Run folder: <absolute path>
 Approved at: <ISO-8601 timestamp, or pending>
@@ -68,7 +70,7 @@ Approved at <ISO-8601>; ship=<level>; merge set: <unit ids, or none>
 - **Status** values: `PENDING` (blocked), `READY`, `RUNNING`, `CI-PENDING`, then the terminal `SHIPPED`, `MERGED`, `PARKED`, `ERROR`, `SKIPPED` (terminal only while the row's Stage carries no `waits:`). A worker returns only `SHIPPED`, `CI-PENDING`, `MERGED`, `PARKED` or `ERROR`; `PENDING`, `READY`, `RUNNING` and `SKIPPED` belong to the conductor.
 - **Blockers** lists dependency ids not yet done; write `no checkable requirement`, `blockers <ids> run side by side: needs ship=local or ship=merge`, `cycle <ids>`, `ext:<id> not done`, `lane <name> has no local clone`, `lane <name> is never a lane`, `lane unknown` or a reason the profile's `## Bases` names (`several integration branches: <names>`) for a unit that cannot become ready in this run; `stack parent <id> lacks <ids>` for a unit waiting on its parent's rebase, and `stack parent <id> <PARKED | ERROR>` on a started stacked unit (SKILL.md "Ready set").
 - **`## Decisions`** (the last section) logs the conductor's own questions and decisions, with STATE.md's columns: each recommended answer taken under `recommendations`, each answer the user gave to a conductor question.
-- **Stage** is `<n> <Name>` from the profile's stage table, plus `waits: <entry>` while a re-dispatch waits for a slot or a lane, plus `no CI ran` once a CI poll read green as `skipped` or `no-checks` (SKILL.md "CI-PENDING poll"), kept through later rewrites until a poll reads checks; the final report's Note shows it. Likewise `instructions unchecked` once a green read's instruction check could not read the base's changes (SKILL.md "CI-PENDING poll"); the final report lists that unit under Follow-ups. A `question` or `hard-stop` park carries `waits: answer` from the park until its `Entry: answer` dispatch, so it also waits for the user's answer (SKILL.md "Parked units"). **Round** is the review round (0 before review); a conflict round (worker-brief "Review bar and rounds") leaves it unchanged.
+- **Stage** is `<n> <Name>` from the profile's stage table, plus `waits: <entry>` while a re-dispatch waits for a slot or a lane, plus `no CI ran` once a CI poll read green as `skipped` or `no-checks` (SKILL.md "CI-PENDING poll"), kept through later rewrites until a poll reads checks; the final report's Note shows it. Likewise `instructions unchecked` once a green read's instruction check could not read the base's changes (SKILL.md "CI-PENDING poll"); the final report lists that unit under Follow-ups. A `question` or `hard-stop` park carries `waits: answer` from the park until its `Entry: answer` dispatch, so it also waits for the user's answer; a `report` carries it from its release (SKILL.md "Parked units"). A row whose PR/MR somebody else merges carries `waits: outside merge`. **Round** is the review round (0 before review); a conflict round (worker-brief "Review bar and rounds") leaves it unchanged.
 - **Worker**, **Dispatch** and **Entry** describe the unit's latest dispatch: the agent id, the `Dispatch:` stamp its brief carried, and its entry (`start`, `resume`, `answer`, `rebase <reason>`, `ci-green`, `ci-red` or `merged-outside`; a `ci-` entry's result line is not kept, a retry reads the pipeline again). All three hold `-` before the first dispatch.
 - **Retries** holds the unit's three counts, read from here and never from memory: `ERROR <n>/2`, the worker ERRORs of the unit (evidence mismatches included); `poll timeout <n>/2`, its consecutive CI polls that ended in `timeout` or `error` (any other poll result sets it back to 0); and `base-moved <n>/1`, the `Entry: rebase base-moved` dispatch the unit got as a stack parent (SKILL.md "Ready set"). They start at `0/2`, `0/2` and `0/1`. **Last error** is the reason of the latest ERROR (the report's `Reason:`, STATE.md's `Error:`, or `evidence mismatch: <what>`), else `none`.
 - Rewrite a unit's row after every dispatch, worker report and poll result; set `Updated`.
@@ -137,7 +139,7 @@ Text: <the question, or the reason the unit stopped>
 Options: <the options, when it is a question>
 Recommendation: <the recommended option and why>
 Answer: <empty until the conductor writes the user's answer; for a report: `retry <time>: <what was repaired>`>
-Answered: <user | recommendation, and the ISO-8601 time; written together with the answer, absent while it is empty, and for a report released with `retry=` or in the run's own session>
+Answered: <user | recommendation, and the ISO-8601 time; written together with the answer, absent while it is empty>
 ```
 
 - **Dispatch**: every worker writes its brief's stamp here first, before any other step (worker-brief "Start or resume"). The conductor accepts a `Status:` only while this equals the row's Dispatch, so a status the previous worker left is never read as the current worker's result.
@@ -157,6 +159,6 @@ The one rule for which evidence still counts. A worker uses it to choose its sta
 - **Passed**: the last line is `PASS`. Stage 4 also passes on `SKIPPED` (`VERIFY SKIPPED`), and a stage that does not apply records `SKIPPED`, which passes (Full checks whose gate commands all ran at stage 2 on the same Head, stage 7 with no done transition).
 - **Ancestor rule, stages 0 and 1**: a 0 Prepare or 1 Implement line stays valid while the Head it names is an ancestor of the current Head (`git -C <worktree> merge-base --is-ancestor <sha> HEAD`).
 - **Current-Head rule, from stage 2 on**: a line counts only when it names the current Head. A stage whose last line names an older Head has not passed.
-- **Stage 6, push and merge lines**: stage 6 is judged by its last push or merge line; its base sync, `checks canceled by the base`, `ci-retry`, `ci-red` and `marked ready` lines record steps inside the stage and never pass it. A merge line is a stage 6 `PASS` line whose result opens with `merged`; any other stage 6 `PASS` line is a push line, which every push writes for its Head (`6 Ship | PASS | pushed <PR/MR URL> | Head <sha7> | <time>`). A push line passes stage 6, except for a merge-set unit (`merge this unit: yes`): there it means pushed and waiting for CI, and only a merge line passes the stage. At level `local` nothing is pushed and stage 6 needs no line.
+- **Stage 6, push and merge lines**: stage 6 is judged by its last push or merge line; its base sync, `checks canceled by the base`, `ci-retry`, `ci-red`, `marked ready` and `queued` lines record steps inside the stage and never pass it. A merge line is a stage 6 `PASS` line whose result opens with `merged`; any other stage 6 `PASS` line is a push line, which every push writes for its Head (`6 Ship | PASS | pushed <PR/MR URL> | Head <sha7> | <time>`). A push line passes stage 6, except for a merge-set unit (`merge this unit: yes`): there it means pushed and waiting for CI, and only a merge line passes the stage. At level `local` nothing is pushed and stage 6 needs no line.
 - **Full-checks stand-in**: the full checks include the quick check, so a stage 5 Full checks `PASS` on the current Head also stands in for stage 2. Stage 2 never stands in for stage 5. A line named `4 Re-gate` or `5 Verify` comes from a run started before the two stages changed places: read it by its name, as Full checks or Verify.
 - **Carry-over lines**: when a base sync or a pre-verify sync (worker-brief "Base sync") or the profile's ship or merge step rewrites the head (a rebase, a squash, a forge-side rebase), the worker appends carry-over lines for the new Head. Each names the new Head, keeps that stage's earlier `PASS` or `SKIPPED` (never raised to `PASS`) and holds the proof worker-brief or the profile names; it then counts as that stage's last line. A carry-over line without its proof counts for nothing. A rewrite that needed a conflict resolution, whose post-rebase check is red, or onto a base that changed the repository's instruction files (worker-brief "Base sync" step 3), carries stages 0 and 1 only, so stage 2 and every later stage run again.

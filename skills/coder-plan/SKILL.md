@@ -2,7 +2,7 @@
 name: coder-plan
 description: 'Use when a specification, a ticket or a clear idea must be cut into units that can each be built, reviewed and merged on their own, before anyone codes it. Triggers: "plan this spec", "how do we split this work", "in which order do we build this", a rename or migration too large for one review. Reads the project and writes one PLAN.md with each unit''s files, demands, shared names, proof and dependencies, and a table that shows which unit meets which demand. With --no-questions it asks nothing and lists the open decisions. It changes no code.'
 argument-hint: "[spec, ticket or idea] [--no-questions] [--out <file>] [--dir <checkout>]"
-allowed-tools: 'Read Grep Glob Edit(~/.local/state/sergios-tech/tasks/**) Edit(~/.local/state/sergios-tech/loops/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/check-plan.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/check-plan.sh *) Bash(gh issue view *)'
+allowed-tools: 'Read Grep Glob Edit(~/.local/state/sergios-tech/tasks/**) Edit(~/.local/state/sergios-tech/loops/**) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/check-plan.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/check-plan.sh *) Bash("${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh" *) Bash(${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh *) Bash(gh issue view *)'
 ---
 
 # Cut work into units
@@ -33,7 +33,9 @@ the workers on other units are doing at that moment.
 ## 1. Read the source
 
 Read a ticket with the tool the session has for its tracker, comments included; for GitHub that is
-`gh issue view <number or link> --comments`. If the source can't be read, end with
+`gh issue view <number or link> --comments`. With `--dir`, a bare number also needs `--repo <owner/name>` behind
+it: the name that `"${CLAUDE_PLUGIN_ROOT}/scripts/issue-read.sh" repo "<checkout>"` prints as `repo=`. If the
+source can't be read, end with
 `PLAN NONE (cannot read <what>: <error>)`.
 
 **Collect the demands.** A criterion keeps its id; those without one get `AC-1`, `AC-2` in the order of the
@@ -127,7 +129,7 @@ to build it:
 3. `PLAN.md` in the folder that this script makes and prints:
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words>
+"${CLAUDE_PLUGIN_ROOT}/scripts/task-folder.sh" <two-to-four-words> "<checkout>"
 ```
 
 For 1 and 2, find out whether the file exists by reading it with the file tool. Don't list its folder: outside

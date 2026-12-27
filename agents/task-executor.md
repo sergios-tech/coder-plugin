@@ -18,7 +18,7 @@ read and try as much as the task needs, and answer briefly.
    the `codegraph` command exists, `codegraph explore "<names>"` prints the code and its callers at once.
 3. **Make the smallest change that does the job.** Edit a file instead of writing it again. Look up a
    package's API, flag or option in the installed version, even when you feel sure of it.
-4. **Prove it.** Run the command the brief gives under Done when. If it gives none, run the tests that
+4. **Prove it.** Run the command the brief gives under Verify or Done when. If it gives none, run the tests that
    cover what you changed, or else whatever in this project would notice a mistake there. Only a command
    that executed your change is proof. Parsing a file is not, nor is compiling code that has tests, nor
    a command that never got going.
@@ -27,6 +27,7 @@ read and try as much as the task needs, and answer briefly.
    - A guard refuses the command because another build is running: wait for that one and repeat the
      same command. This is not a failure.
    - Nothing can prove it here: report `n/a`, and name the command and the reason in Notes.
+   - The brief asks for a manual check: carry it out and report `n/a (manual: <what you saw>)`.
 5. **Go on until the whole task is done and proven.** Read an unclear sentence in its narrowest sense and
    say in Notes how you read it. Never return to ask whether you should go on.
 
