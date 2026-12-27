@@ -640,6 +640,49 @@ echo "pid=$other start=another since=x" > "$loop/locks/conductor/owner"
 check "conductor: the number belongs to another process now" "$(waits conductor "$loop")" "CONDUCTOR taken-over"
 echo "pid=$other start=$start since=x" > "$loop/locks/conductor/owner"; kill "$other"; wait "$other" 2>/dev/null
 check "conductor: owner is gone" "$(waits conductor "$loop")" "CONDUCTOR taken-over"
+control() { printf '%s\n' "$@" > "$loop/control.md"; }
+rm -f "$loop/control.md"
+check "may: no control file" "$(waits may "$loop" A push "$state") $(waits may "$loop" A merge "$state")" "MAY yes MAY yes"
+control 'Hold: merge'
+check "may: a held merge leaves the push free" "$(waits may "$loop" A push "$state")" "MAY yes"
+is RUNNING "$stamp"
+check "may: held, and says that the worker is alive" "$(waits may "$loop" A merge "$state"; echo $?; grep -c '^Updated: 20' "$state")" "MAY waiting: control.md holds every merge
+3
+1"
+control 'Hold: push' 'Except: B, A.backend'
+check "may: a held push holds the merge too" "$(code waits may "$loop" A push "$state") $(code waits may "$loop" A merge "$state")" "3 3"
+check "may: excepted units go on, by their whole name" "$(waits may "$loop" B push "$state") $(waits may "$loop" A.backend merge "$state")" "MAY yes MAY yes"
+(sleep 0.5; control 'Hold: none') &
+check "may: released while it waits" "$(LOOP_WAIT_CALL_SECONDS=20 waits may "$loop" A push "$state")" "MAY yes"
+wait
+control 'Hold: none' 'Merge: outside'
+check "may: somebody else merges" "$(waits may "$loop" A push "$state") $(waits may "$loop" A merge "$state")" "MAY yes MAY outside"
+control 'Hold: everything'; check "may: an unknown hold is no permission" "$(code waits may "$loop" A push "$state")" 2
+control 'Merge: them'; check "may: an unknown merger is no permission" "$(code waits may "$loop" A merge "$state")" 2
+check "may: unknown step" "$(code waits may "$loop" A deploy "$state")" 2
+
+outside() { rm -rf "$GH"; mkdir "$GH"; echo "$1" > "$GH/mergeable"; PATH=$tmp/bin:$PATH waits merged A o/r 7 "${2-1}"; }
+check "merged: with the commit it has now" "$(outside 'MERGED abc123')" "MERGE-POLL A merged abc123"
+check "merged: closed" "$(outside 'CLOSED abc123')" "MERGE-POLL A closed"
+check "merged: errors" "$(outside '')" "MERGE-POLL A error"
+check "merged: timeout" "$(outside 'OPEN abc123' 0)" "MERGE-POLL A timeout"
+(sleep 0.6; echo 'MERGED def456' > "$GH/mergeable") &
+check "merged: waits while it is open" "$(outside 'OPEN abc123')" "MERGE-POLL A merged def456"
+wait
+
+other_run=$tmp/other-run; mkdir -p "$other_run/locks/conductor"
+rows() { printf '%s\n' '# Loop state' '' '| Unit | Lane | Blockers | Base | Stage | Status |' '|---|---|---|---|---|---|' "$@" '' '## Decisions' '| 1 | q | o | c | RUNNING |' > "$other_run/.loop-state.md"; }
+rows '| A | x | none | m | 6 Ship | MERGED |' '| B | x | none | m | - | SKIPPED |'
+check "after: finished, without a living session" "$(waits after "$other_run")" "AFTER finished"
+rows '| A | x | none | m | 6 Ship | MERGED |' '| B | x | none | m | 1 Implement, waits: answer | PARKED |' '| C | x | B | m | - | PENDING |'
+check "after: stopped, with what is open" "$(waits after "$other_run")" "AFTER stopped: B C"
+sleep 3 & other=$!
+start=$(if [ -r "/proc/$other/stat" ]; then sed 's/.*) //' "/proc/$other/stat" | cut -d ' ' -f 20; else ps -o lstart= -p "$other" | tr -s ' ' '_'; fi)
+echo "pid=$other start=$start since=x" > "$other_run/locks/conductor/owner"; rows '| A | x | none | m | 6 Ship | MERGED |'
+check "after: waits for the session that drives it" "$(s=$(date +%s); waits after "$other_run"; [ $(($(date +%s) - s)) -ge 1 ] && echo waited)" "AFTER finished
+waited"
+wait "$other" 2>/dev/null
+check "after: no run there" "$(code waits after "$tmp/none")" 2
 check "loop-wait: unknown command" "$(code waits push)" 2
 
 # ---- issue-read.sh, with a stand-in for gh that answers from JSON files

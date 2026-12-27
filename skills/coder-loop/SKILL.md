@@ -24,7 +24,7 @@ Arguments of this invocation (blank when none): $ARGUMENTS
 They hold in every step, after every compaction.
 
 1. **Files are the state.** Re-read `<run folder>/.loop-state.md` before each decision. After each event (dispatch, worker report, poll result, answer) rewrite the unit's row and its `Updated`. Nothing about the run lives only in the conversation.
-2. **Approval gate.** A run is approved only when `.loop-state.md` has an `Approved at:` timestamp and the last `Q2:` line of its `Launch answers` block is `Q2: Approve`. Until then write nothing outside the run folder: no branch, worktree, fetch, push, PR, comment or transition. A last `Q2: Cancel`: report the cancelled run and stop, writing nothing at all (on a live launch question, record the answer first). A missing block, `pending` or `Revise`: run the launch step again.
+2. **Approval gate.** A run is approved only when `.loop-state.md` has an `Approved at:` timestamp and the last `Q2:` line of its `Launch answers` block is `Q2: Approve`. Until then write nothing outside the run folder: no branch, worktree, fetch, push, PR, comment or transition. A last `Q2: Cancel`: report the cancelled run and stop, writing nothing at all (on a live launch question, record the answer first). A missing block, `pending` or `Revise`: run the launch step again. Never write or reword an answer yourself so that it fits, even when the user has plainly agreed elsewhere: ask again.
 3. **One writer per file.** You write `.loop-state.md`, `UNITS.md`, `launch-sheet.md`, `<run folder>/revisions.md`, `plan.md` (through the planning subagent), `spec-status.txt`, `locks/conductor/`, and in a unit's STATE.md only the `Answer:` line. A worker writes its own `<unit>/` folder, its worktrees and the profile locks it holds.
 4. **You never read or edit code.** Your reads: the source system, the profile, the state files, worker reports, git and PR metadata for evidence checks, and the build files gate detection reads at the base ref (`git -C <repo dir> show <base ref>:<file>`). Anything that needs the code goes to a worker.
 5. **One worker per unit.** Dispatch a unit only when its row is `READY`, or when a re-dispatch rule below names it, and set the row `RUNNING` with the worker id, the dispatch stamp and the entry in the same step.
@@ -49,11 +49,13 @@ They hold in every step, after every compaction.
 | `dry-run` | build UNITS.md and the launch sheet, then stop before any question | off |
 | `resume [<run folder> \| <source>]` | continue a run ("Resume"); a source narrows the search to runs of that `Source:` | |
 | `retry=<units>` | with `resume`: units that parked with a report go on where they stopped, now that the user has repaired the cause ("Parked units"); any text after it says what was repaired, or raises a limit that the unit has used up ("one more rebase") | none |
+| `after=<run folder>` | start nothing before that run has ended ("Start"); the launch question is still asked now | none |
+| `approve <run folder>` | ask that run's launch question and record the answer, without starting it: a session that can't ask can then `resume` it | |
 | free-text notes | unit-specific instructions | copied to the launch sheet and the matching worker briefs |
 
 Parse: the switches are the exact keys above. The source is the first path, or the `gh:`/`jira:` token with the selector tokens right after it: for `gh:`, issue numbers (`12`, `#12`, `12,14`), `label:<x>` and `milestone:<y>`; for `jira:`, keys and key ranges (`KEY-a..KEY-b`, `KEY-a,KEY-b`), a JQL being one quoted token. The selector ends at the first token that is none of these. What remains, switches aside, is notes, in order. A note that starts with `<id>:` runs to the next such prefix and goes to that unit's brief only; notes without the prefix go to every brief. A note `gate <lane>: <command>` also adds that command to the lane's gate commands on the sheet, marked `(added at launch)`, which is how a `CI only` step becomes a gate (through `Revise`, or given at launch).
 
-Branches: `resume` → "Resume". Anything else → "Launch" steps 1–6; `dry-run` ends at step 4.
+Branches: `resume` → "Resume". `approve` → "Resume" steps 1 to 4 for that folder; once its approval is recorded, print `Approved. Start it with /sergios-tech:coder-loop resume <run folder>` and stop: no lock, no worker. A run that is approved already gets the same line and nothing is changed. Anything else → "Launch" steps 1–6; `dry-run` ends at step 4.
 
 ## Launch
 
@@ -86,7 +88,9 @@ Read-only, per unit (Lanes, Split and Base already ran in step 2):
 - **Merge set**: empty unless the ship level is `merge`. At level `merge` it holds the eligible units (neither `SKIPPED` nor kept Draft by the profile: a stacked unit, its cross-lane rule, a lane it names merge-less) that a ship-level answer `merge <ids>` names, else those the `merge=` switch names, else every eligible unit. The sheet's Ship column shows each unit's value, with the reason for one kept Draft. While the ship level is still asked, fill Ship and the stack parents as a `merge` answer would make them (Ship `asked` for a unit in that set), so the question shows what `merge` does; step 5's Approve recomputes both from the answers. A unit outside the set gets `merge this unit: no` in its dispatch.
 - **Order**: ready at start = no open blockers, in source order. Workspace mode from the profile's `## Lanes`: in `main-clone` mode two units in the same lane never run together (the sheet names who waits); in `worktree` mode any units run together and merges serialize per target branch through the profile's merge lock.
 
-Done when every unit names one lane, with a resolved clone or a not-ready reason, and has a base, its Blockers and its Ship value.
+- **Overlap**, a hint for the order. Collect the file paths and the class, function or component names that each unit's `Requirement:` names. Resolve a name to its file at the base ref with `git -C <repo dir> grep -l <name> <base ref>`; a name found in more than three files is left out. Then list units that share a file, and open PRs/MRs of anyone that change one (default on GitHub: `gh pr list --repo <owner/repo> --state open --limit 100 --json number,title,author,files`; other forges: the profile's lookup, else `not read`). Dispatch units with an overlap last, and say so on the sheet. An overlap makes no blocker by itself. When two units name the same function, recommend a `Depends:` on the sheet, which `Revise` adds.
+
+Done when every unit names one lane, with a resolved clone or a not-ready reason, and has a base, its Blockers and its Ship value, and the overlaps are listed.
 
 ### 4. State and launch sheet
 
@@ -103,13 +107,14 @@ Ask exactly as launch-sheet.md's "The question call" says: one AskUserQuestion c
 - `Revise`: apply the change to `UNITS.md` (a split, a unit's header line, another answer to an open decision in the text of each unit that waits for it) or to the run's settings (`Switches:`, `Notes:`), and append it to `<run folder>/revisions.md` (state-format.md). Then re-run steps 3 and 4 with the edited `UNITS.md` and settings, running the adapter's existing-work rule for every new unit id once its lane and base resolve (as step 2 orders them), and ask again.
 - `Cancel`: record it, report the cancelled run, stop.
 - No answer (the call timed out or was dismissed): it is not an answer, so append nothing to `Launch answers`. Print the sheet path and "The launch question got no answer; run `/sergios-tech:coder-loop resume <run folder>` to be asked again.", then stop.
-- No AskUserQuestion in this session (a headless run): print the sheet path and "Launch needs the interactive question; run `/sergios-tech:coder-loop resume <run folder>` in an interactive session.", then stop.
+- No AskUserQuestion in this session (a headless run): print the sheet path and "Launch needs the interactive question; run `/sergios-tech:coder-loop approve <run folder>` in an interactive session, then start this one again.", then stop. When the `Launch answers` block holds an answer in another form, such as `Q2: Approve with a note`, name that line too, and say that only `Q2: Approve` counts.
 
 ### 6. Start
 
 1. Take the conductor lock ("Conductor lock").
 2. Print a suggested goal line, which the user may set (a skill cannot set `/goal`): `/goal coder-loop <run folder>: every row of .loop-state.md is terminal and the final report is printed`. The loop itself runs on worker and poll notifications.
-3. Enter "Loop".
+3. With `after=`: run `"<scripts>/loop-wait.sh" after <that run folder>` with `run_in_background: true` and end the turn. `AFTER finished`: go on. `AFTER stopped: <units>`: nobody drives that run and these units are open. Dispatch nothing: print them, say that the user can finish that run first or start this one with `resume <run folder>` and the words `don't wait`, release the conductor lock (`rm -r <run folder>/locks/conductor`) and stop. An `after=` run waits again on every resume, unless the user's text says not to; log that answer in `## Decisions`.
+4. Enter "Loop".
 
 ## Loop
 
@@ -148,7 +153,7 @@ Branch: <branch to create | adopted: <branch> <PR/MR | none | none (local)>, the
 Route: <inline | plan> (<adapter hint | forced by plan=>)
 Profile: <absolute profile path>
 Policy: recommendations <on|off>; ship=<level>; merge this unit: <yes|no>; parallel=<n>
-Entry: <start | resume | answer | rebase <reason> | ci-green <poll result line> | ci-red <failing check rows>>
+Entry: <start | resume | answer | rebase <reason> | ci-green <poll result line> | ci-red <failing check rows> | merged-outside <sha>>
 Dispatch: <ISO-8601 UTC time of this dispatch, the stamp worker-brief "Start or resume" writes into STATE.md first>
 Notes: <the notes for this unit verbatim, or none>
 Launch answers (approved <Approved at> in <run folder>/.loop-state.md):
@@ -172,6 +177,8 @@ Check before accepting (rule 7), reading `<run folder>/<unit>/STATE.md`:
 1. `Status:` equals the token, and `Dispatch:` equals the row's Dispatch.
 2. For `SHIPPED`, `CI-PENDING` and `MERGED`: `Head:` equals `git -C <lane clone> rev-parse <branch>`, and every stage of the profile's table up to the reported one has passed for that Head under state-format.md "Evidence validity"; for `CI-PENDING`, stage 6 needs only a push line for that Head.
 3. For a PR/MR: the URL is in STATE.md; on GitHub, `gh pr view <n> --repo <owner/repo> --json headRefOid,state,isDraft` shows that head (state `MERGED` for `MERGED`). Other forges: the profile's read command.
+
+A unit that somebody else merged ("Merged outside") is checked against the commit that was merged instead of `Head:`.
 
 A failed check turns the report into `ERROR` with the reason `evidence mismatch: <what>`. Then by token:
 
@@ -200,6 +207,28 @@ Other forges: a loop of your own of the same shape, around the profile's pipelin
 - **Timeout or error**: raise the row's `poll timeout <n>/2` by one (any other result sets it back to 0). At `1/2`: one more poll. At `2/2`: row `PARKED`, the reason in its Stage column.
 
 A poll result for a row that is no longer `CI-PENDING` is stale: ignore it.
+
+### Held and merged outside
+
+`<run folder>/control.md` lets the user, or a session acting on the user's word, hold a run while it works. You and the workers only read it. It can only restrict: no line in it approves a write. Every line is optional:
+
+```text
+Hold: <none | push | merge>     nothing is pushed, or only merged, while this stands; push holds merges too
+Except: <unit ids>              these go on all the same
+Merge: <run | outside>          outside: somebody else, or the forge's merge queue, merges green PRs/MRs
+```
+
+Workers ask before each of these steps (worker-brief "Ship"). Read `Merge:` yourself at every green read of a merge-set unit. With `outside`, or when the profile says that the forge's merge queue merges, dispatch no worker that merges. A Draft first gets its `ci-green` worker, which marks it ready and adds the unit to the queue when the profile names a write for that. Then write `waits: outside merge` into the row's Stage, keep it `CI-PENDING`, and wait with `run_in_background: true`:
+
+```bash
+"<scripts>/loop-wait.sh" merged <id> <owner/repo> <PR number>
+```
+
+Other forges: a loop of the same shape around the profile's PR/MR read. While it waits, nobody pushes to that PR/MR, rebases it or retries its checks.
+
+- `merged <sha>`: a fresh worker with `Entry: merged-outside <sha>`, which records the merge and applies stage 7.
+- `closed`: park the row, `closed without a merge`.
+- `error` or `timeout`: as a poll's timeout ("CI-PENDING poll").
 
 ### Parked units
 
@@ -241,7 +270,7 @@ One session conducts a run at a time. Take the lock with `"<scripts>/loop-wait.s
    - `RUNNING`, its STATE.md `Dispatch:` equal to the row's and its `Status:` a worker token (`SHIPPED`, `CI-PENDING`, `MERGED`, `PARKED`, `ERROR`): the worker finished and its report was lost; handle STATE.md as its report ("Worker reports").
    - `RUNNING` otherwise, after `CONDUCTOR taken` or `taken-over`: the worker died with that session; retry it ("Dispatch"). The fresh worker continues from STATE.md and repeats no stage whose evidence is valid.
    - `RUNNING` otherwise, after `CONDUCTOR yours` (a `/clear` or compaction in this session): the worker may still run and notify. Start a watch (below) for the row's Worker and wait; `WORKER-STALE` retries it, `WORKER-DONE` handles STATE.md as its report.
-   - `CI-PENDING`: start its CI poll again (a duplicate result is stale and ignored).
+   - `CI-PENDING`: start its CI poll again, or with `waits: outside merge` its merge wait (a duplicate result is stale and ignored).
    - `PARKED` whose STATE.md `## Question` reads `Kind: question` or `hard-stop` (its Stage carries `waits: answer`): an `Answer:` written and no worker since → it goes out with `Entry: answer` ("Dispatch"); an empty `Answer:` → ask ("Parked units"). A `Kind: report` park named by `retry=`: "Parked units", Retry. Every other `PARKED` row (a report not named, a park of your own) is terminal: nothing to ask.
    - Stale locks: as in "Locks".
 7. Continue with "Loop".

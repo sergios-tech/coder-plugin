@@ -33,7 +33,9 @@ Skipped keys: <the adapter's `Skipped keys:` list (range keys that do not exist 
 
 - Ready at start: <ids>. Dispatch order: <ids>. Concurrent workers: <parallel>.
 - Same-lane rule: <the profile's: what runs together, what waits>.
-- Merges: <serialized per target branch, lock names>.
+- Starts after: <the run folder of `after=`, with its units that are still open, or none>.
+- Same files: <one line per overlap: the units, or the unit and the open PR/MR with its author, and the file; or none>. Branches that nobody has pushed can't be seen.
+- Merges: <serialized per target branch, lock names; "by the forge's merge queue" when the profile says so>.
 - Locks: <profile locks, each with the stages, steps or runs that hold it and its wait limit, or none>.
 - Profile items: <what the profile asks this section to show (such as each lane's main clone with its checked-out branch and its uncommitted files), or none>.
 

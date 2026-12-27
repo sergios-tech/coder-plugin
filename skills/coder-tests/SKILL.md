@@ -1,7 +1,7 @@
 ---
 name: coder-tests
 description: 'Use when tests have to be written: for behaviour that exists ("write tests for this", "cover my change", "add a regression test") or together with new code ("build this test first"). Takes a behaviour, a file, a spec or a plan''s unit; without text, the change in the checkout. Tests what a caller or user can see, breaks the code on purpose to show that each new test can fail, and puts the code back. Reports a bug that a test finds and leaves it. Not for repairing failing tests or for finding bugs in a diff.'
-argument-hint: "[what to test or to build] [--base <ref>] [--dir <path>]"
+argument-hint: "[what to test or to build] [--base <ref>] [--dir <path>] [--affected]"
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash("${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh" *), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/freeze-change.sh *), Bash("${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh" *), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/git-read.sh *), Bash("${CLAUDE_PLUGIN_ROOT}/scripts/break-check.sh" *), Bash(${CLAUDE_PLUGIN_ROOT}/scripts/break-check.sh *), Bash(npm test *), Bash(npm run *), Bash(pnpm test *), Bash(pnpm run *), Bash(pnpm exec *), Bash(yarn test *), Bash(yarn run *), Bash(npx *), Bash(node *), Bash(python3 *), Bash(uv run *), Bash(make *), Bash(dotnet test *), Bash(dotnet build *), Bash(dotnet format *), Bash(go test *), Bash(go vet *), Bash(go build *), Bash(cargo test *), Bash(cargo check *), Bash(cargo clippy *), Bash(cargo fmt *)
 ---
 
@@ -29,9 +29,10 @@ code. Write such tests, and show for each one that it can fail.
 
 ## 1. Read the arguments and freeze the start
 
-`--dir` is the checkout, by default the current folder. `--base` is the ref to compare with. The rest is the
-text. An unknown option ends the run with `TESTS NONE (unknown option <name>)`. Then run these two, without
-`--base` when it was not given. The first repairs the checkout if an earlier run was killed during a break.
+`--dir` is the checkout, by default the current folder. `--base` is the ref to compare with. `--affected` says
+that the caller runs the whole suite later (section 8). The rest is the text. An unknown option ends the run
+with `TESTS NONE (unknown option <name>)`. Then run these two, without `--base` when it was not given. The
+first repairs the checkout if an earlier run was killed during a break.
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/scripts/break-check.sh" --dir "<checkout>" --restore
@@ -151,7 +152,9 @@ test to it or skip the test.
 
 ## 8. Last checks
 
-Run the new tests alone and then the whole suite, and both a second time. Repair a new test that does not give
+Run the new tests alone and then the whole suite, and both a second time. With `--affected`, run instead of the
+whole suite the test files that import or exercise the changed code, and say in the report that the whole suite
+was not run. Repair a new test that does not give
 the same result each time. Then call the freeze script with `--fingerprint` once more. `GIT diff --stat START
 <new tree>` may list only your tests: the product code is what it was before the first break. Take back
 anything else with the edit tool, and say so.

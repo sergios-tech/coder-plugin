@@ -6,6 +6,21 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`coder-loop`**: a run can be held before it pushes or merges, for single units or all, with a `control.md` in its
+  folder. It can also leave merging to somebody else or to the forge's merge queue, and goes on once the pull request
+  is merged.
+- **`coder-loop`**: `after=<run folder>` starts a run once another one has ended.
+- **`coder-loop`**: `approve <run folder>` records the launch approval without starting the run, so that a session
+  which can't ask can start it. An answer recorded in another form is named.
+- **`coder-loop`**: the launch sheet lists units and open pull requests that change the same files.
+- **`coder-tests`**: `--affected` runs only the affected tests, for a caller that runs the whole suite later.
+
+### Changed
+
+- **`coder-loop`**: a worker no longer runs the whole test suite while it builds a unit. The full checks do that once.
+
 ## [0.1.0] - 2026-12-26
 
 The first release: 18 skills, one agent, and the scripts and checks behind them.

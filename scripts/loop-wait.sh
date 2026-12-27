@@ -12,6 +12,12 @@
 #   loop-wait.sh sweep RUN [RUNNING-UNIT...]             remove the locks of all other units
 #   loop-wait.sh conductor RUN                           one session conducts a run at a time
 #       CONDUCTOR taken|yours|taken-over   or   CONDUCTOR busy PID (exit 3)
+#   loop-wait.sh may RUN UNIT push|merge STATE-FILE      wait up to 9 minutes while RUN/control.md holds this step
+#       MAY yes, MAY outside (somebody else merges)   or   MAY waiting (exit 3: call again)
+#   loop-wait.sh merged UNIT OWNER/REPO PR [MINUTES]     wait until somebody has merged a pull request on GitHub
+#       MERGE-POLL UNIT merged SHA|closed|error|timeout
+#   loop-wait.sh after RUN                               wait until another run has ended
+#       AFTER finished   or   AFTER stopped: UNIT... (nobody drives it, and these units are open)
 #   loop-wait.sh beat STATE-FILE                         rewrite its "Updated:" line: still alive
 # Exit 2: wrong call.
 set -u
@@ -45,6 +51,18 @@ session() { # the first ancestor that is no shell: the program that runs this se
     case ${name#-} in sh | bash | dash | zsh | ksh | fish | env | timeout) pid=$(parent_of "$pid") ;; *) break ;; esac
   done
   echo "${pid:-1}"
+}
+
+driven() { # does a living session hold the conductor lock of run $1?
+  local pid start
+  pid=$(sed -n 's/^pid=\([0-9]*\) .*/\1/p' "$1/locks/conductor/owner" 2>/dev/null)
+  start=$(sed -n 's/^pid=[0-9]* start=\([^ ]*\) .*/\1/p' "$1/locks/conductor/owner" 2>/dev/null)
+  [ -n "$pid" ] && [ -n "$start" ] && [ "$(start_of "$pid")" = "$start" ]
+}
+open_units() { # the units of run $1 that have not ended, from the table of its .loop-state.md
+  awk -F '|' '/^## /{ exit } /^\| *Unit *\|/{ table = 1; next } table && /^\|/ && !/^\|[-| ]*$/ {
+    unit = $2; stage = $6; state = $7; gsub(/ /, "", unit); gsub(/ /, "", state)
+    if (stage ~ /waits:/ || state !~ /^(SHIPPED|MERGED|PARKED|ERROR|SKIPPED)$/) printf "%s%s", (n++ ? " " : ""), unit }' "$1/.loop-state.md"
 }
 
 command=${1-}; [ $# -gt 0 ] && shift
@@ -157,6 +175,49 @@ conductor)
   fi
   echo "pid=$me start=$(start_of "$me") since=$(now)" > "$lock/owner"
   echo "CONDUCTOR $result"
+  ;;
+
+may)
+  [ $# -eq 4 ] && [ -d "$1" ] || die "usage: may RUN UNIT push|merge STATE-FILE"
+  case $3 in push | merge) ;; *) die "no such step: $3" ;; esac
+  control=$1/control.md end=$(($(seconds) + patience))
+  while :; do
+    hold=$(value "$control" Hold) except=" $(value "$control" Except | tr ',' ' ') "
+    case $hold in '' | none | push | merge) ;; *) die "control.md: Hold: $hold (none, push or merge)" ;; esac
+    case $except in *" $2 "*) hold=none ;; esac
+    [ "$hold" = push ] || { [ "$hold" = merge ] && [ "$3" = merge ]; } || break
+    beat "$4"
+    [ "$(seconds)" -lt "$end" ] || { echo "MAY waiting: control.md holds every $hold"; exit 3; }
+    pause 30
+  done
+  case $3-$(value "$control" Merge) in
+  merge-outside) echo "MAY outside" ;;
+  *- | *-run | push-outside) echo "MAY yes" ;;
+  *) die "control.md: Merge: $(value "$control" Merge) (run or outside)" ;;
+  esac
+  ;;
+
+merged)
+  [ $# -eq 3 ] || [ $# -eq 4 ] || die "usage: merged UNIT OWNER/REPO PR [MINUTES]"
+  end=$(($(seconds) + ${4:-1440} * 60)) errors=0
+  while [ "$(seconds)" -lt "$end" ]; do
+    out=$(gh pr view "$3" --repo "$2" --json state,headRefOid -q '.state + " " + .headRefOid' 2>/dev/null)
+    case $out in
+    MERGED*) echo "MERGE-POLL $1 merged ${out#* }"; exit 0 ;;
+    CLOSED*) echo "MERGE-POLL $1 closed"; exit 0 ;;
+    OPEN*) errors=0 ;;
+    *) errors=$((errors + 1)); [ "$errors" -lt 5 ] || { echo "MERGE-POLL $1 error"; exit 0; } ;;
+    esac
+    pause 120
+  done
+  echo "MERGE-POLL $1 timeout"
+  ;;
+
+after)
+  [ $# -eq 1 ] && [ -f "$1/.loop-state.md" ] || die "usage: after RUN, the folder of a run"
+  while driven "$1"; do pause 60; done
+  left=$(open_units "$1")
+  if [ -n "$left" ]; then echo "AFTER stopped: $left"; else echo "AFTER finished"; fi
   ;;
 
 beat) [ $# -eq 1 ] || die "usage: beat STATE-FILE"; beat "$1" ;;
