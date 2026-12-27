@@ -181,7 +181,10 @@ VERDICT: CONFIRMED (you show the full path or the reproduction) | PLAUSIBLE (not
   trigger out, such as a package not used here; "no caller yet" or "another bug hides it" is no disproof)
 SEVERITY, by the effect when it happens, however rare: critical (data loss, security breach, system
   down) | high (a main function fails or gives wrong results) | medium (a lesser one, or there is a
-  workaround) | low
+  workaround) | low. At most low when nobody who uses the product, no caller and no outside source can plausibly
+  supply the input, such as a number of 400 digits in a till; name that reason. Rare timing, load, a failing
+  service and malformed or hostile input from outside are plausible, and so is what the requirement,
+  a document or a test from before this change promises; a test that the change adds promises nothing.
 ORIGIN: introduced (the change created it) | made reachable (old defect, but only the change lets it
   happen) | already there (it happens the same way in the old version)
 PLACES: every file:line affected. EVIDENCE: the steps with file:line, or the command and its output

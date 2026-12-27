@@ -20,6 +20,8 @@ All notable changes to this project are listed here. The format follows
 ### Changed
 
 - **`coder-loop`**: a worker no longer runs the whole test suite while it builds a unit. The full checks do that once.
+- **`coder-review`**: a finding that needs an input which nobody can plausibly supply is at most low. It is still
+  reported, but no longer keeps a loop repairing.
 
 ## [0.1.0] - 2026-12-26
 
