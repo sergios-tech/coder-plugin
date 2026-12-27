@@ -6,6 +6,8 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 
 - **`coder-loop`**: a run can be held before it pushes or merges, for single units or all, with a `control.md` in its
@@ -97,5 +99,6 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sergios-tech/sergios-tech-plugin/releases/tag/v0.1.0

@@ -86,7 +86,7 @@ It asks its questions before the first task, so you can leave it alone afterward
 
 Writes tests for behaviour that exists, or builds new behaviour test first. Breaks the code on purpose to show that each new test can fail, and puts it back. Reports the bugs its tests find.
 
-- **Arguments:** `[what to test or to build] [--base <ref>] [--dir <path>]`
+- **Arguments:** `[what to test or to build] [--base <ref>] [--dir <path>] [--affected]`
 - **Last line:** `TESTS WRITTEN`, `FAIL` or `NONE`
 
 It takes a behaviour, a file, a spec or a plan's unit, and without any text the change. Its tests check what a caller or user sees, so they survive a rewrite, and their expected values come from what is documented, not from what the code returns. When such a test fails, the bug is reported and existing code stays as it is.
@@ -163,7 +163,9 @@ It brings the branch onto its current base, resolves conflicts, runs the project
 
 Works a plan, a spec, a task list, GitHub issues or Jira tickets unattended to branches, pull requests or merges, after one approval. Each unit gets a worker that writes, reviews, verifies and ships it. `dry-run` only shows the plan.
 
-- **Arguments:** `<source> [profile=<path>] [recommendations] [ship=local|pr|merge] [merge=<units|all|none>] [plan=<units>] [parallel=<1-3>] [dry-run] [resume [<run folder>] [retry=<units>]] [notes]`
+- **Arguments:** `<source> [profile=<path>] [recommendations] [ship=local|pr|merge] [merge=<units|all|none>] [plan=<units>] [parallel=<1-3>] [dry-run] [after=<run folder>] [approve <run folder>] [resume [<run folder>] [retry=<units>]] [notes]`
+- **Several sessions:** `approve` asks for the approval and starts nothing, so that a session that can't ask can then `resume` the run. `after=` waits until another run has ended.
+- **While it runs:** a file `control.md` in the run folder can hold it. `Hold: push` or `Hold: merge` stops every unit before that step, `Except: <units>` lets some go on, and `Merge: outside` leaves merging to you or to a merge queue. Delete the file or write `Hold: none` to go on.
 - **Last line:** a report on every unit
 
 It first prints a launch sheet: the units, their order, the checks, every kind of write it will make, and each step that can't be undone. Nothing happens before you approve it. How far it goes is up to you: `ship=local` stays on local branches, `ship=pr` opens draft pull requests, `ship=merge` merges what is green. What it knows about a project comes from a profile; `profile=<file>` replaces the default one. The state of a run is in `~/.local/state/sergios-tech/loops/`, and `resume` goes on with it in a new session. A unit that stopped for a cause outside it, such as a check that is red without the change too, stays parked until you have repaired that: then `resume <run folder> retry=<unit>` goes on where it stopped. If it stopped at a limit, such as its third rebase, write behind it what you allow in addition: `one more rebase`. A spec is first turned into a plan by `coder-plan`, and the plan's open decisions are on the launch sheet. A unit that names no result anyone could check doesn't start, or the sheet proposes one for you to approve. New behaviour is built with `coder-tests`, and a failed check goes through `coder-debug` before anything is repaired.

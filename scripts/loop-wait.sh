@@ -201,7 +201,7 @@ merged)
   [ $# -eq 3 ] || [ $# -eq 4 ] || die "usage: merged UNIT OWNER/REPO PR [MINUTES]"
   end=$(($(seconds) + ${4:-1440} * 60)) errors=0
   while [ "$(seconds)" -lt "$end" ]; do
-    out=$(gh pr view "$3" --repo "$2" --json state,headRefOid -q '.state + " " + .headRefOid' 2>/dev/null)
+    out=$(gh pr view "$3" --repo "$2" --json state,mergeCommit,headRefOid -q '.state + " " + (.mergeCommit.oid // .headRefOid)' 2>/dev/null)
     case $out in
     MERGED*) echo "MERGE-POLL $1 merged ${out#* }"; exit 0 ;;
     CLOSED*) echo "MERGE-POLL $1 closed"; exit 0 ;;
