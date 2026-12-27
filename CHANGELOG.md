@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`coder-loop`**: `answer <run folder>` puts the open questions of a run to you while it works in another session. The
+  run then goes on by itself.
+
 ## [0.2.1] - 2026-12-27
 
 ### Fixed

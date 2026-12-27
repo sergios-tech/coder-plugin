@@ -672,6 +672,14 @@ check "merged: timeout" "$(outside 'OPEN abc123' 0)" "MERGE-POLL A timeout"
 check "merged: waits while it is open" "$(outside 'OPEN abc123')" "MERGE-POLL A merged def456"
 wait
 
+asked() { printf '%s\n' '# A' 'Status: PARKED' '' '## Question' 'Kind: question' 'Text: which?' "$@" > "$state"; }
+asked 'Answer:'; check "answered: nobody has yet" "$(waits answered A "$state" 0)" "ANSWER-TIMEOUT A"
+asked 'Answer: (a)'; (sleep 2; asked 'Answer: (a)' 'Answered: user, 2026-01-01T00:00:00Z') &
+check "answered: an answer counts only with the line that says whose it is" "$(s=$(date +%s); waits answered A "$state" 1; [ $(($(date +%s) - s)) -ge 1 ] && echo waited)" "ANSWERED A
+waited"
+wait
+check "answered: no such file" "$(code waits answered A "$tmp/none")" 2
+
 other_run=$tmp/other-run; mkdir -p "$other_run/locks/conductor"
 rows() { printf '%s\n' '# Loop state' '' '| Unit | Lane | Blockers | Base | Stage | Status |' '|---|---|---|---|---|---|' "$@" '' '## Decisions' '| 1 | q | o | c | RUNNING |' > "$other_run/.loop-state.md"; }
 rows '| A | x | none | m | 6 Ship | MERGED |' '| B | x | none | m | - | SKIPPED |'

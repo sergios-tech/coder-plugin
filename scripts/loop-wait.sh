@@ -16,6 +16,8 @@
 #       MAY yes, MAY outside (somebody else merges)   or   MAY waiting (exit 3: call again)
 #   loop-wait.sh merged UNIT OWNER/REPO PR [MINUTES]     wait until somebody has merged a pull request on GitHub
 #       MERGE-POLL UNIT merged SHA|closed|error|timeout
+#   loop-wait.sh answered UNIT STATE-FILE [MINUTES]      wait until the user has answered a parked question
+#       ANSWERED UNIT   or   ANSWER-TIMEOUT UNIT
 #   loop-wait.sh after RUN                               wait until another run has ended
 #       AFTER finished   or   AFTER stopped: UNIT... (nobody drives it, and these units are open)
 #   loop-wait.sh beat STATE-FILE                         rewrite its "Updated:" line: still alive
@@ -216,6 +218,17 @@ merged)
     pause 120
   done
   echo "MERGE-POLL $1 timeout"
+  ;;
+
+answered)
+  [ $# -eq 2 ] || [ $# -eq 3 ] || die "usage: answered UNIT STATE-FILE [MINUTES]"
+  [ -f "$2" ] || die "no such file: $2"
+  end=$(($(seconds) + ${3:-1440} * 60))
+  while [ "$(seconds)" -lt "$end" ]; do
+    if [ -n "$(value "$2" Answer)" ] && [ -n "$(value "$2" Answered)" ]; then echo "ANSWERED $1"; exit 0; fi
+    pause 15
+  done
+  echo "ANSWER-TIMEOUT $1"
   ;;
 
 after)
