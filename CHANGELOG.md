@@ -10,6 +10,8 @@ All notable changes to this project are listed here. The format follows
 
 - **`coder-loop`**: a worker no longer rewords an acceptance criterion so that it fits what was built. A criterion that
   is met only in part stays as written, is marked `Not met`, and the final report shows it first.
+- **`coder-loop`**: a worker no longer holds its push back until somebody else's change has merged. That blocked the
+  repository for the units behind it.
 
 ## [0.5.0] - 2026-12-27
 
