@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **`coder-loop`**: a worker no longer rewords an acceptance criterion so that it fits what was built. A criterion that
+  is met only in part stays as written, is marked `Not met`, and the final report shows it first.
+
 ## [0.5.0] - 2026-12-27
 
 A review of the whole plugin. Its findings were checked by somebody else before they were repaired.

@@ -307,7 +307,7 @@ A watch result whose worker id is not the row's Worker, or whose row is no longe
 
 Print, in this order:
 
-1. **Blocked on you**: each `PARKED` unit with its question or reason, and for a `Kind: report` or a park of your own what has to be repaired, or which used-up limit the user would have to raise, and then `/sergios-tech:coder-loop resume <run folder> retry=<unit>`; each `ERROR` unit with its failure (the row's Last error); else "none".
+1. **Blocked on you**: each `PARKED` unit with its question or reason, and for a `Kind: report` or a park of your own what has to be repaired, or which used-up limit the user would have to raise, and then `/sergios-tech:coder-loop resume <run folder> retry=<unit>`; each `ERROR` unit with its failure (the row's Last error); else "none". Below it, every `Not met:` line of the units' STATE.md files, with the unit: a criterion that was not met in full is for the user to accept.
 2. **Units**: `| Unit | State | MR/PR | Rounds | Decisions | Note |`, one row per unit (decisions as a count with the STATE.md path; the note holds a `VERIFY SKIPPED`, `no CI ran` when the row's Stage carries it, a skip reason or the stack parent).
 3. **Draft stacks**, landing order bottom-first, each marked `stack parent <id> <PARKED | ERROR>` when a parent ended so (the stack lands only after that unit is finished), or none.
 4. **Follow-ups**: each unit's `## Follow-ups` list from its STATE.md, and your own (each unit whose Stage carries `instructions unchecked`, to rebase by hand if its base changed the rules); else none.
