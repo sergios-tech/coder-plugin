@@ -689,6 +689,9 @@ check "after: stopped, with what is open" "$(waits after "$other_run")" "AFTER s
 sleep 3 & other=$!
 start=$(if [ -r "/proc/$other/stat" ]; then sed 's/.*) //' "/proc/$other/stat" | cut -d ' ' -f 20; else ps -o lstart= -p "$other" | tr -s ' ' '_'; fi)
 echo "pid=$other start=$start since=x" > "$other_run/locks/conductor/owner"; rows '| A | x | none | m | 6 Ship | MERGED |'
+check "driven: a living session" "$(waits driven "$other_run" | cut -d " " -f 1,2)" "DRIVEN yes"
+check "driven: with the time" "$(waits driven "$other_run" | grep -c " $(date -u +%Y-%m-%dT%H):.*Z\$")" 1
+check "driven: another process has the number" "$(sed -i.bak "s/start=[^ ]*/start=x/" "$other_run/locks/conductor/owner"; waits driven "$other_run" | cut -d " " -f 1,2; mv "$other_run/locks/conductor/owner.bak" "$other_run/locks/conductor/owner")" "DRIVEN no"
 check "after: waits for the session that drives it" "$(s=$(date +%s); waits after "$other_run"; [ $(($(date +%s) - s)) -ge 1 ] && echo waited)" "AFTER finished
 waited"
 wait "$other" 2>/dev/null

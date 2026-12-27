@@ -18,6 +18,8 @@
 #       MERGE-POLL UNIT merged SHA|closed|error|timeout
 #   loop-wait.sh answered UNIT STATE-FILE [MINUTES]      wait until the user has answered a parked question
 #       ANSWERED UNIT   or   ANSWER-TIMEOUT UNIT
+#   loop-wait.sh driven RUN                              does a session drive this run now? Changes nothing
+#       DRIVEN yes TIME   or   DRIVEN no TIME (the time is now, in UTC)
 #   loop-wait.sh after RUN                               wait until another run has ended
 #       AFTER finished   or   AFTER stopped: UNIT... (nobody drives it, and these units are open)
 #   loop-wait.sh beat STATE-FILE                         rewrite its "Updated:" line: still alive
@@ -229,6 +231,11 @@ answered)
     pause 15
   done
   echo "ANSWER-TIMEOUT $1"
+  ;;
+
+driven)
+  [ $# -eq 1 ] && [ -f "$1/.loop-state.md" ] || die "usage: driven RUN, the folder of a run"
+  if driven "$1"; then echo "DRIVEN yes $(now)"; else echo "DRIVEN no $(now)"; fi
   ;;
 
 after)
