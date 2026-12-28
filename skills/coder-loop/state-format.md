@@ -134,12 +134,12 @@ Worktree: <absolute path, or main clone>
 - <work outside the unit's scope that would help, one line each>
 
 ## Question
-Kind: <question | hard-stop | report>
+Kind: <question | criterion | hard-stop | report>
 Text: <the question, or the reason the unit stopped>
 Options: <the options, when it is a question>
 Recommendation: <the recommended option and why>
 Answer: <empty until the conductor writes the user's answer; for a report: `retry <time>: <what was repaired>`>
-Answered: <user | recommendation, and the ISO-8601 time; written together with the answer, absent while it is empty>
+Answered: <user | recommendation | no answer within 90 minutes, and the ISO-8601 time; written together with the answer, absent while it is empty>
 ```
 
 - **Dispatch**: every worker writes its brief's stamp here first, before any other step (worker-brief "Start or resume"). The conductor accepts a `Status:` only while this equals the row's Dispatch, so a status the previous worker left is never read as the current worker's result.
@@ -150,7 +150,7 @@ Answered: <user | recommendation, and the ISO-8601 time; written together with t
 - **Decisions**: one row per question or decision met, including launch-answer hits and, with `recommendations` on, every recommended answer. `Options` lists the rejected options too. Rows are copied into the MR/PR description.
 - **Known minor findings**: present once a review round lists any; copied into the PR description.
 - **Follow-ups**: present once the worker finds work outside the unit's scope; the conductor's final report collects every unit's list.
-- **Question**: present only while `Status: PARKED`. `question` and `hard-stop` are put to the user by the conductor; `report` carries a reason only (review not converged, unit unfinishable) and is listed in the final report. A resumed worker moves the answered block into `## Decisions` and deletes it.
+- **Question**: present only while `Status: PARKED`. `question` and `hard-stop` are put to the user by the conductor; so is `criterion`, a criterion met only in part in a unit the run would merge, which goes on after 90 minutes without an answer; `report` carries a reason only (review not converged, unit unfinishable) and is listed in the final report. A resumed worker moves the answered block into `## Decisions` and deletes it.
 
 ### Evidence validity
 

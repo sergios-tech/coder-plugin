@@ -6,6 +6,15 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
+### Added
+
+- `coder-loop` asks before it merges a unit that meets an acceptance criterion only in part, also with
+  `recommendations`. Without an answer after 90 minutes the unit is merged with the remark `Not met`, and the final
+  report says that nobody answered. Other units don't wait, and neither does a unit that the run does not merge. The
+  launch sheet announces the rule.
+
 ## [0.6.0] - 2026-12-28
 
 ### Changed
@@ -232,7 +241,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.6...v0.6.0
 [0.5.6]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.4...v0.5.5

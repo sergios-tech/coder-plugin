@@ -121,12 +121,13 @@ While a unit is being worked on, others merge. Before each push and each merge, 
 
 ![Decisions covered by the approval go on, recommended answers are logged, and hard stops always wait for you.](diagrams/cycles-10-questions.svg)
 
-There are three kinds of stop:
+There are four kinds of stop:
 
 | Kind | Example | How it goes on |
 |---|---|---|
 | Question | "Should an empty list be an error?" | you choose an option, or use your own words |
 | Hard stop | a command that isn't on the launch sheet; deleting data | the same, and `recommendations` never answers it |
+| A criterion met only in part, in a unit the run would merge | an old gap that the review found and nobody repaired | the same, for 90 minutes; without an answer the unit is merged with the remark `Not met` |
 | Report | five rounds used; a check that is red on the main branch too | repair the cause, then `retry=<unit>` |
 
 With `retry`, the unit goes on where it stopped, and what it has used up stays used up. If it stopped at a limit, say what you allow in addition:

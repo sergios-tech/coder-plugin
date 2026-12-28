@@ -161,7 +161,7 @@ The loop builds what the text says. The most useful minute is the one spent on t
 - **Name what depends on what:** `Depends: 2` in a list, "blocked by #12" in an issue.
 - **Name what can't be undone.** A unit that has to delete data without saying so stops and asks.
 
-A criterion belongs to you: a worker may not reword one to fit what it built. If it can't be met in full, the report says `Not met` with the reason. Before each push the worker compares everything it leaves open with your criteria, also older problems and its own choices, so the pull request says it too. With `recommendations` on, the run then goes on; it does not wait for you.
+A criterion belongs to you: a worker may not reword one to fit what it built. If it can't be met in full, the report says `Not met` with the reason. Before each push the worker compares everything it leaves open with your criteria, also older problems and its own choices, so the pull request says it too. A unit that the run would merge stops first and asks you, also with `recommendations`: merge it with the remark, repair it, or leave it. If you don't answer within 90 minutes, it is merged with the remark and the report says that nobody answered. The other units don't wait. Answer with `/sergios-tech:coder-loop answer <run folder>`, or in words in the session that drives the run.
 
 ## Habits that help
 

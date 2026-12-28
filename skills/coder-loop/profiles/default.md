@@ -133,7 +133,7 @@ The unit parks and the conductor asks the user. `recommendations` never answers 
 
 - Fixed answer for a task without approval (`UNAPPROVED` in coder-run-tasks, or a missing approval in coder-tasks): when the unit's requirement asks for exactly that step and the launch sheet lists it under "Steps that can't be undone", the launch approved it. Run `<scripts>/task-run.sh approve <list> <n> "the user approved unit <id> at launch, which asks to <step>"` and log it in `## Decisions`. Any other such step is a hard stop.
 - The launch answers cover the ship level and each write the sheet lists. A skill gate that asks to perform a listed write gets yes; log it in `## Decisions`.
-- `recommendations` on: every other question and decision, from a chained skill, a worker or the conductor, code-level or not, gets the recommended answer: the skill's own recommended option, else the worker's. Log it in `## Decisions` with the options rejected, and copy it to the PR description. Only `## Hard stops` still stop.
+- `recommendations` on: every other question and decision, from a chained skill, a worker or the conductor, code-level or not, gets the recommended answer: the skill's own recommended option, else the worker's. Log it in `## Decisions` with the options rejected, and copy it to the PR description. Only `## Hard stops` still stop, and a criterion met only in part in a unit the run would merge (`Kind: criterion`, worker-brief "Questions").
 - `recommendations` off: any question the launch answers do not cover parks with its text, options and recommendation (`Kind: question`).
 
 ## House rules
