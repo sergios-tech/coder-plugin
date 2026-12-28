@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="340" viewBox="0 0 1000 340" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ti">From an idea to a merged change</title>
+<desc id="de">Specify and plan, approve, build, review, verify, ship and report. Review and verify can send the work back to build.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+<clipPath id="r"><rect width="1000" height="340" rx="14"/></clipPath>
+<marker id="m-ne" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/></marker>
+<marker id="m-re" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a5f"/></marker>
+</defs>
+<rect width="1000" height="340" rx="14" fill="url(#bg)"/>
+<rect width="1000" height="6" fill="#2dd4bf" clip-path="url(#r)"/>
+<text x="30" y="44" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="3">SERGIOS-TECH</text>
+<text x="30" y="79" font-size="28" fill="#e6edf3" font-weight="800">From an idea to a merged change</text>
+<text x="30" y="106" font-size="15" fill="#9fb0c0">You approve once. Every repair is checked and reviewed again.</text>
+<path d="M160,185 L190,185" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M322,185 L352,185" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M484,185 L514,185" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M646,185 L676,185" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M808,185 L838,185" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M568,234 C568,279 438.5,281 438.5,236" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M743,234 C743,306 399.5,308 399.5,236" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<g filter="url(#soft)" class="card"><rect x="30" y="136" width="130" height="98" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="136" width="6" height="98" rx="3" fill="#3b82f6"/>
+<text x="52" y="169" font-size="16.5" fill="#e6edf3" font-weight="700">Plan</text>
+<text x="52" y="193" font-size="14.5" fill="#9fb0c0">a spec, cut</text>
+<text x="52" y="213" font-size="14.5" fill="#9fb0c0">into units</text></g>
+<g filter="url(#soft)" class="card"><rect x="192" y="136" width="130" height="98" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="192" y="136" width="6" height="98" rx="3" fill="#2dd4bf"/>
+<text x="214" y="169" font-size="16.5" fill="#e6edf3" font-weight="700">Approve</text>
+<text x="214" y="193" font-size="14.5" fill="#9fb0c0">you, once,</text>
+<text x="214" y="213" font-size="14.5" fill="#9fb0c0">one list</text></g>
+<g filter="url(#soft)" class="card"><rect x="354" y="136" width="130" height="98" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="354" y="136" width="6" height="98" rx="3" fill="#3b82f6"/>
+<text x="376" y="169" font-size="16.5" fill="#e6edf3" font-weight="700">Build</text>
+<text x="376" y="193" font-size="14.5" fill="#9fb0c0">test first,</text>
+<text x="376" y="213" font-size="14.5" fill="#9fb0c0">then code</text></g>
+<g filter="url(#soft)" class="card"><rect x="516" y="136" width="130" height="98" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="516" y="136" width="6" height="98" rx="3" fill="#7c5cff"/>
+<text x="538" y="169" font-size="16.5" fill="#e6edf3" font-weight="700">Review</text>
+<text x="538" y="193" font-size="14.5" fill="#9fb0c0">bugs found</text>
+<text x="538" y="213" font-size="14.5" fill="#9fb0c0">and checked</text></g>
+<g filter="url(#soft)" class="card"><rect x="678" y="136" width="130" height="98" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="678" y="136" width="6" height="98" rx="3" fill="#3fb950"/>
+<text x="700" y="169" font-size="16.5" fill="#e6edf3" font-weight="700">Verify</text>
+<text x="700" y="193" font-size="14.5" fill="#9fb0c0">run it as a</text>
+<text x="700" y="213" font-size="14.5" fill="#9fb0c0">user would</text></g>
+<g filter="url(#soft)" class="card"><rect x="840" y="136" width="130" height="98" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="840" y="136" width="6" height="98" rx="3" fill="#2dd4bf"/>
+<text x="862" y="169" font-size="16.5" fill="#e6edf3" font-weight="700">Ship</text>
+<text x="862" y="193" font-size="14.5" fill="#9fb0c0">pull request</text>
+<text x="862" y="213" font-size="14.5" fill="#9fb0c0">or merge</text></g>
+<g class="chip"><rect x="470.25" y="256.75" width="66" height="24" rx="12" fill="#0d1117" stroke="#ff5a5f"/><text x="503.25" y="273.25" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">repair</text></g>
+<g class="chip"><rect x="538.25" y="277" width="66" height="24" rx="12" fill="#0d1117" stroke="#ff5a5f"/><text x="571.25" y="293.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">repair</text></g>
+<line x1="30" y1="315" x2="62" y2="315" stroke="#9fb0c0" stroke-width="3" marker-end="url(#m-ne)"/><text x="72" y="320" font-size="13.5" fill="#9fb0c0">goes on</text>
+<line x1="148" y1="315" x2="180" y2="315" stroke="#ff5a5f" stroke-width="3" marker-end="url(#m-re)"/><text x="190" y="320" font-size="13.5" fill="#9fb0c0">something is wrong</text>
+<text x="970" y="320" font-size="13" fill="#6b7d8f" text-anchor="end">sergios-tech</text>
+</svg>

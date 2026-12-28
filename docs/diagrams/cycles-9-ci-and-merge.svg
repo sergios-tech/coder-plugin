@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="570" viewBox="0 0 1000 570" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ti">CI and the merge</title>
+<desc id="de">The checks are read every two minutes; green leads towards the merge, red and conflicts lead to repairs and a new push.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+<clipPath id="r"><rect width="1000" height="570" rx="14"/></clipPath>
+<marker id="m-ne" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/></marker>
+<marker id="m-re" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a5f"/></marker>
+<marker id="m-ye" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c518"/></marker>
+</defs>
+<rect width="1000" height="570" rx="14" fill="url(#bg)"/>
+<rect width="1000" height="6" fill="#2dd4bf" clip-path="url(#r)"/>
+<text x="30" y="44" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="3">THE CYCLES · CI</text>
+<text x="30" y="79" font-size="28" fill="#e6edf3" font-weight="800">CI and the merge</text>
+<text x="30" y="106" font-size="15" fill="#9fb0c0">A merge needs a green that was read while the pull request was ready.</text>
+<path d="M139.98,198 L140,274" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M329.954,198 L329.994,274" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M570.03,198 L569.994,274" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M860.02,198 L860,274" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M430.006,276 L429.97,200" fill="none" stroke="#f5c518" stroke-width="2.3" marker-end="url(#m-ye)" opacity="0.9"/>
+<path d="M670.006,276 L670.046,200" fill="none" stroke="#f5c518" stroke-width="2.3" marker-end="url(#m-ye)" opacity="0.9"/>
+<path d="M140,384 L140,442" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M250,482 L268,482" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M490,482 L508,482" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M730,482 L748,482" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<g filter="url(#soft)" class="card"><rect x="30" y="132" width="940" height="66" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="132" width="6" height="66" rx="3" fill="#3b82f6"/>
+<text x="52" y="165" font-size="18" fill="#e6edf3" font-weight="700">Pushed as a draft</text><text x="250" y="165" font-size="14.5" fill="#9fb0c0">The loop looks at the checks every two minutes.</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="276" width="220" height="108" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="276" width="6" height="108" rx="3" fill="#3fb950"/>
+<text x="52" y="309" font-size="17" fill="#e6edf3" font-weight="700">Green</text>
+<text x="52" y="333" font-size="14.5" fill="#9fb0c0">all checks passed,</text>
+<text x="52" y="353" font-size="14.5" fill="#9fb0c0">or there are none</text></g>
+<g filter="url(#soft)" class="card"><rect x="270" y="276" width="220" height="108" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="270" y="276" width="6" height="108" rx="3" fill="#ff5a5f"/>
+<text x="292" y="309" font-size="17" fill="#e6edf3" font-weight="700">Red</text>
+<text x="292" y="333" font-size="14.5" fill="#9fb0c0">first: find the cause,</text>
+<text x="292" y="353" font-size="14.5" fill="#9fb0c0">repair, review, push</text>
+<text x="292" y="373" font-size="14.5" fill="#ff8a8f">second: parked</text></g>
+<g filter="url(#soft)" class="card"><rect x="510" y="276" width="220" height="108" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="510" y="276" width="6" height="108" rx="3" fill="#f5c518"/>
+<text x="532" y="309" font-size="17" fill="#e6edf3" font-weight="700">Conflict</text>
+<text x="532" y="333" font-size="14.5" fill="#9fb0c0">or canceled because</text>
+<text x="532" y="353" font-size="14.5" fill="#9fb0c0">somebody merged:</text>
+<text x="532" y="373" font-size="14.5" fill="#9fb0c0">rebase and push</text></g>
+<g filter="url(#soft)" class="card"><rect x="750" y="276" width="220" height="108" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="750" y="276" width="6" height="108" rx="3" fill="#6b7d8f"/>
+<text x="772" y="309" font-size="17" fill="#e6edf3" font-weight="700">No result</text>
+<text x="772" y="333" font-size="14.5" fill="#9fb0c0">after two hours it</text>
+<text x="772" y="353" font-size="14.5" fill="#9fb0c0">waits once more,</text>
+<text x="772" y="373" font-size="14.5" fill="#ff8a8f">then parks</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="444" width="220" height="76" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="444" width="6" height="76" rx="3" fill="#f5c518"/>
+<text x="52" y="477" font-size="16.5" fill="#e6edf3" font-weight="700">May it merge?</text>
+<text x="52" y="501" font-size="14.5" fill="#9fb0c0">no: SHIPPED</text></g>
+<g filter="url(#soft)" class="card"><rect x="270" y="444" width="220" height="76" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="270" y="444" width="6" height="76" rx="3" fill="#f5c518"/>
+<text x="292" y="477" font-size="16.5" fill="#e6edf3" font-weight="700">Still a draft?</text>
+<text x="292" y="501" font-size="14.5" fill="#9fb0c0">yes: ready, look again</text></g>
+<g filter="url(#soft)" class="card"><rect x="510" y="444" width="220" height="76" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="510" y="444" width="6" height="76" rx="3" fill="#f5c518"/>
+<text x="532" y="477" font-size="16.5" fill="#e6edf3" font-weight="700">Newest base?</text>
+<text x="532" y="501" font-size="14.5" fill="#9fb0c0">no: rebase, push</text></g>
+<g filter="url(#soft)" class="card"><rect x="750" y="444" width="220" height="76" rx="14" fill="#141b24" stroke="#3fb950" stroke-width="1.6"/><rect x="750" y="444" width="6" height="76" rx="3" fill="#3fb950"/>
+<text x="772" y="477" font-size="16.5" fill="#e6edf3" font-weight="700">Merge</text>
+<text x="772" y="501" font-size="14.5" fill="#9fb0c0">exactly this commit</text></g>
+<g class="chip"><rect x="400.488" y="226" width="59" height="24" rx="12" fill="#0d1117" stroke="#f5c518"/><text x="429.988" y="242.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">again</text></g>
+<g class="chip"><rect x="640.526" y="226" width="59" height="24" rx="12" fill="#0d1117" stroke="#f5c518"/><text x="670.026" y="242.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">again</text></g>
+<line x1="30" y1="545" x2="62" y2="545" stroke="#9fb0c0" stroke-width="3" marker-end="url(#m-ne)"/><text x="72" y="550" font-size="13.5" fill="#9fb0c0">goes on</text>
+<line x1="148" y1="545" x2="180" y2="545" stroke="#ff5a5f" stroke-width="3" marker-end="url(#m-re)"/><text x="190" y="550" font-size="13.5" fill="#9fb0c0">something is wrong</text>
+<line x1="342" y1="545" x2="374" y2="545" stroke="#f5c518" stroke-width="3" marker-end="url(#m-ye)"/><text x="384" y="550" font-size="13.5" fill="#9fb0c0">back again</text>
+<text x="970" y="550" font-size="13" fill="#6b7d8f" text-anchor="end">sergios-tech</text>
+</svg>

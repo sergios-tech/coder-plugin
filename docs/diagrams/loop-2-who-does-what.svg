@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1080" viewBox="0 0 1000 1080" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ti">Who does what</title>
+<desc id="de">A sequence between you, the conductor, a worker, helpers and GitHub, from the launch to the report.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+<clipPath id="r"><rect width="1000" height="1080" rx="14"/></clipPath>
+<marker id="m-gr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+<marker id="m-ne" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/></marker>
+</defs>
+<rect width="1000" height="1080" rx="14" fill="url(#bg)"/>
+<rect width="1000" height="6" fill="#2dd4bf" clip-path="url(#r)"/>
+<text x="30" y="44" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="3">CODER-LOOP</text>
+<text x="30" y="79" font-size="28" fill="#e6edf3" font-weight="800">Who does what</text>
+<text x="30" y="106" font-size="15" fill="#9fb0c0">One unit from start to finish with ship=merge, when nothing goes wrong. Time runs downwards.</text>
+<line x1="100" y1="180" x2="100" y2="1016" stroke="#2b3947" stroke-width="2"/>
+<line x1="305" y1="180" x2="305" y2="1016" stroke="#2b3947" stroke-width="2"/>
+<line x1="510" y1="180" x2="510" y2="1016" stroke="#2b3947" stroke-width="2"/>
+<line x1="715" y1="180" x2="715" y2="1016" stroke="#2b3947" stroke-width="2"/>
+<line x1="895" y1="180" x2="895" y2="1016" stroke="#2b3947" stroke-width="2"/>
+<path d="M100,212 L303,212" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M305,248 L102,248" fill="none" stroke="#3fb950" stroke-width="2.3" marker-end="url(#m-gr)" opacity="0.9"/>
+<path d="M100,284 L303,284" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M305,320 L508,320" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M510,430 L713,430" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M715,466 L512,466" fill="none" stroke="#3fb950" stroke-width="2.3" marker-end="url(#m-gr)" opacity="0.9"/>
+<path d="M510,576 L893,576" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M510,612 L307,612" fill="none" stroke="#3fb950" stroke-width="2.3" marker-end="url(#m-gr)" opacity="0.9"/>
+<path d="M895,742 L307,742" fill="none" stroke="#3fb950" stroke-width="2.3" marker-end="url(#m-gr)" opacity="0.9"/>
+<path d="M305,778 L508,778" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M510,814 L893,814" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M895,850 L307,850" fill="none" stroke="#3fb950" stroke-width="2.3" marker-end="url(#m-gr)" opacity="0.9"/>
+<path d="M305,886 L508,886" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M510,922 L893,922" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M510,958 L307,958" fill="none" stroke="#3fb950" stroke-width="2.3" marker-end="url(#m-gr)" opacity="0.9"/>
+<path d="M305,994 L102,994" fill="none" stroke="#3fb950" stroke-width="2.3" marker-end="url(#m-gr)" opacity="0.9"/>
+<g filter="url(#soft)" class="card"><rect x="25" y="130" width="150" height="52" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="25" y="130" width="6" height="52" rx="3" fill="#2dd4bf"/>
+<text x="47" y="163" font-size="17" fill="#e6edf3" font-weight="700">You</text></g>
+<g filter="url(#soft)" class="card"><rect x="230" y="130" width="150" height="52" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="230" y="130" width="6" height="52" rx="3" fill="#3b82f6"/>
+<text x="252" y="163" font-size="17" fill="#e6edf3" font-weight="700">Conductor</text></g>
+<g filter="url(#soft)" class="card"><rect x="435" y="130" width="150" height="52" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="435" y="130" width="6" height="52" rx="3" fill="#7c5cff"/>
+<text x="457" y="163" font-size="17" fill="#e6edf3" font-weight="700">Worker</text></g>
+<g filter="url(#soft)" class="card"><rect x="640" y="130" width="150" height="52" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="640" y="130" width="6" height="52" rx="3" fill="#6b7d8f"/>
+<text x="662" y="163" font-size="17" fill="#e6edf3" font-weight="700">Helpers</text></g>
+<g filter="url(#soft)" class="card"><rect x="820" y="130" width="150" height="52" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="820" y="130" width="6" height="52" rx="3" fill="#5b5fc7"/>
+<text x="842" y="163" font-size="17" fill="#e6edf3" font-weight="700">GitHub</text></g>
+<g filter="url(#soft)" class="card"><rect x="420" y="341" width="180" height="62" rx="10" fill="#141b24" stroke="#2b3947"/><text x="510" y="364" font-size="13.5" fill="#9fb0c0" text-anchor="middle">code and tests,</text><text x="510" y="384" font-size="13.5" fill="#9fb0c0" text-anchor="middle">quick check</text></g>
+<g filter="url(#soft)" class="card"><rect x="420" y="487" width="180" height="62" rx="10" fill="#141b24" stroke="#2b3947"/><text x="510" y="510" font-size="13.5" fill="#9fb0c0" text-anchor="middle">repair, review again,</text><text x="510" y="530" font-size="13.5" fill="#9fb0c0" text-anchor="middle">run it, full checks</text></g>
+<g filter="url(#soft)" class="card"><rect x="215" y="633" width="180" height="82" rx="10" fill="#141b24" stroke="#2b3947"/><text x="305" y="656" font-size="13.5" fill="#9fb0c0" text-anchor="middle">compare the evidence</text><text x="305" y="676" font-size="13.5" fill="#9fb0c0" text-anchor="middle">with git; look at CI</text><text x="305" y="696" font-size="13.5" fill="#9fb0c0" text-anchor="middle">every two minutes</text></g>
+<g class="chip"><rect x="119" y="200" width="167" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="202.5" y="216.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">PLAN.md, ship=merge</text></g>
+<g class="chip"><rect x="148.5" y="236" width="108" height="24" rx="12" fill="#0d1117" stroke="#3fb950"/><text x="202.5" y="252.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">launch sheet</text></g>
+<g class="chip"><rect x="164.5" y="272" width="76" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="202.5" y="288.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">Approve</text></g>
+<g class="chip"><rect x="373" y="308" width="69" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="407.5" y="324.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">unit A</text></g>
+<g class="chip"><rect x="555" y="418" width="115" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="612.5" y="434.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">find the bugs</text></g>
+<g class="chip"><rect x="544.5" y="454" width="136" height="24" rx="12" fill="#0d1117" stroke="#3fb950"/><text x="612.5" y="470.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">checked findings</text></g>
+<g class="chip"><rect x="558" y="564" width="108" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="612" y="580.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">push a draft</text></g>
+<g class="chip"><rect x="349" y="600" width="117" height="24" rx="12" fill="#0d1117" stroke="#3fb950"/><text x="407.5" y="616.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">CI-PENDING</text></g>
+<g class="chip"><rect x="763.5" y="730" width="59" height="24" rx="12" fill="#0d1117" stroke="#3fb950"/><text x="793" y="746.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">green</text></g>
+<g class="chip"><rect x="346.5" y="766" width="122" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="407.5" y="782.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">a fresh worker</text></g>
+<g class="chip"><rect x="554.5" y="802" width="115" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="612" y="818.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">mark it ready</text></g>
+<g class="chip"><rect x="742.5" y="838" width="101" height="24" rx="12" fill="#0d1117" stroke="#3fb950"/><text x="793" y="854.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">green again</text></g>
+<g class="chip"><rect x="346.5" y="874" width="122" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="407.5" y="890.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">a fresh worker</text></g>
+<g class="chip"><rect x="540.5" y="910" width="143" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="612" y="926.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">merge this commit</text></g>
+<g class="chip"><rect x="366.5" y="946" width="82" height="24" rx="12" fill="#0d1117" stroke="#3fb950"/><text x="407.5" y="962.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">MERGED</text></g>
+<g class="chip"><rect x="169.5" y="982" width="66" height="24" rx="12" fill="#0d1117" stroke="#3fb950"/><text x="202.5" y="998.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">report</text></g>
+<line x1="30" y1="1055" x2="62" y2="1055" stroke="#9fb0c0" stroke-width="3" marker-end="url(#m-ne)"/><text x="72" y="1060" font-size="13.5" fill="#9fb0c0">request</text>
+<line x1="148" y1="1055" x2="180" y2="1055" stroke="#3fb950" stroke-width="3" marker-end="url(#m-gr)"/><text x="190" y="1060" font-size="13.5" fill="#9fb0c0">answer</text>
+<text x="970" y="1060" font-size="13" fill="#6b7d8f" text-anchor="end">sergios-tech</text>
+</svg>

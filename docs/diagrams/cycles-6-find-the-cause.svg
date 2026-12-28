@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ti">Find the cause, then repair</title>
+<desc id="de">A failure is compared with the base, its cause is proven, repaired in tasks and checked and reviewed again.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+<clipPath id="r"><rect width="1000" height="650" rx="14"/></clipPath>
+<marker id="m-ne" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/></marker>
+<marker id="m-re" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a5f"/></marker>
+</defs>
+<rect width="1000" height="650" rx="14" fill="url(#bg)"/>
+<rect width="1000" height="6" fill="#2dd4bf" clip-path="url(#r)"/>
+<text x="30" y="44" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="3">THE CYCLES · FAILURE</text>
+<text x="30" y="79" font-size="28" fill="#e6edf3" font-weight="800">Find the cause, then repair</text>
+<text x="30" y="106" font-size="15" fill="#9fb0c0">A red check, a product that does not work, a red pipeline: all go this way.</text>
+<path d="M280,176 L373,176" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M625,176 L718,176" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M500,220 L500,262" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M625,308 L718,308" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M500,352 L500,394" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M720,338.8 C678.15,338.8 668.85,422.4 627,422.4" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M870,352 L870,394" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M375,440 L282,440" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M155,484 L155,526" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M280,566 L373,566" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<g filter="url(#soft)" class="card"><rect x="30" y="132" width="250" height="88" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="132" width="6" height="88" rx="3" fill="#ff5a5f"/>
+<text x="52" y="165" font-size="18" fill="#e6edf3" font-weight="700">Something failed</text>
+<text x="52" y="189" font-size="14.5" fill="#9fb0c0">a check, Verify or CI</text></g>
+<g filter="url(#soft)" class="card"><rect x="375" y="132" width="250" height="88" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="375" y="132" width="6" height="88" rx="3" fill="#f5c518"/>
+<text x="397" y="165" font-size="16.5" fill="#e6edf3" font-weight="700">Red without the change?</text>
+<text x="397" y="189" font-size="14.5" fill="#9fb0c0">a check of the project is</text>
+<text x="397" y="209" font-size="14.5" fill="#9fb0c0">tried on the main branch</text></g>
+<g filter="url(#soft)" class="card"><rect x="720" y="132" width="250" height="88" rx="14" fill="#141b24" stroke="#ff5a5f" stroke-width="1.6"/><rect x="720" y="132" width="6" height="88" rx="3" fill="#ff5a5f"/>
+<text x="742" y="165" font-size="18" fill="#e6edf3" font-weight="700">Parked</text>
+<text x="742" y="189" font-size="14.5" fill="#9fb0c0">not this unit's work</text></g>
+<g filter="url(#soft)" class="card"><rect x="375" y="264" width="250" height="88" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="375" y="264" width="6" height="88" rx="3" fill="#f5c518"/>
+<text x="397" y="297" font-size="18" fill="#e6edf3" font-weight="700">Is the cause plain?</text>
+<text x="397" y="321" font-size="14.5" fill="#9fb0c0">such as a missing import</text></g>
+<g filter="url(#soft)" class="card"><rect x="720" y="264" width="250" height="88" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="720" y="264" width="6" height="88" rx="3" fill="#7c5cff"/>
+<text x="742" y="297" font-size="18" fill="#e6edf3" font-weight="700">coder-debug</text>
+<text x="742" y="321" font-size="14.5" fill="#9fb0c0">shows it, narrows it down,</text>
+<text x="742" y="341" font-size="14.5" fill="#9fb0c0">proves it on a copy</text></g>
+<g filter="url(#soft)" class="card"><rect x="375" y="396" width="250" height="88" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="375" y="396" width="6" height="88" rx="3" fill="#3b82f6"/>
+<text x="397" y="429" font-size="18" fill="#e6edf3" font-weight="700">coder-tasks</text>
+<text x="397" y="453" font-size="14.5" fill="#9fb0c0">one task for each repair</text></g>
+<g filter="url(#soft)" class="card"><rect x="720" y="396" width="250" height="88" rx="14" fill="#141b24" stroke="#ff5a5f" stroke-width="1.6"/><rect x="720" y="396" width="6" height="88" rx="3" fill="#ff5a5f"/>
+<text x="742" y="429" font-size="18" fill="#e6edf3" font-weight="700">Parked</text>
+<text x="742" y="453" font-size="14.5" fill="#9fb0c0">with what is missing</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="396" width="250" height="88" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="396" width="6" height="88" rx="3" fill="#3b82f6"/>
+<text x="52" y="429" font-size="18" fill="#e6edf3" font-weight="700">coder-run-tasks</text>
+<text x="52" y="453" font-size="14.5" fill="#9fb0c0">one commit for each task</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="528" width="250" height="76" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="528" width="6" height="76" rx="3" fill="#f5c518"/>
+<text x="52" y="561" font-size="18" fill="#e6edf3" font-weight="700">Did anything change?</text>
+<text x="52" y="585" font-size="14.5" fill="#ff8a8f">no: parked</text></g>
+<g filter="url(#soft)" class="card"><rect x="375" y="528" width="250" height="76" rx="14" fill="#141b24" stroke="#3fb950" stroke-width="1.6"/><rect x="375" y="528" width="6" height="76" rx="3" fill="#3fb950"/>
+<text x="397" y="561" font-size="18" fill="#e6edf3" font-weight="700">Quick check</text>
+<text x="397" y="585" font-size="14.5" fill="#9fb0c0">then a new review round</text></g>
+<g class="chip"><rect x="649" y="164" width="45" height="24" rx="12" fill="#0d1117" stroke="#ff5a5f"/><text x="671.5" y="180.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">yes</text></g>
+<g class="chip"><rect x="481" y="229" width="38" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="500" y="245.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">no</text></g>
+<g class="chip"><rect x="652.5" y="296" width="38" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="671.5" y="312.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">no</text></g>
+<g class="chip"><rect x="477.5" y="361" width="45" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="500" y="377.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">yes</text></g>
+<g class="chip"><rect x="640.5" y="368.6" width="66" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="673.5" y="385.1" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">proven</text></g>
+<g class="chip"><rect x="823" y="361" width="94" height="24" rx="12" fill="#0d1117" stroke="#ff5a5f"/><text x="870" y="377.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">not proven</text></g>
+<g class="chip"><rect x="304" y="554" width="45" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="326.5" y="570.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">yes</text></g>
+<line x1="30" y1="625" x2="62" y2="625" stroke="#9fb0c0" stroke-width="3" marker-end="url(#m-ne)"/><text x="72" y="630" font-size="13.5" fill="#9fb0c0">goes on</text>
+<line x1="148" y1="625" x2="180" y2="625" stroke="#ff5a5f" stroke-width="3" marker-end="url(#m-re)"/><text x="190" y="630" font-size="13.5" fill="#9fb0c0">something is wrong</text>
+<text x="342" y="630" font-size="13.5" fill="#6b7d8f">Nobody guesses a repair.</text>
+<text x="970" y="630" font-size="13" fill="#6b7d8f" text-anchor="end">sergios-tech</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="450" viewBox="0 0 1000 450" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ti">A larger unit: task by task</title>
+<desc id="de">A task is done by a fresh agent; with proof it is committed, without proof it gets a second try, then it is taken out and the unit is parked.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+<clipPath id="r"><rect width="1000" height="450" rx="14"/></clipPath>
+<marker id="m-ne" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/></marker>
+<marker id="m-re" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a5f"/></marker>
+<marker id="m-ye" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c518"/></marker>
+</defs>
+<rect width="1000" height="450" rx="14" fill="url(#bg)"/>
+<rect width="1000" height="6" fill="#2dd4bf" clip-path="url(#r)"/>
+<text x="30" y="44" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="3">THE CYCLES · BUILD</text>
+<text x="30" y="79" font-size="28" fill="#e6edf3" font-weight="800">A larger unit: task by task</text>
+<text x="30" y="106" font-size="15" fill="#9fb0c0">Each task gets a fresh agent, a check of its proof, and a commit of its own.</text>
+<path d="M234,213 L273,213" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M479,213 L519,213" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M725,213 L764,213" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M868,170 C868,128 132,126 132,168" fill="none" stroke="#f5c518" stroke-width="2.3" marker-end="url(#m-ye)" opacity="0.9"/>
+<path d="M561.8,256 C561.8,300 377,302 377,258" fill="none" stroke="#f5c518" stroke-width="2.3" marker-end="url(#m-ye)" opacity="0.9"/>
+<path d="M674,256 L674.9,320" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M730,359 L764,359" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<g filter="url(#soft)" class="card"><rect x="30" y="170" width="204" height="86" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="170" width="6" height="86" rx="3" fill="#3b82f6"/>
+<text x="52" y="203" font-size="17" fill="#e6edf3" font-weight="700">Next task</text>
+<text x="52" y="227" font-size="14.5" fill="#9fb0c0">from the list</text></g>
+<g filter="url(#soft)" class="card"><rect x="275" y="170" width="204" height="86" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="275" y="170" width="6" height="86" rx="3" fill="#7c5cff"/>
+<text x="297" y="203" font-size="17" fill="#e6edf3" font-weight="700">A fresh agent</text>
+<text x="297" y="227" font-size="14.5" fill="#9fb0c0">does this one task</text></g>
+<g filter="url(#soft)" class="card"><rect x="521" y="170" width="204" height="86" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="521" y="170" width="6" height="86" rx="3" fill="#f5c518"/>
+<text x="543" y="203" font-size="17" fill="#e6edf3" font-weight="700">Is the proof there?</text>
+<text x="543" y="227" font-size="14.5" fill="#9fb0c0">its check has passed</text></g>
+<g filter="url(#soft)" class="card"><rect x="766" y="170" width="204" height="86" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="766" y="170" width="6" height="86" rx="3" fill="#3fb950"/>
+<text x="788" y="203" font-size="17" fill="#e6edf3" font-weight="700">One commit</text>
+<text x="788" y="227" font-size="14.5" fill="#9fb0c0">with only its files</text></g>
+<g filter="url(#soft)" class="card"><rect x="440" y="322" width="290" height="74" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="440" y="322" width="6" height="74" rx="3" fill="#ff5a5f"/>
+<text x="462" y="355" font-size="18" fill="#e6edf3" font-weight="700">Take the edits out</text>
+<text x="462" y="379" font-size="14.5" fill="#9fb0c0">they are kept as a patch</text></g>
+<g filter="url(#soft)" class="card"><rect x="766" y="322" width="204" height="74" rx="14" fill="#141b24" stroke="#ff5a5f" stroke-width="1.6"/><rect x="766" y="322" width="6" height="74" rx="3" fill="#ff5a5f"/>
+<text x="788" y="355" font-size="18" fill="#e6edf3" font-weight="700">Parked</text>
+<text x="788" y="379" font-size="14.5" fill="#9fb0c0">the unit stops</text></g>
+<g class="chip"><rect x="474" y="125.5" width="52" height="24" rx="12" fill="#0d1117" stroke="#f5c518"/><text x="500" y="142" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">next</text></g>
+<g class="chip"><rect x="408.4" y="278" width="122" height="24" rx="12" fill="#0d1117" stroke="#f5c518"/><text x="469.4" y="294.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">no, first time</text></g>
+<g class="chip"><rect x="623.95" y="276" width="101" height="24" rx="12" fill="#0d1117" stroke="#ff5a5f"/><text x="674.45" y="292.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">second time</text></g>
+<line x1="30" y1="425" x2="62" y2="425" stroke="#9fb0c0" stroke-width="3" marker-end="url(#m-ne)"/><text x="72" y="430" font-size="13.5" fill="#9fb0c0">goes on</text>
+<line x1="148" y1="425" x2="180" y2="425" stroke="#f5c518" stroke-width="3" marker-end="url(#m-ye)"/><text x="190" y="430" font-size="13.5" fill="#9fb0c0">back again</text>
+<line x1="287" y1="425" x2="319" y2="425" stroke="#ff5a5f" stroke-width="3" marker-end="url(#m-re)"/><text x="329" y="430" font-size="13.5" fill="#9fb0c0">something is wrong</text>
+<text x="970" y="430" font-size="13" fill="#6b7d8f" text-anchor="end">sergios-tech</text>
+</svg>

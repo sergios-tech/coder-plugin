@@ -61,13 +61,7 @@ You need git and bash 3.2 or newer, on Linux, macOS or WSL. For GitHub issues an
 | [Every skill](docs/skills.md) | What does each skill take, write and answer? |
 | [Working on this plugin](docs/development.md) | How is it built and tested? |
 
-```mermaid
-flowchart LR
-    plan["Specify<br/>and plan"] --> ok{"You<br/>approve"}
-    ok --> build["Build"] --> review["Review"] --> verify["Verify"] --> ship["Ship<br/>and report"]
-    review -- "repair" --> build
-    verify -- "repair" --> build
-```
+![Specify and plan, approve, build, review, verify, ship and report. Review and verify can send the work back to build.](docs/diagrams/overview.svg)
 
 ## Which skill when
 

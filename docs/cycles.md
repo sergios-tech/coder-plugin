@@ -18,25 +18,7 @@ The stages and limits are those of the default profile. A profile of your own ca
 
 ## All of them at a glance
 
-```mermaid
-flowchart TD
-    p["0 Prepare<br/>branch and worktree"] --> i["1 Implement<br/>test first"]
-    i --> g["2 Gates<br/>quick check"]
-    g --> r["3 Review"]
-    r -- "something to repair" --> fix["Repair"]
-    fix --> g
-    r -- "nothing left" --> v["4 Verify<br/>run the product"]
-    v -- "doesn't work" --> why["Find the cause"]
-    v -- "works" --> f["5 Full checks"]
-    f -- "red" --> why
-    f -- "green" --> s["6 Ship<br/>onto the current base,<br/>then push"]
-    s --> ci{"CI"}
-    ci -- "red" --> why
-    ci -- "main branch moved" --> s
-    ci -- "green" --> m["Merge,<br/>if you allowed it"]
-    m --> d["7 Done<br/>settle the issue"]
-    why --> fix
-```
+![A unit goes through prepare, implement, gates, review, verify, full checks, ship and done. Findings and failures go to repair, and every repair goes back to the gates and a new review.](diagrams/cycles-1-glance.svg)
 
 One rule holds it together: **every repair goes back to the quick check and through a new review.** No repair reaches a pull request unseen, however small.
 
@@ -57,32 +39,13 @@ The order has a reason too. The quick check takes a minute or so and runs often.
 
 For new behaviour, one small circle for each behaviour:
 
-```mermaid
-flowchart TD
-    a["Write one test"] --> b["Run it:<br/>it must fail"]
-    b --> c["Write just enough<br/>code"]
-    c --> d["Run it:<br/>it passes"]
-    d --> e{"More<br/>behaviour?"}
-    e -- "yes" --> a
-    e -- "no" --> f["Put a small mistake<br/>into the code"]
-    f --> g{"Does a test<br/>notice?"}
-    g -- "no" --> h["Improve the test"] --> f
-    g -- "yes" --> i(["Code back as it was,<br/>commit"])
-```
+![Write a test, see it fail, write code, see it pass; then break the code on purpose and see whether a test notices.](diagrams/cycles-2-test-first.svg)
 
 The second half answers a question that green tests leave open: would they turn red if the code were wrong? A script makes the mistake, runs the tests and puts the file back byte for byte, also after an interruption.
 
 **A larger unit** gets a task list first. Then each task has its own circle:
 
-```mermaid
-flowchart TD
-    t["Next task"] --> x["A fresh agent<br/>does it"]
-    x --> y{"Is the proof<br/>there?"}
-    y -- "yes" --> z["One commit"] --> t
-    y -- "no, first time" --> x
-    y -- "no, second time" --> q["Take the edits out,<br/>keep them as a patch"]
-    q --> park(["The unit is parked"])
-```
+![A task is done by a fresh agent; with proof it is committed, without proof it gets a second try, then it is taken out and the unit is parked.](diagrams/cycles-3-task-list.svg)
 
 **A unit that reports a bug** doesn't start with code but with [the cause](#3-a-failure-find-the-cause-then-repair). If the bug can't be shown, nobody guesses: the unit is parked and says what is missing.
 
@@ -90,41 +53,13 @@ flowchart TD
 
 ### One round
 
-```mermaid
-flowchart TD
-    fr["Freeze the change<br/>everybody sees the same code"] --> s1["New code"]
-    fr --> s2["Lost guarantees"]
-    fr --> s3["Connected code"]
-    fr --> s4["Security"]
-    fr --> s5["Project rules<br/>and intent"]
-    s1 --> m["One list,<br/>duplicates joined"]
-    s2 --> m
-    s3 --> m
-    s4 --> m
-    s5 --> m
-    m --> c["Checkers try to disprove<br/>each finding"]
-    c --> x1["CONFIRMED<br/>shown step by step"]
-    c --> x2["PLAUSIBLE<br/>one step unproven"]
-    c --> x3["REJECTED<br/>disproved, with the line"]
-```
+![The change is frozen, searched from five viewpoints, merged into one list and checked by others, who give one of three verdicts.](diagrams/cycles-4-review-round.svg)
 
 The searchers don't see each other's results. A checker isn't told who raised a finding, or how many did. It gives each one a verdict, a severity, and an origin: did this change bring it in, or was it there before?
 
 ### From round to round
 
-```mermaid
-flowchart TD
-    r1["Round 1, with --fix<br/>repairs what is confirmed"] --> op{"Anything open that<br/>must be repaired?"}
-    op -- "no" --> ch{"Did this round<br/>change code?"}
-    ch -- "no" --> done(["On to Verify"])
-    ch -- "yes" --> qc["Quick check"]
-    op -- "yes" --> lim{"Five rounds<br/>used?"}
-    lim -- "yes" --> park(["Parked: review<br/>rounds exhausted"])
-    lim -- "no" --> rep["Repair it:<br/>a task list, one commit each"]
-    rep --> qc
-    qc --> next["Next round, without --fix<br/>looks at the whole change again"]
-    next --> op
-```
+![Rounds repeat until nothing is open and nothing was changed; after five rounds the unit is parked.](diagrams/cycles-5-rounds.svg)
 
 What has to be repaired?
 
@@ -144,20 +79,7 @@ What has to be repaired?
 
 A failed check, a product that doesn't do what it should, a red pipeline: all take the same way.
 
-```mermaid
-flowchart TD
-    f["Something failed"] --> b{"A check of the project:<br/>red without<br/>the change too?"}
-    b -- "yes" --> p1(["Parked: not this<br/>unit's work"])
-    b -- "no" --> o{"Does the message<br/>name the cause?"}
-    o -- "yes, such as a<br/>missing import" --> t
-    o -- "no" --> d["coder-debug: show it, narrow it down,<br/>prove the cause on a copy"]
-    d -- "not shown or not proven" --> p2(["Parked: what is missing"])
-    d -- "proven" --> t["coder-tasks: a task<br/>for each repair"]
-    t --> r["coder-run-tasks:<br/>one commit each"]
-    r --> n{"Did anything<br/>change?"}
-    n -- "no" --> p3(["Parked: the same code<br/>would fail again"])
-    n -- "yes" --> q["Quick check,<br/>new review round"]
-```
+![A failure is compared with the base, its cause is proven, repaired in tasks and checked and reviewed again.](diagrams/cycles-6-find-the-cause.svg)
 
 - **"Red without the change too?"** is tried, not guessed: the same command runs in a throwaway worktree of the main branch.
 - **A cause counts as proven** when one change on the copy makes the problem go away, and taking it back brings the problem back.
@@ -167,17 +89,7 @@ flowchart TD
 
 Tests say that the parts do what their authors thought. `coder-verify` runs the whole as a user would.
 
-```mermaid
-flowchart TD
-    s["Bring the branch onto<br/>the current main branch"] --> e["Write down input and<br/>expected result"]
-    e --> b["Build and start"]
-    b --> x["Use it, and try<br/>to break it"]
-    x --> c["Compare"]
-    c --> z["Stop what<br/>was started"]
-    z --> v{"As<br/>expected?"}
-    v -- "yes" --> full["Full checks, once"]
-    v -- "no" --> why["Find the cause"]
-```
+![Seven steps from the current base to the full checks or to finding the cause.](diagrams/cycles-7-verify.svg)
 
 The expectation is written down **before** the product runs, so that the output can't colour it.
 
@@ -187,18 +99,7 @@ If there is nothing to run, as for a change to documents, or if it can't be star
 
 While a unit is being worked on, others merge. Before each push and each merge, the branch is brought up to date:
 
-```mermaid
-flowchart TD
-    a{"Does the branch have<br/>the newest base?"} -- "yes" --> go(["Push or merge"])
-    a -- "no" --> n{"Three rebases<br/>used?"}
-    n -- "yes" --> park(["Parked: the base<br/>keeps moving"])
-    n -- "no" --> r["Rebase"]
-    r -- "no conflict" --> c{"Full checks<br/>green?"}
-    c -- "yes" --> go
-    c -- "no" --> why["Find the cause,<br/>repair, review"]
-    r -- "conflict" --> k["Resolve it so that<br/>both sides survive"]
-    k --> q["Quick check"] --> cr["One extra review round"] --> v["Verify and<br/>full checks again"] --> a
-```
+![The branch is rebased at most three times; conflicts lead to an extra review round.](diagrams/cycles-8-base-moves.svg)
 
 - **A conflict costs none of the five rounds.** The review after it is an extra one: a unit isn't to be parked because a colleague was faster.
 - **"Take ours" or "take theirs"** for a whole file is not a resolution. If both sides can't be kept, the unit is parked.
@@ -207,23 +108,7 @@ flowchart TD
 
 ## 6. CI and the merge
 
-```mermaid
-flowchart TD
-    p["Pushed, as a draft"] --> w["Look every<br/>two minutes"]
-    w --> r{"Red?"}
-    r -- "yes" --> n{"The first<br/>red?"}
-    n -- "yes" --> why["Find the cause,<br/>repair, review, push"] --> w
-    n -- "no" --> pk(["Parked"])
-    r -- "no" --> k{"In conflict,<br/>or canceled<br/>by a merge?"}
-    k -- "yes" --> rb["Rebase and push"] --> w
-    k -- "no, green" --> l{"May it<br/>merge?"}
-    l -- "no" --> sh(["SHIPPED"])
-    l -- "yes" --> dr{"Still a<br/>draft?"}
-    dr -- "yes" --> rd["Mark it ready"] --> w
-    dr -- "no" --> b{"Newest<br/>base?"}
-    b -- "no" --> rb
-    b -- "yes" --> m(["Merge exactly<br/>this commit"])
-```
+![The checks are read every two minutes; green leads towards the merge, red and conflicts lead to repairs and a new push.](diagrams/cycles-9-ci-and-merge.svg)
 
 - **No result after two hours:** the loop waits once more for as long, then parks the unit.
 - **Two greens before a merge.** Marking a pull request as ready can start further checks. So only a green that was read *after* that counts.
@@ -234,17 +119,7 @@ flowchart TD
 
 ## 7. A question, or a stop
 
-```mermaid
-flowchart TD
-    q["The worker needs a decision"] --> a{"Covered by<br/>your approval?"}
-    a -- "yes" --> go["Go on, and<br/>write it down"]
-    a -- "no" --> h{"A hard stop?"}
-    h -- "no, and<br/>recommendations is on" --> rec["Take the recommended answer,<br/>write it down with the others"] --> go
-    h -- "no, and<br/>recommendations is off" --> p["PARKED,<br/>with question and options"]
-    h -- "yes" --> p
-    p --> y["You are asked,<br/>or you use answer"]
-    y --> f["A fresh worker<br/>applies your answer"] --> go
-```
+![Decisions covered by the approval go on, recommended answers are logged, and hard stops always wait for you.](diagrams/cycles-10-questions.svg)
 
 There are three kinds of stop:
 
@@ -266,12 +141,7 @@ The other units don't wait for your answer, only those that build on this one. A
 
 A tool crashes, or a worker ends without a usable result. This cycle belongs to the conductor:
 
-```mermaid
-flowchart LR
-    e["Failure, or evidence<br/>that doesn't fit"] --> n{"The first<br/>for this unit?"}
-    n -- "yes" --> w["A fresh worker goes on<br/>from the files"]
-    n -- "no" --> x(["ERROR,<br/>in the report"])
-```
+![The first failure starts a fresh worker, the second ends the unit with an error.](diagrams/cycles-11-worker-fails.svg)
 
 The fresh worker repeats no stage that has valid evidence.
 

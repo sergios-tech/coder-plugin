@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ti">Test first</title>
+<desc id="de">Write a test, see it fail, write code, see it pass; then break the code on purpose and see whether a test notices.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+<clipPath id="r"><rect width="1000" height="520" rx="14"/></clipPath>
+<marker id="m-ne" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/></marker>
+<marker id="m-ye" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c518"/></marker>
+</defs>
+<rect width="1000" height="520" rx="14" fill="url(#bg)"/>
+<rect width="1000" height="6" fill="#2dd4bf" clip-path="url(#r)"/>
+<text x="30" y="44" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="3">THE CYCLES · BUILD</text>
+<text x="30" y="79" font-size="28" fill="#e6edf3" font-weight="800">Test first</text>
+<text x="30" y="106" font-size="15" fill="#9fb0c0">The first circle builds the behaviour, the second shows that the tests can fail.</text>
+<path d="M234,221 L273,221" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M479,221 L519,221" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M725,221 L764,221" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M868,176 C868,132 132,130 132,174" fill="none" stroke="#f5c518" stroke-width="2.3" marker-end="url(#m-ye)" opacity="0.9"/>
+<path d="M868,266 L868,368" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M766,415 L682,415" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M440,415 L332,415" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M560,370 C560,328 806.8,326 806.8,368" fill="none" stroke="#f5c518" stroke-width="2.3" marker-end="url(#m-ye)" opacity="0.9"/>
+<g filter="url(#soft)" class="card"><rect x="30" y="176" width="204" height="90" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="176" width="6" height="90" rx="3" fill="#3b82f6"/>
+<circle cx="65" cy="203" r="15" fill="#0d1117" stroke="#3b82f6" stroke-width="1.6"/><text x="65" y="208.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">1</text>
+<text x="89" y="209" font-size="17" fill="#e6edf3" font-weight="700">Write a test</text>
+<text x="52" y="233" font-size="14.5" fill="#9fb0c0">for one behaviour</text></g>
+<g filter="url(#soft)" class="card"><rect x="275" y="176" width="204" height="90" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="275" y="176" width="6" height="90" rx="3" fill="#ff5a5f"/>
+<circle cx="310" cy="203" r="15" fill="#0d1117" stroke="#ff5a5f" stroke-width="1.6"/><text x="310" y="208.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">2</text>
+<text x="334" y="209" font-size="17" fill="#e6edf3" font-weight="700">It must fail</text>
+<text x="297" y="233" font-size="14.5" fill="#9fb0c0">because the code</text>
+<text x="297" y="253" font-size="14.5" fill="#9fb0c0">is not there yet</text></g>
+<g filter="url(#soft)" class="card"><rect x="521" y="176" width="204" height="90" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="521" y="176" width="6" height="90" rx="3" fill="#3b82f6"/>
+<circle cx="556" cy="203" r="15" fill="#0d1117" stroke="#3b82f6" stroke-width="1.6"/><text x="556" y="208.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">3</text>
+<text x="580" y="209" font-size="17" fill="#e6edf3" font-weight="700">Write the code</text>
+<text x="543" y="233" font-size="14.5" fill="#9fb0c0">just enough for it</text></g>
+<g filter="url(#soft)" class="card"><rect x="766" y="176" width="204" height="90" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="766" y="176" width="6" height="90" rx="3" fill="#3fb950"/>
+<circle cx="801" cy="203" r="15" fill="#0d1117" stroke="#3fb950" stroke-width="1.6"/><text x="801" y="208.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">4</text>
+<text x="825" y="209" font-size="17" fill="#e6edf3" font-weight="700">It passes</text>
+<text x="788" y="233" font-size="14.5" fill="#9fb0c0">all tests of the file</text></g>
+<g filter="url(#soft)" class="card"><rect x="766" y="370" width="204" height="90" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="766" y="370" width="6" height="90" rx="3" fill="#f5c518"/>
+<circle cx="801" cy="397" r="15" fill="#0d1117" stroke="#f5c518" stroke-width="1.6"/><text x="801" y="402.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">5</text>
+<text x="825" y="403" font-size="17" fill="#e6edf3" font-weight="700">Break it</text>
+<text x="788" y="427" font-size="14.5" fill="#9fb0c0">a small mistake</text>
+<text x="788" y="447" font-size="14.5" fill="#9fb0c0">in the code</text></g>
+<g filter="url(#soft)" class="card"><rect x="440" y="370" width="240" height="90" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="440" y="370" width="6" height="90" rx="3" fill="#f5c518"/>
+<circle cx="475" cy="397" r="15" fill="#0d1117" stroke="#f5c518" stroke-width="1.6"/><text x="475" y="402.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">6</text>
+<text x="499" y="403" font-size="17" fill="#e6edf3" font-weight="700">Does a test notice?</text>
+<text x="462" y="427" font-size="14.5" fill="#9fb0c0">no: improve that test</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="370" width="300" height="90" rx="14" fill="#141b24" stroke="#3fb950" stroke-width="1.6"/><rect x="30" y="370" width="6" height="90" rx="3" fill="#3fb950"/>
+<circle cx="65" cy="397" r="15" fill="#0d1117" stroke="#3fb950" stroke-width="1.6"/><text x="65" y="402.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">7</text>
+<text x="89" y="403" font-size="17" fill="#e6edf3" font-weight="700">Code back, commit</text>
+<text x="52" y="427" font-size="14.5" fill="#9fb0c0">the file is as it was,</text>
+<text x="52" y="447" font-size="14.5" fill="#9fb0c0">byte for byte</text></g>
+<g class="chip"><rect x="439" y="130" width="122" height="24" rx="12" fill="#0d1117" stroke="#f5c518"/><text x="500" y="146.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">more behaviour</text></g>
+<g class="chip"><rect x="828" y="305" width="80" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="868" y="321.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">all done</text></g>
+<g class="chip"><rect x="363.5" y="403" width="45" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="386" y="419.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">yes</text></g>
+<g class="chip"><rect x="664.4" y="325.5" width="38" height="24" rx="12" fill="#0d1117" stroke="#f5c518"/><text x="683.4" y="342" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">no</text></g>
+<line x1="30" y1="495" x2="62" y2="495" stroke="#9fb0c0" stroke-width="3" marker-end="url(#m-ne)"/><text x="72" y="500" font-size="13.5" fill="#9fb0c0">goes on</text>
+<line x1="148" y1="495" x2="180" y2="495" stroke="#f5c518" stroke-width="3" marker-end="url(#m-ye)"/><text x="190" y="500" font-size="13.5" fill="#9fb0c0">back again</text>
+<text x="970" y="500" font-size="13" fill="#6b7d8f" text-anchor="end">sergios-tech</text>
+</svg>

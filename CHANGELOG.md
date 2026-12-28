@@ -6,6 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-28
+
+### Changed
+
+- All diagrams of the documentation are drawn by hand now, in one style, with a text description for screen readers.
+  They are in `docs/diagrams/`.
+
 ## [0.5.3] - 2026-12-28
 
 ### Added
@@ -198,7 +205,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.0...v0.5.1

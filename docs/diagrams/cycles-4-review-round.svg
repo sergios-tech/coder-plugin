@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ti">One review round</title>
+<desc id="de">The change is frozen, searched from five viewpoints, merged into one list and checked by others, who give one of three verdicts.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+<clipPath id="r"><rect width="1000" height="650" rx="14"/></clipPath>
+<marker id="m-ne" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/></marker>
+</defs>
+<rect width="1000" height="650" rx="14" fill="url(#bg)"/>
+<rect width="1000" height="6" fill="#2dd4bf" clip-path="url(#r)"/>
+<text x="30" y="44" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="3">THE CYCLES · REVIEW</text>
+<text x="30" y="79" font-size="28" fill="#e6edf3" font-weight="800">One review round</text>
+<text x="30" y="106" font-size="15" fill="#9fb0c0">Whoever finds something does not decide whether it is a bug.</text>
+<path d="M116.01,192 L116,230" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M116,316 L116.01,354" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M307.958,192 L308,230" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M308,316 L307.958,354" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M500,192 L500,230" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M500,316 L500,354" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M692.042,192 L692,230" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M692,316 L692.042,354" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M883.99,192 L884,230" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M884,316 L883.99,354" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M500,416 L500,438" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M180.024,500 L180,522" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M500,500 L500,522" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M819.976,500 L820,522" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<g filter="url(#soft)" class="card"><rect x="30" y="132" width="940" height="60" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="132" width="6" height="60" rx="3" fill="#3b82f6"/>
+<text x="52" y="165" font-size="18" fill="#e6edf3" font-weight="700">Freeze the change</text><text x="250" y="165" font-size="14.5" fill="#9fb0c0">everybody looks at exactly the same code</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="232" width="172" height="84" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="232" width="6" height="84" rx="3" fill="#7c5cff"/>
+<text x="52" y="265" font-size="15.5" fill="#e6edf3" font-weight="700">New code</text>
+<text x="52" y="289" font-size="14.5" fill="#9fb0c0">wrong results</text></g>
+<g filter="url(#soft)" class="card"><rect x="222" y="232" width="172" height="84" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="222" y="232" width="6" height="84" rx="3" fill="#7c5cff"/>
+<text x="244" y="265" font-size="15.5" fill="#e6edf3" font-weight="700">Lost guarantees</text>
+<text x="244" y="289" font-size="14.5" fill="#9fb0c0">what is gone now</text></g>
+<g filter="url(#soft)" class="card"><rect x="414" y="232" width="172" height="84" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="414" y="232" width="6" height="84" rx="3" fill="#7c5cff"/>
+<text x="436" y="265" font-size="15.5" fill="#e6edf3" font-weight="700">Connected code</text>
+<text x="436" y="289" font-size="14.5" fill="#9fb0c0">who uses it</text></g>
+<g filter="url(#soft)" class="card"><rect x="606" y="232" width="172" height="84" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="606" y="232" width="6" height="84" rx="3" fill="#7c5cff"/>
+<text x="628" y="265" font-size="15.5" fill="#e6edf3" font-weight="700">Security</text>
+<text x="628" y="289" font-size="14.5" fill="#9fb0c0">data from outside</text></g>
+<g filter="url(#soft)" class="card"><rect x="798" y="232" width="172" height="84" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="798" y="232" width="6" height="84" rx="3" fill="#7c5cff"/>
+<text x="820" y="265" font-size="15.5" fill="#e6edf3" font-weight="700">Rules, intent</text>
+<text x="820" y="289" font-size="14.5" fill="#9fb0c0">what was asked for</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="356" width="940" height="60" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="356" width="6" height="60" rx="3" fill="#3b82f6"/>
+<text x="52" y="389" font-size="18" fill="#e6edf3" font-weight="700">One list</text><text x="250" y="389" font-size="14.5" fill="#9fb0c0">the same finding from two searchers counts once</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="440" width="940" height="60" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="440" width="6" height="60" rx="3" fill="#f5c518"/>
+<text x="52" y="473" font-size="18" fill="#e6edf3" font-weight="700">Checkers</text><text x="250" y="473" font-size="14.5" fill="#9fb0c0">other agents, who try to disprove each finding first</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="524" width="300" height="80" rx="14" fill="#141b24" stroke="#ff5a5f" stroke-width="1.6"/><rect x="30" y="524" width="6" height="80" rx="3" fill="#ff5a5f"/>
+<text x="52" y="557" font-size="18" fill="#e6edf3" font-weight="700">CONFIRMED</text>
+<text x="52" y="581" font-size="14.5" fill="#9fb0c0">shown step by step</text></g>
+<g filter="url(#soft)" class="card"><rect x="350" y="524" width="300" height="80" rx="14" fill="#141b24" stroke="#f5c518" stroke-width="1.6"/><rect x="350" y="524" width="6" height="80" rx="3" fill="#f5c518"/>
+<text x="372" y="557" font-size="18" fill="#e6edf3" font-weight="700">PLAUSIBLE</text>
+<text x="372" y="581" font-size="14.5" fill="#9fb0c0">one step is not proven</text></g>
+<g filter="url(#soft)" class="card"><rect x="670" y="524" width="300" height="80" rx="14" fill="#141b24" stroke="#6b7d8f" stroke-width="1.6"/><rect x="670" y="524" width="6" height="80" rx="3" fill="#6b7d8f"/>
+<text x="692" y="557" font-size="18" fill="#e6edf3" font-weight="700">REJECTED</text>
+<text x="692" y="581" font-size="14.5" fill="#9fb0c0">disproved, with the line</text></g>
+<line x1="30" y1="625" x2="62" y2="625" stroke="#9fb0c0" stroke-width="3" marker-end="url(#m-ne)"/><text x="72" y="630" font-size="13.5" fill="#9fb0c0">goes on</text>
+<text x="148" y="630" font-size="13.5" fill="#6b7d8f">Searchers do not see each other. Checkers are not told who found what.</text>
+<text x="970" y="630" font-size="13" fill="#6b7d8f" text-anchor="end">sergios-tech</text>
+</svg>

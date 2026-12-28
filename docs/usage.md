@@ -12,27 +12,7 @@ Every argument of every skill is in [skills.md](skills.md).
 
 ## The way from idea to merge
 
-```mermaid
-flowchart TD
-    idea(["An idea"]) --> spec["coder-spec<br/>SPEC.md: what must be true"]
-    open(["An open design question"]) --> proto["coder-prototype<br/>an answer"]
-    proto --> spec
-    issues(["Issues people filed"]) --> triage["coder-triage<br/>a brief for each"]
-    spec --> plan["coder-plan<br/>PLAN.md: units to merge one by one"]
-    plan --> loop["coder-loop<br/>works unattended"]
-    triage --> loop
-    plan --> hand["you, unit by unit"]
-    small(["A small change"]) --> hand
-    hand --> tests["coder-tests<br/>test first"]
-    hand --> tasks["coder-tasks, coder-run-tasks<br/>one commit for each task"]
-    tests --> review["coder-review --fix"]
-    tasks --> review
-    review --> verify["coder-verify"]
-    verify --> commit["coder-commit"]
-    commit --> done(["A pull request, or a merge"])
-    loop --> done
-    done -. "after a run" .-> retro["coder-retro<br/>what to do better"]
-```
+![Four starting points lead to work by hand or to the loop, and both end in a pull request or a merge.](diagrams/usage-1-idea-to-merge.svg)
 
 You can begin anywhere. A small change needs no specification, and a good issue can go to the loop as it is.
 

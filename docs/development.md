@@ -5,7 +5,7 @@
 | `skills/<name>/SKILL.md` | one skill; longer parts that it reads only when needed lie beside it |
 | `agents/` | the agent that does one task from a list |
 | `scripts/` | the parts that a program does better than a model: git, bookkeeping, checks |
-| `docs/` | the documentation; change it together with the behaviour that it describes, and look at a changed diagram before you publish it |
+| `docs/` | the documentation; change it together with the behaviour that it describes, and look at a changed picture in `docs/diagrams/` before you publish it; its `<desc>` and the text in the page say the same |
 | `tests/` | the checks, and the scripts that make test projects in `tests/fixtures/` |
 
 Load the folder as a plugin in a session, and try a changed skill in a throwaway repository. Test it with nothing but its own permissions, because a session that allows everything hides a missing one.
