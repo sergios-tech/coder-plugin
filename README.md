@@ -50,6 +50,126 @@ You need git and bash 3.2 or newer, on Linux, macOS or WSL. For GitHub issues an
 
 `ship=local` stays on local branches, `ship=pr` opens draft pull requests, and `ship=merge` merges what is green. Add `dry-run` to see only the launch sheet.
 
+## An example: from one prompt to the loop
+
+A library's web page shows members their loans, and they should be able to download them. This is the whole way, with every skill in its place:
+
+![A prompt becomes a specification, is completed by a prototype, cut into a plan and worked through by the loop, which builds, reviews, verifies and ships each unit. The remaining skills each do one job on their own.](docs/diagrams/skills-from-prompt-to-loop.svg)
+
+**1. Say what you want.** `coder-spec` reads the project first, so it asks you only what the code and the documents can't answer. It writes a `SPEC.md` with numbered criteria (`AC-1`, `AC-2` and so on), each one something that can be checked: "no loans: only the header row" instead of "handles empty lists". Read them carefully, because everything after this is measured by them.
+
+```
+/sergios-tech:coder-spec let members export their loans as CSV
+```
+
+**2. Settle what is still open.** Most of the time you can leave this step out. It helps when trying something is faster than discussing it. `coder-prototype` builds the least that can answer one question. You try it and decide, the decision goes into the specification with its reason, and the code is not used again.
+
+```
+/sergios-tech:coder-prototype "one file per year?" --spec <the SPEC.md>
+```
+
+**3. Cut it into units.** A unit is a piece that can be built, reviewed and merged alone. `coder-plan` writes down which files each unit touches, what it waits for and how to prove that it works. A table shows which unit meets which criterion, so none gets lost. Here, B needs A, because the button calls the export.
+
+```
+/sergios-tech:coder-plan <the SPEC.md>
+```
+
+**4. Hand it over.** `coder-loop` finds the project's checks and shows a launch sheet: the units, their order, and every kind of command that writes something. Nothing starts before you approve it, and what is not on it is not done.
+
+```
+/sergios-tech:coder-loop <the PLAN.md> ship=pr
+```
+
+**Inside the loop,** each unit gets a worker of its own, which calls the other skills by itself:
+
+| Stage | Skill | What happens |
+|---|---|---|
+| Build | `coder-tests` | One behaviour after the other: a test that fails, then the code that makes it pass. A large unit is cut up by `coder-tasks` and built by `coder-run-tasks`, one commit for each task. |
+| Quick check | | Types, lint and the tests that the change affects. |
+| Review | `coder-review` | Several searchers look at the change from different sides. Someone else tries to disprove each finding. In the first round, the proven ones are repaired at once. |
+| Verify | `coder-verify` | Starts the product and downloads the file as a member would, also with no loans at all. |
+| Ship | | All checks of the project once, then a draft pull request. |
+
+**When something is wrong,** the unit goes round again. If the product doesn't work or a check turns red, `coder-debug` first proves the cause. `coder-tasks` makes a list of the repairs, also for what a later review round finds, and `coder-run-tasks` works through it. Then come the quick check and a new review, so no repair gets past the review. After five review rounds the unit stops and waits for you, instead of going on for ever.
+
+**5. Read the report.** It begins with what is blocked on you. Here you find two draft pull requests: B builds on A, so merge A first. `coder-retro` can then look at what came back during the run and propose checks that prevent it next time.
+
+**The other seven** each do one job, whether you use the loop or not. `coder-triage` and `coder-tickets` are other ways in: issues that people filed, or a ticket that you write, can go to the loop without a specification. `coder-architecture` and `coder-deep-review` look at code that is there already. `coder-simplify`, `coder-ship-check` and `coder-commit` are for changes that you make by hand.
+
+More about it: [how the loop works](docs/how-the-loop-works.md) and [the cycles](docs/cycles.md).
+
+**The same picture as text,** for a terminal or an editor:
+
+```text
+┌────────────────────────────────────────────────┐    ┌────────────────────────────────────┐
+│ 1  coder-spec: say what you want               │    │ SPEC.md                            │
+│    /sergios-tech:coder-spec let members        │───►│ AC-1 one row for each of my loans  │
+│        export their loans as CSV               │    │ AC-2 no loans: only the header row │
+│    Asks only what the project cannot answer.   │    │ AC-3 never another member's loans  │
+└────────────────────────────────────────────────┘    └─────────────────┬──────────────────┘
+                        ┌───────────────────────────────────────────────┘
+                        ▼
+┌────────────────────────────────────────────────┐    ┌────────────────────────────────────┐
+│ 2  coder-prototype: only if a question is open │    │ SPEC.md, with your answer          │
+│    /sergios-tech:coder-prototype               │───►│ Decision: no, one file for all     │
+│        "one file per year?" --spec SPEC.md     │    │ years, because people sort it      │
+│    The answer stays, the code is not reused.   │    │ themselves                         │
+└────────────────────────────────────────────────┘    └─────────────────┬──────────────────┘
+                        ┌───────────────────────────────────────────────┘
+                        ▼
+┌────────────────────────────────────────────────┐    ┌────────────────────────────────────┐
+│ 3  coder-plan: cut it into units               │    │ PLAN.md                            │
+│    /sergios-tech:coder-plan SPEC.md            │───►│ A  loans as CSV: AC-1, AC-2, AC-3  │
+│    Each unit can be built, reviewed and        │    │ B  the button on the page: AC-1    │
+│    merged alone.                               │    │    B needs A                       │
+└────────────────────────────────────────────────┘    └─────────────────┬──────────────────┘
+                        ┌───────────────────────────────────────────────┘
+                        ▼
+┌────────────────────────────────────────────────┐    ┌────────────────────────────────────┐
+│ 4  coder-loop: hand it over                    │    │ Launch sheet                       │
+│    /sergios-tech:coder-loop PLAN.md ship=pr    │───►│ 2 units, first A, then B           │
+│    Finds the checks of your project.           │    │ every command that writes          │
+│    Nothing starts before you approve.          │    │ You: Approve                       │
+└────────────────────────────────────────────────┘    └─────────────────┬──────────────────┘
+                                                                        ▼
+┌─ INSIDE THE LOOP: a fresh worker for each unit ──────────────────────────────────────────┐
+│                                                                                          │
+│ ┌─────────────┐  ┌─────────────────┐  ┌──────────────┐  ┌──────────────┐  ┌────────────┐ │
+│ │ coder-tests │─►│ Quick check     │─►│ coder-review │─►│ coder-verify │─►│ Ship       │ │
+│ │ for each    │  │ types, lint and │  │ searchers    │  │ runs the     │  │ all checks │ │
+│ │ behaviour:  │  │ affected tests  │  │ find, others │  │ product as   │  │ once, then │ │
+│ │ first test, │  │                 │  │ check; up to │  │ a member     │  │ draft pull │ │
+│ │ then code   │  │                 │  │ 5 rounds     │  │ would        │  │ request    │ │
+│ └─────────────┘  └─────────────────┘  └──────┬───────┘  └──────┬───────┘  └────────────┘ │
+│                           ▲                  │                 │                         │
+│                      check again         findings        doesn't work                    │
+│                           │                  │                 │                         │
+│                           │                  ▼                 ▼                         │
+│ ┌─────────────┐  ┌────────┴────────┐  ┌──────────────┐  ┌──────────────┐                 │
+│ │ Large unit  │  │ coder-run-tasks │  │ coder-tasks  │  │ coder-debug  │ No repair gets  │
+│ │ coder-tasks │  │ repairs, with   │◄─│ a list of    │◄─│ proves the   │ past the review:│
+│ │ and coder-  │  │ one commit for  │  │ what has to  │  │ cause before │ the unit goes   │
+│ │ run-tasks   │  │ each            │  │ be repaired  │  │ a repair     │ round again.    │
+│ └─────────────┘  └─────────────────┘  └──────────────┘  └──────────────┘                 │
+└───────────────────────┬──────────────────────────────────────────────────────────────────┘
+                        ▼
+┌────────────────────────────────────────────────┐    ┌────────────────────────────────────┐
+│ 5  Two draft pull requests and a report        │    │ coder-retro                        │
+│    A, and B on top of it: merge A first.       │───►│ what came back in this run, and    │
+│    First in the report: what is blocked on you │    │ which check would prevent it       │
+└────────────────────────────────────────────────┘    └────────────────────────────────────┘
+
+THE OTHER SEVEN, each for one job, with or without the loop
+
+  coder-triage         sorts filed issues; ready ones can go to the loop
+  coder-tickets        writes one good story, task or bug for your tracker
+  coder-architecture   finds what makes every change harder
+  coder-deep-review    audits a folder or a project, old code too
+  coder-simplify       makes changed code simpler, behaviour stays the same
+  coder-ship-check     coder-simplify, then coder-verify, in one go
+  coder-commit         one clean commit on top of the current base
+```
+
 ## Documentation
 
 | Page | Answers |

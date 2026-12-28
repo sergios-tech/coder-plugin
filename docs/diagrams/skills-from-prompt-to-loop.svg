@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1648" viewBox="0 0 1000 1648" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="ti">From one prompt to finished pull requests</title>
+<desc id="de">A prompt becomes a specification, is completed by a prototype, cut into a plan and worked through by the loop, which builds, reviews, verifies and ships each unit. The remaining skills each do one job on their own.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+<clipPath id="r"><rect width="1000" height="1648" rx="14"/></clipPath>
+<marker id="m-ne" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/></marker>
+<marker id="m-re" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a5f"/></marker>
+<marker id="m-ye" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c518"/></marker>
+</defs>
+<rect width="1000" height="1648" rx="14" fill="url(#bg)"/>
+<rect width="1000" height="6" fill="#2dd4bf" clip-path="url(#r)"/>
+<text x="30" y="44" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="3">THE SKILLS · AN EXAMPLE</text>
+<text x="30" y="79" font-size="28" fill="#e6edf3" font-weight="800">From one prompt to finished pull requests</text>
+<text x="30" y="106" font-size="15" fill="#9fb0c0">Four calls on the left, what each one hands to the next on the right.</text>
+<rect x="30" y="796" width="940" height="372" rx="16" fill="#141b24" fill-opacity="0.6" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6 6"/>
+<path d="M605,194 L663,194" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M605,358 L663,358" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M726,256 C726,286 547.5,264 547.5,294" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M605,522 L663,522" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M726,420 C726,450 547.5,428 547.5,458" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M605,686 L663,686" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M726,584 C726,614 547.5,592 547.5,622" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M817.5,748 L817.5,794" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M214,910 L232,910" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M398,910 L416,910" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M582,910 L600,910" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M766,910 L784,910" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M500,966 L500,1030" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M684,966 L684,1030" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M602,1088 L584,1088" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M418,1088 L400,1088" fill="none" stroke="#ff5a5f" stroke-width="2.3" marker-end="url(#m-re)" opacity="0.9"/>
+<path d="M316,1032 L316,968" fill="none" stroke="#f5c518" stroke-width="2.3" marker-end="url(#m-ye)" opacity="0.9"/>
+<path d="M317.64,1168 L317.5,1202" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<path d="M605,1256 L663,1256" fill="none" stroke="#9fb0c0" stroke-width="2.3" marker-end="url(#m-ne)" opacity="0.9"/>
+<g filter="url(#soft)" class="card"><rect x="30" y="132" width="575" height="124" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="132" width="6" height="124" rx="3" fill="#3b82f6"/>
+<circle cx="65" cy="159" r="15" fill="#0d1117" stroke="#3b82f6" stroke-width="1.6"/><text x="65" y="164.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">1</text>
+<text x="89" y="165" font-size="18" fill="#e6edf3" font-weight="700">coder-spec: say what you want</text>
+<text x="52" y="189" font-size="13.5" fill="#8fd19e" font-family="'JetBrains Mono','Courier New',monospace">/sergios-tech:coder-spec let members export their loans as CSV</text>
+<text x="52" y="209" font-size="14.5" fill="#9fb0c0">Reads the project, asks you only what the project cannot answer,</text>
+<text x="52" y="229" font-size="14.5" fill="#9fb0c0">and writes down what must be true in the end.</text></g>
+<g filter="url(#soft)" class="card"><rect x="665" y="132" width="305" height="124" rx="14" fill="#141b24" stroke="#3b82f6" stroke-width="1.6"/><rect x="665" y="132" width="6" height="124" rx="3" fill="#3b82f6"/>
+<text x="687" y="165" font-size="18" fill="#e6edf3" font-weight="700">SPEC.md</text>
+<text x="687" y="189" font-size="14.5" fill="#9fb0c0">AC-1  one row for each of my loans</text>
+<text x="687" y="209" font-size="14.5" fill="#9fb0c0">AC-2  no loans: only the header row</text>
+<text x="687" y="229" font-size="14.5" fill="#9fb0c0">AC-3  never another member's loans</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="296" width="575" height="124" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="296" width="6" height="124" rx="3" fill="#7c5cff"/>
+<circle cx="65" cy="323" r="15" fill="#0d1117" stroke="#7c5cff" stroke-width="1.6"/><text x="65" y="328.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">2</text>
+<text x="89" y="329" font-size="18" fill="#e6edf3" font-weight="700">coder-prototype: only if a question is open</text>
+<text x="52" y="353" font-size="13.5" fill="#8fd19e" font-family="'JetBrains Mono','Courier New',monospace">/sergios-tech:coder-prototype "one file per year?" --spec SPEC.md</text>
+<text x="52" y="373" font-size="14.5" fill="#9fb0c0">Builds the least that can answer the question and lets you try it.</text>
+<text x="52" y="393" font-size="14.5" fill="#9fb0c0">The answer stays, the code is not used again.</text></g>
+<g filter="url(#soft)" class="card"><rect x="665" y="296" width="305" height="124" rx="14" fill="#141b24" stroke="#3b82f6" stroke-width="1.6"/><rect x="665" y="296" width="6" height="124" rx="3" fill="#3b82f6"/>
+<text x="687" y="329" font-size="18" fill="#e6edf3" font-weight="700">SPEC.md, with your answer</text>
+<text x="687" y="353" font-size="14.5" fill="#9fb0c0">Decision: no, one file for all years,</text>
+<text x="687" y="373" font-size="14.5" fill="#9fb0c0">because people sort it themselves</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="460" width="575" height="124" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="460" width="6" height="124" rx="3" fill="#3b82f6"/>
+<circle cx="65" cy="487" r="15" fill="#0d1117" stroke="#3b82f6" stroke-width="1.6"/><text x="65" y="492.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">3</text>
+<text x="89" y="493" font-size="18" fill="#e6edf3" font-weight="700">coder-plan: cut it into units</text>
+<text x="52" y="517" font-size="13.5" fill="#8fd19e" font-family="'JetBrains Mono','Courier New',monospace">/sergios-tech:coder-plan SPEC.md</text>
+<text x="52" y="537" font-size="14.5" fill="#9fb0c0">Each unit can be built, reviewed and merged alone. A table shows</text>
+<text x="52" y="557" font-size="14.5" fill="#9fb0c0">which unit meets which demand, so nothing gets lost.</text></g>
+<g filter="url(#soft)" class="card"><rect x="665" y="460" width="305" height="124" rx="14" fill="#141b24" stroke="#3b82f6" stroke-width="1.6"/><rect x="665" y="460" width="6" height="124" rx="3" fill="#3b82f6"/>
+<text x="687" y="493" font-size="18" fill="#e6edf3" font-weight="700">PLAN.md</text>
+<text x="687" y="517" font-size="14.5" fill="#9fb0c0">A  loans as CSV: AC-1, AC-2, AC-3</text>
+<text x="687" y="537" font-size="14.5" fill="#9fb0c0">B  the button on the page: AC-1</text>
+<text x="687" y="557" font-size="14.5" fill="#9fb0c0">     B needs A</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="624" width="575" height="124" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="624" width="6" height="124" rx="3" fill="#2dd4bf"/>
+<circle cx="65" cy="651" r="15" fill="#0d1117" stroke="#2dd4bf" stroke-width="1.6"/><text x="65" y="656.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">4</text>
+<text x="89" y="657" font-size="18" fill="#e6edf3" font-weight="700">coder-loop: hand it over</text>
+<text x="52" y="681" font-size="13.5" fill="#8fd19e" font-family="'JetBrains Mono','Courier New',monospace">/sergios-tech:coder-loop PLAN.md ship=pr</text>
+<text x="52" y="701" font-size="14.5" fill="#9fb0c0">Finds the checks of your project and shows what it would do.</text>
+<text x="52" y="721" font-size="14.5" fill="#9fb0c0">Nothing starts before you approve.</text></g>
+<g filter="url(#soft)" class="card"><rect x="665" y="624" width="305" height="124" rx="14" fill="#141b24" stroke="#2dd4bf" stroke-width="1.6"/><rect x="665" y="624" width="6" height="124" rx="3" fill="#2dd4bf"/>
+<text x="687" y="657" font-size="18" fill="#e6edf3" font-weight="700">Launch sheet</text>
+<text x="687" y="681" font-size="14.5" fill="#9fb0c0">2 units, first A, then B</text>
+<text x="687" y="701" font-size="14.5" fill="#9fb0c0">every command that writes</text>
+<text x="687" y="721" font-size="14.5" fill="#8fd19e">You: Approve</text></g>
+<g><text x="52" y="829" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="2">INSIDE THE LOOP</text><text x="228" y="829" font-size="14.5" fill="#9fb0c0">a fresh worker for each unit; it calls the other skills by itself</text></g>
+<g filter="url(#soft)" class="card"><rect x="50" y="854" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="50" y="854" width="6" height="112" rx="3" fill="#3b82f6"/>
+<text x="72" y="887" font-size="16" fill="#e6edf3" font-weight="700">coder-tests</text>
+<text x="72" y="911" font-size="14.5" fill="#9fb0c0">each behaviour:</text>
+<text x="72" y="931" font-size="14.5" fill="#9fb0c0">the test first,</text>
+<text x="72" y="951" font-size="14.5" fill="#9fb0c0">then the code</text></g>
+<g filter="url(#soft)" class="card"><rect x="234" y="854" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="234" y="854" width="6" height="112" rx="3" fill="#f5c518"/>
+<text x="256" y="887" font-size="16" fill="#e6edf3" font-weight="700">Quick check</text>
+<text x="256" y="911" font-size="14.5" fill="#9fb0c0">types, lint and</text>
+<text x="256" y="931" font-size="14.5" fill="#9fb0c0">affected tests</text></g>
+<g filter="url(#soft)" class="card"><rect x="418" y="854" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="418" y="854" width="6" height="112" rx="3" fill="#7c5cff"/>
+<text x="440" y="887" font-size="16" fill="#e6edf3" font-weight="700">coder-review</text>
+<text x="440" y="911" font-size="14.5" fill="#9fb0c0">searchers find,</text>
+<text x="440" y="931" font-size="14.5" fill="#9fb0c0">others check;</text>
+<text x="440" y="951" font-size="14.5" fill="#9fb0c0">up to 5 rounds</text></g>
+<g filter="url(#soft)" class="card"><rect x="602" y="854" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="602" y="854" width="6" height="112" rx="3" fill="#3fb950"/>
+<text x="624" y="887" font-size="16" fill="#e6edf3" font-weight="700">coder-verify</text>
+<text x="624" y="911" font-size="14.5" fill="#9fb0c0">runs the product</text>
+<text x="624" y="931" font-size="14.5" fill="#9fb0c0">as a member of</text>
+<text x="624" y="951" font-size="14.5" fill="#9fb0c0">the library would</text></g>
+<g filter="url(#soft)" class="card"><rect x="786" y="854" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="786" y="854" width="6" height="112" rx="3" fill="#2dd4bf"/>
+<text x="808" y="887" font-size="16" fill="#e6edf3" font-weight="700">Ship</text>
+<text x="808" y="911" font-size="14.5" fill="#9fb0c0">all checks once,</text>
+<text x="808" y="931" font-size="14.5" fill="#9fb0c0">then a draft</text>
+<text x="808" y="951" font-size="14.5" fill="#9fb0c0">pull request</text></g>
+<g filter="url(#soft)" class="card"><rect x="50" y="1032" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="50" y="1032" width="6" height="112" rx="3" fill="#3b82f6"/>
+<text x="72" y="1065" font-size="16" fill="#e6edf3" font-weight="700">A large unit</text>
+<text x="72" y="1089" font-size="14.5" fill="#9fb0c0">coder-tasks and</text>
+<text x="72" y="1109" font-size="14.5" fill="#9fb0c0">coder-run-tasks</text>
+<text x="72" y="1129" font-size="14.5" fill="#9fb0c0">instead</text></g>
+<g filter="url(#soft)" class="card"><rect x="234" y="1032" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="234" y="1032" width="6" height="112" rx="3" fill="#ff5a5f"/>
+<text x="256" y="1065" font-size="16" fill="#e6edf3" font-weight="700">coder-run-tasks</text>
+<text x="256" y="1089" font-size="14.5" fill="#9fb0c0">repairs, with one</text>
+<text x="256" y="1109" font-size="14.5" fill="#9fb0c0">commit for each</text></g>
+<g filter="url(#soft)" class="card"><rect x="418" y="1032" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="418" y="1032" width="6" height="112" rx="3" fill="#ff5a5f"/>
+<text x="440" y="1065" font-size="16" fill="#e6edf3" font-weight="700">coder-tasks</text>
+<text x="440" y="1089" font-size="14.5" fill="#9fb0c0">a list of what has</text>
+<text x="440" y="1109" font-size="14.5" fill="#9fb0c0">to be repaired</text></g>
+<g filter="url(#soft)" class="card"><rect x="602" y="1032" width="164" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="602" y="1032" width="6" height="112" rx="3" fill="#ff5a5f"/>
+<text x="624" y="1065" font-size="16" fill="#e6edf3" font-weight="700">coder-debug</text>
+<text x="624" y="1089" font-size="14.5" fill="#9fb0c0">proves the cause</text>
+<text x="624" y="1109" font-size="14.5" fill="#9fb0c0">before anybody</text>
+<text x="624" y="1129" font-size="14.5" fill="#9fb0c0">repairs it</text></g>
+<g><text x="788" y="1058" font-size="14" fill="#9fb0c0">No repair gets</text><text x="788" y="1078" font-size="14" fill="#9fb0c0">past the review:</text><text x="788" y="1098" font-size="14" fill="#9fb0c0">the unit goes</text><text x="788" y="1118" font-size="14" fill="#9fb0c0">round again.</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="1204" width="575" height="104" rx="14" fill="#141b24" stroke="#3fb950" stroke-width="1.6"/><rect x="30" y="1204" width="6" height="104" rx="3" fill="#3fb950"/>
+<circle cx="65" cy="1231" r="15" fill="#0d1117" stroke="#3fb950" stroke-width="1.6"/><text x="65" y="1236.5" font-size="15" fill="#e6edf3" font-weight="800" text-anchor="middle">5</text>
+<text x="89" y="1237" font-size="18" fill="#e6edf3" font-weight="700">Two draft pull requests and a report</text>
+<text x="52" y="1261" font-size="14.5" fill="#9fb0c0">A, and B on top of it: merge A first. The report begins with what</text>
+<text x="52" y="1281" font-size="14.5" fill="#9fb0c0">is blocked on you, then what was done and what was not met.</text></g>
+<g filter="url(#soft)" class="card"><rect x="665" y="1204" width="305" height="104" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="665" y="1204" width="6" height="104" rx="3" fill="#2dd4bf"/>
+<text x="687" y="1237" font-size="18" fill="#e6edf3" font-weight="700">coder-retro</text>
+<text x="687" y="1261" font-size="14.5" fill="#9fb0c0">what came back in this run, and which</text>
+<text x="687" y="1281" font-size="14.5" fill="#9fb0c0">check would prevent it next time</text></g>
+<g><text x="30" y="1348" font-size="13.5" fill="#2dd4bf" font-weight="700" letter-spacing="2">THE OTHER SEVEN</text><text x="206" y="1348" font-size="14.5" fill="#9fb0c0">each does one job, with or without the loop</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="1366" width="220" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="1366" width="6" height="112" rx="3" fill="#7c5cff"/>
+<text x="52" y="1399" font-size="16.5" fill="#e6edf3" font-weight="700">coder-triage</text>
+<text x="52" y="1423" font-size="14.5" fill="#9fb0c0">sorts filed issues;</text>
+<text x="52" y="1443" font-size="14.5" fill="#9fb0c0">ready ones can go</text>
+<text x="52" y="1463" font-size="14.5" fill="#9fb0c0">to the loop</text></g>
+<g filter="url(#soft)" class="card"><rect x="270" y="1366" width="220" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="270" y="1366" width="6" height="112" rx="3" fill="#3b82f6"/>
+<text x="292" y="1399" font-size="16.5" fill="#e6edf3" font-weight="700">coder-tickets</text>
+<text x="292" y="1423" font-size="14.5" fill="#9fb0c0">writes one good</text>
+<text x="292" y="1443" font-size="14.5" fill="#9fb0c0">story, task or bug</text>
+<text x="292" y="1463" font-size="14.5" fill="#9fb0c0">for your tracker</text></g>
+<g filter="url(#soft)" class="card"><rect x="510" y="1366" width="220" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="510" y="1366" width="6" height="112" rx="3" fill="#f5c518"/>
+<text x="532" y="1399" font-size="16.5" fill="#e6edf3" font-weight="700">coder-architecture</text>
+<text x="532" y="1423" font-size="14.5" fill="#9fb0c0">finds what makes</text>
+<text x="532" y="1443" font-size="14.5" fill="#9fb0c0">every change harder</text></g>
+<g filter="url(#soft)" class="card"><rect x="750" y="1366" width="220" height="112" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="750" y="1366" width="6" height="112" rx="3" fill="#7c5cff"/>
+<text x="772" y="1399" font-size="16.5" fill="#e6edf3" font-weight="700">coder-deep-review</text>
+<text x="772" y="1423" font-size="14.5" fill="#9fb0c0">audits a folder or a</text>
+<text x="772" y="1443" font-size="14.5" fill="#9fb0c0">project, old code too</text></g>
+<g filter="url(#soft)" class="card"><rect x="30" y="1498" width="300" height="96" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="1498" width="6" height="96" rx="3" fill="#3fb950"/>
+<text x="52" y="1531" font-size="16.5" fill="#e6edf3" font-weight="700">coder-simplify</text>
+<text x="52" y="1555" font-size="14.5" fill="#9fb0c0">makes changed code simpler,</text>
+<text x="52" y="1575" font-size="14.5" fill="#9fb0c0">behaviour stays the same</text></g>
+<g filter="url(#soft)" class="card"><rect x="350" y="1498" width="300" height="96" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="350" y="1498" width="6" height="96" rx="3" fill="#3fb950"/>
+<text x="372" y="1531" font-size="16.5" fill="#e6edf3" font-weight="700">coder-ship-check</text>
+<text x="372" y="1555" font-size="14.5" fill="#9fb0c0">coder-simplify, then</text>
+<text x="372" y="1575" font-size="14.5" fill="#9fb0c0">coder-verify, in one go</text></g>
+<g filter="url(#soft)" class="card"><rect x="670" y="1498" width="300" height="96" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="670" y="1498" width="6" height="96" rx="3" fill="#2dd4bf"/>
+<text x="692" y="1531" font-size="16.5" fill="#e6edf3" font-weight="700">coder-commit</text>
+<text x="692" y="1555" font-size="14.5" fill="#9fb0c0">one clean commit on top</text>
+<text x="692" y="1575" font-size="14.5" fill="#9fb0c0">of the current base</text></g>
+<g class="chip"><rect x="460" y="986" width="80" height="24" rx="12" fill="#0d1117" stroke="#ff5a5f"/><text x="500" y="1002.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">findings</text></g>
+<g class="chip"><rect x="630" y="986" width="108" height="24" rx="12" fill="#0d1117" stroke="#ff5a5f"/><text x="684" y="1002.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">doesn't work</text></g>
+<g class="chip"><rect x="265.5" y="988" width="101" height="24" rx="12" fill="#0d1117" stroke="#f5c518"/><text x="316" y="1004.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">check again</text></g>
+<line x1="30" y1="1623" x2="62" y2="1623" stroke="#9fb0c0" stroke-width="3" marker-end="url(#m-ne)"/><text x="72" y="1628" font-size="13.5" fill="#9fb0c0">goes on</text>
+<line x1="148" y1="1623" x2="180" y2="1623" stroke="#ff5a5f" stroke-width="3" marker-end="url(#m-re)"/><text x="190" y="1628" font-size="13.5" fill="#9fb0c0">something is wrong</text>
+<line x1="342" y1="1623" x2="374" y2="1623" stroke="#f5c518" stroke-width="3" marker-end="url(#m-ye)"/><text x="384" y="1628" font-size="13.5" fill="#9fb0c0">back again</text>
+<text x="970" y="1628" font-size="13" fill="#6b7d8f" text-anchor="end">sergios-tech</text>
+</svg>

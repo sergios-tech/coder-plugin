@@ -58,13 +58,13 @@
 <g filter="url(#soft)" class="card"><rect x="570" y="366" width="400" height="328" rx="14" fill="#141b24" stroke="#2dd4bf" stroke-width="1.6"/><rect x="570" y="366" width="6" height="328" rx="3" fill="#2dd4bf"/>
 <text x="592" y="399" font-size="18" fill="#e6edf3" font-weight="700">coder-loop</text>
 <text x="592" y="423" font-size="14.5" fill="#9fb0c0">works through all units while you are away:</text>
-<text x="592" y="443" font-size="14.5" fill="#8fd19e">builds each one, test first</text>
-<text x="592" y="463" font-size="14.5" fill="#8fd19e">has it reviewed and repairs the findings</text>
-<text x="592" y="483" font-size="14.5" fill="#8fd19e">runs it as a user would</text>
-<text x="592" y="503" font-size="14.5" fill="#8fd19e">runs all checks of the project</text>
-<text x="592" y="523" font-size="14.5" fill="#8fd19e">opens the pull request, or merges</text>
-<text x="592" y="543" font-size="14.5" fill="#9fb0c0">It asks for your approval once, before it</text>
-<text x="592" y="563" font-size="14.5" fill="#9fb0c0">starts, and stops where only you can decide.</text></g>
+<text x="592" y="463" font-size="14.5" fill="#8fd19e">builds each one, test first</text>
+<text x="592" y="483" font-size="14.5" fill="#8fd19e">has it reviewed and repairs the findings</text>
+<text x="592" y="503" font-size="14.5" fill="#8fd19e">runs it as a user would</text>
+<text x="592" y="523" font-size="14.5" fill="#8fd19e">runs all checks of the project</text>
+<text x="592" y="543" font-size="14.5" fill="#8fd19e">opens the pull request, or merges</text>
+<text x="592" y="583" font-size="14.5" fill="#9fb0c0">It asks for your approval once, before it</text>
+<text x="592" y="603" font-size="14.5" fill="#9fb0c0">starts, and stops where only you can decide.</text></g>
 <g filter="url(#soft)" class="card"><rect x="30" y="506" width="220" height="76" rx="14" fill="#1b2430" stroke="#2b3947"/><rect x="30" y="506" width="6" height="76" rx="3" fill="#3b82f6"/>
 <text x="52" y="539" font-size="18" fill="#e6edf3" font-weight="700">coder-tests</text>
 <text x="52" y="563" font-size="14.5" fill="#9fb0c0">or coder-run-tasks</text></g>
