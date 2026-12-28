@@ -161,7 +161,7 @@ The loop builds what the text says. The most useful minute is the one spent on t
 - **Name what depends on what:** `Depends: 2` in a list, "blocked by #12" in an issue.
 - **Name what can't be undone.** A unit that has to delete data without saying so stops and asks.
 
-A criterion belongs to you: a worker may not reword one to fit what it built. If it can't be met in full, the report says `Not met` with the reason.
+A criterion belongs to you: a worker may not reword one to fit what it built. If it can't be met in full, the report says `Not met` with the reason. Before each push the worker compares everything it leaves open with your criteria, also older problems and its own choices, so the pull request says it too. With `recommendations` on, the run then goes on; it does not wait for you.
 
 ## Habits that help
 

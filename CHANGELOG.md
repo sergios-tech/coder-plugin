@@ -6,6 +6,15 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+### Changed
+
+- `coder-loop`: before a push, a worker compares everything it leaves open with the acceptance criteria. That now
+  includes follow-ups, problems that are older than the change, and its own deliberate choices, not only minor
+  findings. The pull request names each criterion that is not met in full and never describes it as met. A server or
+  network that does not answer counts only when a criterion speaks of it.
+
 ## [0.5.6] - 2026-12-28
 
 ### Fixed
@@ -223,7 +232,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.6...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.6...v0.6.0
 [0.5.6]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.3...v0.5.4
