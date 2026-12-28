@@ -1099,7 +1099,7 @@ files() { # every file and folder outside .git, with its mode and content
 one_line() { printf -- '--- a/%s\n+++ b/%s\n@@ -%s +%s @@\n-%s\n+%s\n' "$1" "$1" "$2" "$2" "$3" "$4" > "$tmp/patch"; } # file, line, old, new
 judge() { # exit code, verdict, and anything that is not as it was
   local rc=0; brk "$@" > "$tmp/result" 2>&1 || rc=$?
-  echo "$rc $(tail -1 "$tmp/result" | sed 's/:.*//')$([ "$(files)" = "$before" ] || echo ', files differ')$([ ! -e .git/break-check ] || echo ', leftovers')"
+  echo "$rc $(tail -1 "$tmp/result" | sed 's/:.*//')$([ "$(files)" = "$before" ] || echo ', files differ')$(ls -d .git/break-check .git/break-check.* > /dev/null 2>&1 && echo ', leftovers')"
 }
 with() { judge --patch "$tmp/patch" -- "$@"; }
 gone() { local n=0; [ -n "$1" ] || { echo "which?"; return; }; while kill -0 "$1" 2>/dev/null && [ "$n" -lt 30 ]; do sleep 0.1; n=$((n + 1)); done; kill -0 "$1" 2>/dev/null || echo gone; }
@@ -1179,9 +1179,22 @@ one_line add 1 'echo $(($1 + $2))' 'echo $(($1 - $2))'
 killed > /dev/null; echo 'edited later' >> add
 check "killed hard: a later edit is kept" "$(judge --restore) $(tail -1 "$(sed -n 's/^  KEPT \(.*\): add as it was found.*/\1/p' "$tmp/result")")" "0   add edited later"
 check "nothing to restore" "$(judge --restore)" "0 nothing to put back"
+rm -f "$tmp/first"
 "$SH" "$here/break-check.sh" --patch "$tmp/patch" -- sh -c 'echo $$ > "$1/first"; sleep 1; grep -q "1 - " add' sh "$tmp" > "$tmp/first-result" 2>&1 & started=$!
 wait_for "$tmp/first"
 check "a second check waits for the first" "$(with grep -q "1 - " add) $(wait "$started"; echo $?)" "1 NOT NOTICED 1"
+: > .git/break-check.lock; check "an empty lock is no owner" "$(judge --restore)" "0 nothing to put back"
+together() { # four checks that start at once: each finds the break in place and nobody else at work
+  local i pids=''
+  for i in 1 2 3 4; do
+    brk --patch "$tmp/patch" -- sh -c 'mkdir "$1/in" || echo CLASH; grep -q "1 - " add || echo CLASH; sleep 0.1; rmdir "$1/in"' sh "$tmp" > "$tmp/at-once-$i" 2>&1 & pids="$pids $!"
+  done
+  for i in $pids; do wait "$i"; printf '%s ' $?; done
+  echo "$(cat "$tmp"/at-once-* | grep -c CLASH) $([ "$(files)" = "$before" ] && echo same)$(ls -d .git/break-check .git/break-check.* 2> /dev/null)"
+}
+check "together: one after another" "$(together; together; together)" "$(for i in 1 2 3; do echo "1 1 1 1 0 same"; done)"
+killed > /dev/null
+check "together: after one that was killed hard" "$(together)" "1 1 1 1 0 same"
 set +m
 
 # What is refused, with nothing changed and nothing run

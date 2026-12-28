@@ -50,7 +50,7 @@ root=$(git -C "$folder" rev-parse --show-toplevel 2>/dev/null) || die "not a git
 cd -- "$root" || exit 2
 store=$(git rev-parse --git-path break-check)
 case $store in /*) ;; *) store=$root/$store ;; esac
-nl=$'\n' tab=$'\t'
+lock=$store.lock nl=$'\n' tab=$'\t'
 
 pause() { sleep "${BREAK_CHECK_PAUSE:-1}"; }
 start_of() { # changes when the number is given to another process; nothing for one that has ended
@@ -117,11 +117,12 @@ finish() { # stop the command, put the files back, release the checkout; can be 
   if [ -d "$store/saved" ]; then
     back=$(put_back) || lost=1
     printf '%s\n' "$back" | grep '^KEPT ' >&2
-    [ -z "$lost" ] || { mine=''; return; }
+    [ -z "$lost" ] || { mine=''; rm -f -- "$lock"; return; }
     pause
     renew
   fi
   rm -rf -- "$store"
+  rm -f -- "$lock"
   mine=''
 }
 # shellcheck disable=SC2329
@@ -131,31 +132,56 @@ trap 'leave 130' INT
 trap 'leave 143' TERM
 trap 'leave 129' HUP
 
-# ---- one check at a time, and first what an earlier one left behind
-found='' waited=0
-while [ -z "$mine" ]; do
-  if mkdir "$store" 2>/dev/null; then echo "$$ $(start_of $$)" > "$store/owner" && mine=1 && break; fi
-  [ -d "$store" ] || die "cannot write to $store"
-  [ -f "$store/owner" ] || sleep 1 # it may have been made just now
-  if alive "$store/owner"; then
-    [ "$waited" -lt "$limit" ] || die "another check is still running in this checkout"
-    waited=$((waited + 1)); sleep 1
+# ---- one check at a time
+# The lock is a file that the shell creates only if it does not exist. mv and mkdir are no help here: a folder
+# has no owner until somebody writes one into it, and not every mv is safe when two calls use one name.
+owner() { cat "$lock" 2>/dev/null; }
+create() { (set -C; echo "$me" > "$1") 2>/dev/null; }
+take_over() { # from the owner $1, who has ended: only one of those who wait can make this file
+  local sign=$lock.${1%% *} rc=1
+  if ! create "$sign"; then
+    sleep 0.2; stuck=$((stuck + 1))
+    # Whoever made it was killed before going on.
+    [ "$stuck" -lt 50 ] || { stuck=0; alive "$sign" || rm -f -- "$sign"; }
+    return 1
+  fi
+  # The lock may have a new owner since $1 was read.
+  if [ "$(owner)" = "$1" ]; then echo "$me" > "$lock" && rc=0; fi
+  rm -f -- "$sign"
+  return "$rc"
+}
+waited=0 stuck=0 none=0 me="$$ $(start_of $$)"
+[ -w "${store%/*}" ] || die "cannot write to ${store%/*}"
+while ! create "$lock"; do
+  last=$(owner)
+  if [ -z "$last" ]; then # just released, or not written yet; if it stays so, its owner was killed
+    none=$((none + 1)); sleep 0.1
+    [ "$none" -lt 50 ] || { none=0; [ ! -f "$lock" ] || [ -s "$lock" ] || echo "0 none" > "$lock"; }
     continue
   fi
-  echo "$$ $(start_of $$)" > "$store/owner" || die "cannot write to $store"
-  sleep 0.2 # another call may have seen the same leftovers
-  [ "$(cut -d ' ' -f 1 "$store/owner" 2>/dev/null)" = "$$" ] || continue
-  mine=1
+  none=0
+  if alive "$lock"; then
+    [ "$waited" -lt "$limit" ] || die "another check is still running in this checkout"
+    waited=$((waited + 1)); sleep 1
+  elif take_over "$last"; then break
+  fi
+done
+mine=1
+
+# ---- what an earlier one left behind
+found=''
+if [ -d "$store" ]; then
   if alive "$store/command"; then stop "$(cut -d ' ' -f 1 "$store/command")"; fi
   if [ -d "$store/saved" ]; then
-    found=$(put_back) || { printf '%s\n' "$found" | grep '^KEPT ' >&2; mine=''; exit 2; }
+    found=$(put_back) || { printf '%s\n' "$found" | grep '^KEPT ' >&2; mine=''; rm -f -- "$lock"; exit 2; }
     echo "PUT BACK after an interrupted check:"
     printf '%s\n' "$found" | sed 's/^/  /'
     pause
     renew
   fi
-  rm -rf -- "$store/saved" "$store/part" "$store/command"
-done
+  rm -rf -- "$store"
+fi
+mkdir "$store" || die "cannot write to $store"
 if [ -n "$restore" ]; then
   [ -n "$found" ] || echo "nothing to put back"
   exit 0

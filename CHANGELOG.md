@@ -6,12 +6,16 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-28
+
 ### Fixed
 
 - **`coder-loop`**: a worker no longer rewords an acceptance criterion so that it fits what was built. A criterion that
   is met only in part stays as written, is marked `Not met`, and the final report shows it first.
 - **`coder-loop`**: a worker no longer holds its push back until somebody else's change has merged. That blocked the
   repository for the units behind it.
+- **`coder-tests`**, `scripts/break-check.sh`: two checks that started in one checkout at the same moment could get in
+  each other's way. One gave up, or, rarely, the broken line stayed in the file. They now always run one after another.
 
 ## [0.5.0] - 2026-12-27
 
@@ -174,7 +178,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.2.1...v0.3.0
