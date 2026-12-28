@@ -6,10 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-28
+
 ### Fixed
 
 - **`coder-loop`**: a run no longer takes it as a reason that the user was told something and did not object. In a
   session without anybody at the screen, nobody had read it.
+- **`coder-loop`**: a worker no longer starts its tests while another unit still holds the lock for them. The answer
+  "waiting" now says so, and the instructions name the ways to call it that are safe.
 
 ## [0.5.1] - 2026-12-28
 
@@ -183,7 +187,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.3.0...v0.4.0
