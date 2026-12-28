@@ -175,7 +175,7 @@ To go on, write `Hold: none` or delete the file. The file can only slow the run 
 - Force a push onto a branch that it neither made nor took over at the launch, or overwrite commits that somebody else pushed.
 - Change a database schema, delete data or remove features, unless the launch sheet names that step for that unit.
 - Start a deployment or a release by hand. What your pipeline does by itself after a merge still happens.
-- Rewrite your acceptance criteria, or leave out that one wasn't met.
-- Take your silence for a yes.
+- Rewrite your acceptance criteria, or leave out that one wasn't met in full.
+- Take your silence for a yes, with one exception that the launch sheet announces: a unit that it would merge and that meets a criterion only in part asks you first, and is merged with the remark `Not met` after 90 minutes without an answer.
 
 Next: [the cycles inside a unit](cycles.md).

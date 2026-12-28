@@ -68,7 +68,7 @@ What has to be repaired?
 | Confirmed, medium or worse | it is repaired |
 | Confirmed, low | round 1 repairs it; later ones are listed in the pull request |
 | Plausible, medium or worse | a decision: yours, or the recommended one with `recommendations` |
-| It was there before this change | it goes to the follow-ups, unless a criterion fails because of it |
+| It was there before this change | it goes to the follow-ups, unless a criterion fails because of it: then it is repaired, or [you are asked](#7-a-question-or-a-stop) before a merge |
 | An earlier repair caused it | no patch on the patch: that repair is replaced by something simpler, or taken back |
 
 **Why several rounds?** A repair is new code, and new code has new mistakes. The next round looks at the whole change again, not only at the repair.
@@ -119,7 +119,7 @@ While a unit is being worked on, others merge. Before each push and each merge, 
 
 ## 7. A question, or a stop
 
-![Decisions covered by the approval go on, recommended answers are logged, and hard stops always wait for you.](diagrams/cycles-10-questions.svg)
+![Decisions covered by the approval go on, and recommended answers are logged. Hard stops always wait for you, a criterion met only in part waits 90 minutes.](diagrams/cycles-10-questions.svg)
 
 There are four kinds of stop:
 

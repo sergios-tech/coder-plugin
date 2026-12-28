@@ -6,6 +6,19 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
+### Changed
+
+- The documentation describes what 0.6.0 and 0.7.0 changed: how open findings are compared with the acceptance
+  criteria, and that `coder-loop` asks before it merges a unit that meets one only in part. It names the limit of 90
+  minutes wherever it says who answers questions, and how to rule out such a merge: `ship=pr`.
+- The picture "A question, or a stop" shows this question.
+
+### Fixed
+
+- "What it never does" said that the loop never takes silence for a yes. Since 0.7.0 there is this one exception.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added
@@ -241,7 +254,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.6...v0.6.0
 [0.5.6]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.5...v0.5.6

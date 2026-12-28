@@ -108,6 +108,7 @@ Look at these parts of the sheet:
 - **Assumed criteria:** results that the loop would add to a vague unit.
 - **Stages:** the checks it found, and the steps that only your CI runs.
 - **Writes:** every kind of command that changes something.
+- **Criteria met only in part:** what happens to such a unit before a merge.
 - **Steps that can't be undone:** such as deleting data. Your approval covers exactly these.
 
 ### 4. Approve
@@ -167,7 +168,7 @@ A criterion belongs to you: a worker may not reword one to fit what it built. If
 
 - **Start small.** `ship=local` first, then `pr`, then `merge`.
 - **Commit your own work first.** With the default profile the loop works in worktrees of its own, so your checkout stays as it is, but it starts from the remote's main branch and doesn't see what you haven't pushed.
-- **Use `recommendations` when you will be away.** Each question then gets the recommended answer, and all of them are listed in the pull request. What can't be undone and isn't on the launch sheet still waits for you.
+- **Use `recommendations` when you will be away.** Each question then gets the recommended answer, and all of them are listed in the pull request. What can't be undone and isn't on the launch sheet still waits for you. A criterion met only in part waits 90 minutes before a merge. To rule out such a merge while you are away, use `ship=pr`.
 - **Keep the last line.** Each skill except `coder-loop` ends with a fixed line such as `VERIFY PASS`, so that a script can read it.
 
 Next: [how the loop works](how-the-loop-works.md).
