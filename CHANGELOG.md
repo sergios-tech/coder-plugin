@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **`coder-loop`**: a run no longer takes it as a reason that the user was told something and did not object. In a
+  session without anybody at the screen, nobody had read it.
+
 ## [0.5.1] - 2026-12-28
 
 ### Fixed

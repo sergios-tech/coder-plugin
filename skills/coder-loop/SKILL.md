@@ -259,7 +259,7 @@ For a question or a hard stop, only these two ways count as the user's answer. A
 
 ### Conductor decisions
 
-Your own decisions (an ambiguous lane, which of several run folders, a stale lock) follow rule 8. Log each in a `## Decisions` table after the unit table of `.loop-state.md`, with the columns of STATE.md's: `| # | Question | Options | Chosen | Why |`.
+Your own decisions (an ambiguous lane, which of several run folders, a stale lock) follow rule 8. **Silence decides nothing.** Text that you printed may never have been read, and in a headless run nobody is there. So "the user was told" or "no objection came" is never a reason: decide by the launch approval, the profile and the recorded answers alone, or ask. Log each in a `## Decisions` table after the unit table of `.loop-state.md`, with the columns of STATE.md's: `| # | Question | Options | Chosen | Why |`.
 
 ### Locks
 
