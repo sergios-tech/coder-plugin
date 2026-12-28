@@ -131,6 +131,7 @@ You cannot ask the user. When a chained skill, or your own work, reaches a quest
 ## Locks
 
 - Take: `"<scripts>/loop-wait.sh" lock <run folder> <name> <unit> <run folder>/<unit>/STATE.md <minutes>`, with a Bash timeout of `600000`. `<minutes>` is the wait limit the profile gives that lock, else 60. `LOCK taken`: go on. `LOCK waiting` (exit 3): call it again; it counts the time over all calls. `LOCK timeout` (exit 4): park (`Kind: report`, `lock <name> held by <owner>`).
+- Only `LOCK taken` gives you the lock. Make the take a call of its own and read its answer before you start the work, or join both with `&&`; never with `;`, a new line or a pipe, which start the work without the lock and disturb the unit that holds it.
 - Hold each lock for what the profile names for it: a whole stage, or one step or run inside a stage (a ship step, the merge step, each build or task run). Release it at the end of that stage, step or run, and before any return: `"<scripts>/loop-wait.sh" unlock <run folder> <name> <unit>`.
 
 ## Ship

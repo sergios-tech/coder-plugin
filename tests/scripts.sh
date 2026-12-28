@@ -724,6 +724,8 @@ is RUNNING "$stamp"
 check "lock: held by another" "$(waits lock "$loop" verify B "$state" | sed 's/ 20.*//'; grep -c '^Updated: 20' "$state")" "LOCK waiting: verify is held by A
 1"
 check "lock: waiting says so in its exit code" "$(code waits lock "$loop" verify B "$state")" 3
+check "lock: waiting tells the caller to start nothing" "$(waits lock "$loop" verify B "$state" | grep -c "Start nothing that needs it")" 1
+check "lock: work joined with && does not start" "$(waits lock "$loop" verify B "$state" > /dev/null && echo started)" ""
 echo 0 > "$loop/B/.waits-for-verify"
 check "lock: the limit counts over several calls" "$(code waits lock "$loop" verify B "$state" 5)" 4
 check "unlock: not by another" "$(waits unlock "$loop" verify B | sed 's/ 20.*//') $([ -d "$loop/locks/verify" ] && echo held)" "LOCK not yours: A held"

@@ -175,7 +175,7 @@ lock)
     [ "${owner%% *}" != "$unit" ] || break
     beat "$state"
     if [ "$(seconds)" -ge $(($(cat "$since") + limit * 60)) ]; then rm -f "$since"; echo "LOCK timeout: $name is held by $owner"; exit 4; fi
-    [ "$(seconds)" -lt "$end" ] || { echo "LOCK waiting: $name is held by $owner"; exit 3; }
+    [ "$(seconds)" -lt "$end" ] || { echo "LOCK waiting: $name is held by $owner. Start nothing that needs it, call this again"; exit 3; }
     pause 20
   done
   echo "$unit $(now)" > "$lock/owner"; rm -f "$since"
