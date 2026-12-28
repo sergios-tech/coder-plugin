@@ -50,6 +50,25 @@ You need git and bash 3.2 or newer, on Linux, macOS or WSL. For GitHub issues an
 
 `ship=local` stays on local branches, `ship=pr` opens draft pull requests, and `ship=merge` merges what is green. Add `dry-run` to see only the launch sheet.
 
+## Documentation
+
+| Page | Answers |
+|---|---|
+| [Setup](docs/setup.md) | How do I install it, prepare my project, give permissions and do a first run? What if something doesn't work? |
+| [How to use it](docs/usage.md) | Which skills do I need for what, and how do I hand over a batch? |
+| [How the loop works](docs/how-the-loop-works.md) | What happens between my approval and the merge? With diagrams, from the whole picture to the single file. |
+| [The cycles](docs/cycles.md) | How do build, review, repair, CI and merge repeat, and when does each end? |
+| [Every skill](docs/skills.md) | What does each skill take, write and answer? |
+| [Working on this plugin](docs/development.md) | How is it built and tested? |
+
+```mermaid
+flowchart LR
+    plan["Specify<br/>and plan"] --> ok{"You<br/>approve"}
+    ok --> build["Build"] --> review["Review"] --> verify["Verify"] --> ship["Ship<br/>and report"]
+    review -- "repair" --> build
+    verify -- "repair" --> build
+```
+
 ## Which skill when
 
 | You want to | Skill |

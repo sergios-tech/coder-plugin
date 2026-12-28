@@ -6,6 +6,17 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-28
+
+### Added
+
+- Documentation, linked from the README:
+  - [Setup](docs/setup.md): installing, preparing a project, permissions, profiles, a first run, runs without a screen,
+    and what to do when something doesn't work.
+  - [How to use it](docs/usage.md): which skill for what, and handing over a batch step by step.
+  - [How the loop works](docs/how-the-loop-works.md): from the whole picture to the single file, with diagrams.
+  - [The cycles](docs/cycles.md): how building, reviewing, repairing, CI and merging repeat, and every limit.
+
 ## [0.5.2] - 2026-12-28
 
 ### Fixed
@@ -187,7 +198,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.4.0...v0.5.0
