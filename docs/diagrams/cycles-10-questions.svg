@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="530" viewBox="0 0 1000 530" role="img" aria-labelledby="ti de" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="ti">A question, or a stop</title>
-<desc id="de">Decisions covered by the approval go on, and recommended answers are logged. Hard stops always wait for you, a criterion met only in part waits 90 minutes and is then repaired.</desc>
+<desc id="de">Decisions covered by the approval go on, and recommended answers are logged. Hard stops always wait for you, a criterion met only in part waits 33 minutes and is then repaired.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b24"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
 <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
@@ -48,7 +48,7 @@
 <text x="52" y="341" font-size="14.5" fill="#9fb0c0">recommendations</text>
 <text x="52" y="361" font-size="14.5" fill="#9fb0c0">Hard stop: always</text>
 <text x="52" y="381" font-size="14.5" fill="#9fb0c0">Criterion met in part: before</text>
-<text x="52" y="401" font-size="14.5" fill="#9fb0c0">a merge; repair after 90 min</text>
+<text x="52" y="401" font-size="14.5" fill="#9fb0c0">a merge; repair after 33 min</text>
 <text x="52" y="421" font-size="14.5" fill="#9fb0c0">Report: a limit was reached,</text>
 <text x="52" y="441" font-size="14.5" fill="#9fb0c0">or the cause is outside</text></g>
 <g class="chip"><rect x="649" y="164" width="45" height="24" rx="12" fill="#0d1117" stroke="#9fb0c0"/><text x="671.5" y="180.5" font-size="13" fill="#e6edf3" font-weight="600" text-anchor="middle">yes</text></g>

@@ -6,6 +6,16 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.8] - 2026-12-29
+
+### Changed
+
+- `coder-loop`: a unit that meets an acceptance criterion only in part now waits 33 minutes for your answer before the
+  worker repairs the gap. It used to wait 90. The launch sheet names the time. What happens afterwards is the same.
+- `coder-loop`: the skill sets this time in a single place, and a test compares the documentation with it.
+
+The versions 0.8.5 to 0.8.7 were not published.
+
 ## [0.8.4] - 2026-12-29
 
 ### Changed
@@ -288,7 +298,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.4...HEAD
+[Unreleased]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.8...HEAD
+[0.8.8]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.4...v0.8.8
 [0.8.4]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.1...v0.8.2

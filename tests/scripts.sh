@@ -838,8 +838,12 @@ asked 'Answer: (a)'; (sleep 2; asked 'Answer: (a)' 'Answered: user, 2026-01-01T0
 check "answered: an answer counts only with the line that says whose it is" "$(s=$(date +%s); waits answered A "$state" 1; [ $(($(date +%s) - s)) -ge 1 ] && echo waited)" "ANSWERED A
 waited"
 wait
-asked 'Answer: go on' 'Answered: no answer within 90 minutes, 2026-01-01T00:00:00Z'; check "answered: the time limit counts once it is recorded" "$(waits answered A "$state" 1)" "ANSWERED A"
+asked 'Answer: go on' 'Answered: no answer in time, 2026-01-01T00:00:00Z'; check "answered: the time limit counts once it is recorded" "$(waits answered A "$state" 1)" "ANSWERED A"
 check "answered: no such file" "$(code waits answered A "$tmp/none")" 2
+# The skill sets the time in one line, and the documentation repeats it. Lines about older versions don't count.
+limits() { grep -rhE 'criteri(on|a)|repair after' "$@" | grep -v 'before version' | grep -oE '[0-9]+ min' | sort | uniq -c | awk '{ print $2, ($1 > 1 ? "often" : "once") }'; }
+check "criterion wait: set once in the skill" "$(limits "$here/../skills/coder-loop")" "33 once"
+check "criterion wait: the documentation names the same time" "$(limits "$here/../docs")" "33 often"
 
 other_run=$tmp/other-run; mkdir -p "$other_run/locks/conductor"
 answer=Approve approved=2026-01-01T00:00:00Z

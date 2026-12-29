@@ -159,7 +159,7 @@ A session started with `-p` can't ask you anything. So approve first, then let i
 3. Set the environment variable whose name ends in `_PRINT_BG_WAIT_CEILING_MS` to `0`. Otherwise workers that are still busy ten minutes after the session's last turn are stopped. The session's error output shows the full name when that happens.
 4. Start it: your session's command with `-p "/sergios-tech:coder-loop resume <run folder>" --permission-mode auto`.
 
-If a unit has a question meanwhile, answer it from any ordinary session: `/sergios-tech:coder-loop answer <run folder>`. The run goes on by itself. Most questions wait as long as you need. One has a time limit: before a merge, a criterion met only in part waits 90 minutes, then the loop tries to repair it. Only what is still not met after that is merged with the remark `Not met`.
+If a unit has a question meanwhile, answer it from any ordinary session: `/sergios-tech:coder-loop answer <run folder>`. The run goes on by itself. Most questions wait as long as you need. One has a time limit: before a merge, a criterion met only in part waits 33 minutes, then the loop tries to repair it. Only what is still not met after that is merged with the remark `Not met`.
 
 ## Settings
 
@@ -167,7 +167,7 @@ If a unit has a question meanwhile, answer it from any ordinary session: `/sergi
 |---|---|---|
 | Extra reviewers, which send the code to their services | the variable `CODER_REVIEW_EXTRA`: `off`, or the name of the only one to use. For one review: `--no-extra` | all that are installed and signed in |
 | Units at the same time | `parallel=<1-3>` | 3 |
-| Who answers questions during a run | `recommendations`: the recommended answer is taken and written down, except for hard stops and, for 90 minutes, a criterion met only in part before a merge | you do |
+| Who answers questions during a run | `recommendations`: the recommended answer is taken and written down, except for hard stops and, for 33 minutes, a criterion met only in part before a merge | you do |
 | How far a run goes | `ship=local`, `ship=pr` or `ship=merge` | it asks |
 | The loop's knowledge of your project | `profile=<file>` | the default profile |
 
