@@ -1,4 +1,4 @@
-# sergios-tech-coder-plugin
+# coder-plugin
 
 Skills for working on code from the first idea to a reviewed, tested pull request, in any language. Each one does a single job and says at the end how it went. `coder-loop` chains them and works through a whole batch of tasks while you are away.
 

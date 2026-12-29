@@ -7,8 +7,8 @@
     "name": "Sergio Jovanotti",
     "url": "https://github.com/sergios-tech"
   },
-  "homepage": "https://github.com/sergios-tech/sergios-tech-coder-plugin",
-  "repository": "https://github.com/sergios-tech/sergios-tech-coder-plugin",
+  "homepage": "https://github.com/sergios-tech/coder-plugin",
+  "repository": "https://github.com/sergios-tech/coder-plugin",
   "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
   "keywords": [
