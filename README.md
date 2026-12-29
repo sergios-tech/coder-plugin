@@ -9,13 +9,19 @@ They need only `git` and what a coding session brings along: no other plugin and
 In a session, type:
 
 ```
-/plugin install sergios-tech --marketplace sergios-tech/code-display
+/plugin install sergios-tech --marketplace sergios-tech/plugins
 ```
 
 If your version doesn't know `--marketplace` yet, do it in two steps:
 
 ```
-/plugin marketplace add sergios-tech/code-display
+/plugin marketplace add sergios-tech/plugins
+/plugin install sergios-tech@sergios-tech
+```
+
+Do you already have the marketplace from `sergios-tech/code-display`, for example because of Code Display? It has the same name and the same plugins, so leave out `--marketplace`:
+
+```
 /plugin install sergios-tech@sergios-tech
 ```
 

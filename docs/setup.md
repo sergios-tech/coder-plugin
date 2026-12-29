@@ -23,13 +23,19 @@ Then: [runs without a screen](#runs-without-a-screen), [settings](#settings), [w
 In a session, type:
 
 ```text
-/plugin install sergios-tech --marketplace sergios-tech/code-display
+/plugin install sergios-tech --marketplace sergios-tech/plugins
 ```
 
 If your version doesn't know `--marketplace` yet:
 
 ```text
-/plugin marketplace add sergios-tech/code-display
+/plugin marketplace add sergios-tech/plugins
+/plugin install sergios-tech@sergios-tech
+```
+
+Do you already have the marketplace from `sergios-tech/code-display`, for example because of Code Display? It has the same name and the same plugins, so leave out `--marketplace`:
+
+```text
 /plugin install sergios-tech@sergios-tech
 ```
 

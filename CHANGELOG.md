@@ -6,6 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-29
+
+### Changed
+
+- The marketplace has a repository of its own: `sergios-tech/plugins`. The documentation installs from there. The list
+  in `sergios-tech/code-display` stays, so nothing changes for those who added it.
+
 ## [0.8.1] - 2026-12-29
 
 ### Changed
@@ -261,7 +268,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.6.0...v0.7.0
