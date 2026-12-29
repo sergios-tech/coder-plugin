@@ -42,7 +42,7 @@ Skipped keys: <the adapter's `Skipped keys:` list (range keys that do not exist 
 ## Policy
 
 - recommendations: <on | off>. <On: every question and decision takes the recommended answer, logged; only hard stops and the next line stop. Off: a question the launch answers do not cover parks and is put to you.>
-- Criteria met only in part: <level merge: "a unit of the merge set stops before its push and asks you. Without an answer after 90 minutes it goes on and is merged with the remark `Not met`; the other units don't wait"; else "the PR says `Not met`; nothing is merged by this run">.
+- Criteria met only in part: <level merge: "a unit of the merge set stops before its push and asks you. Without an answer after 90 minutes it repairs the gap, once, and goes through review and all checks again; what is still not met then is merged with the remark `Not met`. The other units don't wait"; else "the PR says `Not met`; nothing is merged by this run">.
 - Plan route: <units>. Parallel: <n>. Dry run: <yes | no>.
 - Assumed criteria: <each unit whose text named no checkable result, with the results proposed for it, or none>. Approving the sheet makes them that unit's requirement. To change them, answer Revise with `<id>: <what must be true when it is done>`.
 - Open decisions of the plan: <each `D-<n>` with its question, its recommendation and the units that wait for it, or none>. Approving the sheet takes each recommendation. To decide otherwise, answer Revise with `D-<n>: <answer>`.

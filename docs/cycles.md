@@ -119,7 +119,7 @@ While a unit is being worked on, others merge. Before each push and each merge, 
 
 ## 7. A question, or a stop
 
-![Decisions covered by the approval go on, and recommended answers are logged. Hard stops always wait for you, a criterion met only in part waits 90 minutes.](diagrams/cycles-10-questions.svg)
+![Decisions covered by the approval go on, and recommended answers are logged. Hard stops always wait for you, a criterion met only in part waits 90 minutes and is then repaired.](diagrams/cycles-10-questions.svg)
 
 There are four kinds of stop:
 
@@ -127,7 +127,7 @@ There are four kinds of stop:
 |---|---|---|
 | Question | "Should an empty list be an error?" | you choose an option, or use your own words |
 | Hard stop | a command that isn't on the launch sheet; deleting data | the same, and `recommendations` never answers it |
-| A criterion met only in part, in a unit the run would merge | an old gap that the review found and nobody repaired | the same, for 90 minutes; without an answer the unit is merged with the remark `Not met` |
+| A criterion met only in part, in a unit the run would merge | an old gap that the review found and nobody repaired | the same, for 90 minutes; without an answer the worker repairs it, once, and what is still not met then is merged with the remark `Not met` |
 | Report | five rounds used; a check that is red on the main branch too | repair the cause, then `retry=<unit>` |
 
 With `retry`, the unit goes on where it stopped, and what it has used up stays used up. If it stopped at a limit, say what you allow in addition:

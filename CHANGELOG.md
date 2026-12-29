@@ -6,6 +6,17 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-29
+
+### Changed
+
+- `coder-loop`: a unit that meets an acceptance criterion only in part is no longer merged as it is when nobody answers
+  within 90 minutes. The worker repairs the gap, once, and the unit goes through review, verification and all checks
+  again. Only what is still not met then, or can't be repaired, is merged with the remark `Not met`, and the final
+  report says what was tried. The launch sheet announces the rule.
+- `coder-loop`: the final report ends with a section of its own that shows the `coder-retro` command for the run, ready
+  to copy. It used to be a single line below the clean-up commands.
+
 ## [0.8.2] - 2026-12-29
 
 ### Changed
@@ -268,7 +279,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.7.0...v0.8.0

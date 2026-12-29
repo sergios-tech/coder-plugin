@@ -159,7 +159,7 @@ A session started with `-p` can't ask you anything. So approve first, then let i
 3. Set the environment variable whose name ends in `_PRINT_BG_WAIT_CEILING_MS` to `0`. Otherwise workers that are still busy ten minutes after the session's last turn are stopped. The session's error output shows the full name when that happens.
 4. Start it: your session's command with `-p "/sergios-tech:coder-loop resume <run folder>" --permission-mode auto`.
 
-If a unit has a question meanwhile, answer it from any ordinary session: `/sergios-tech:coder-loop answer <run folder>`. The run goes on by itself. Most questions wait as long as you need. One has a time limit: before a merge, a criterion met only in part waits 90 minutes, then the unit is merged with the remark `Not met`.
+If a unit has a question meanwhile, answer it from any ordinary session: `/sergios-tech:coder-loop answer <run folder>`. The run goes on by itself. Most questions wait as long as you need. One has a time limit: before a merge, a criterion met only in part waits 90 minutes, then the loop tries to repair it. Only what is still not met after that is merged with the remark `Not met`.
 
 ## Settings
 
