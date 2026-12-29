@@ -19,11 +19,17 @@ If your version doesn't know `--marketplace` yet, do it in two steps:
 /plugin install sergios-tech@sergios-tech
 ```
 
-Do you already have the marketplace from `sergios-tech/code-display`, for example because of Code Display? It has the same name and the same plugins, so leave out `--marketplace`:
+**Do you get this error?** `Cannot add marketplace "sergios-tech": its source doesn't match its extraKnownMarketplaces entry in user or managed settings`
+
+You already have this marketplace from its older address, `sergios-tech/code-display`, usually because of Code Display. Both addresses use the name `sergios-tech`, and only one address per name is accepted. Close the dialog with Esc and install without `--marketplace`:
 
 ```
+/plugin marketplace update sergios-tech
 /plugin install sergios-tech@sergios-tech
+/reload-plugins
 ```
+
+You can keep the older address: both offer the same plugins in the same versions. [More on this](docs/setup.md#cannot-add-marketplace-sergios-tech).
 
 When you type `/coder-`, the 18 skills are listed. If they aren't, type `/reload-plugins` or start a new session.
 

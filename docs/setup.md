@@ -33,7 +33,7 @@ If your version doesn't know `--marketplace` yet:
 /plugin install sergios-tech@sergios-tech
 ```
 
-Do you already have the marketplace from `sergios-tech/code-display`, for example because of Code Display? It has the same name and the same plugins, so leave out `--marketplace`:
+Do you already have the marketplace from `sergios-tech/code-display`, for example because of Code Display? Then leave out `--marketplace`; otherwise you get [an error](#cannot-add-marketplace-sergios-tech):
 
 ```text
 /plugin install sergios-tech@sergios-tech
@@ -205,5 +205,33 @@ Before you delete the folder of a run, remove its worktrees with the commands fr
 | Every merge is parked although all is green | the branch requires a merge queue, which the default profile doesn't use | a profile that names the queue, or merge yourself with `Merge: outside`, see [holding a run](how-the-loop-works.md#holding-a-run) |
 | `PR branch has commits the run did not push` | somebody else pushed to that branch | look at those commits first; the loop never overwrites them |
 | The session or the computer went down | | `/sergios-tech:coder-loop resume`: finished stages are not repeated |
+
+### Cannot add marketplace "sergios-tech"
+
+The full message is:
+
+```text
+Cannot add marketplace "sergios-tech": its source doesn't match its extraKnownMarketplaces entry in user or managed settings; add it from the source that entry lists, or change the entry.
+```
+
+You already have this marketplace from its older address, `sergios-tech/code-display`, usually because of Code Display. Both addresses use the name `sergios-tech`, and only one address per name is accepted. Close the dialog with Esc and install without `--marketplace`:
+
+```text
+/plugin marketplace update sergios-tech
+/plugin install sergios-tech@sergios-tech
+/reload-plugins
+```
+
+You can keep the older address: both offer the same plugins in the same versions. If the plugin is already installed, there is nothing to install: type `/sergios-tech:` and see whether the skills appear.
+
+To switch to the new address anyway, remove the old marketplace first. **That also uninstalls every plugin that came from it, Code Display included, and deletes their saved options.**
+
+```text
+/plugin marketplace remove sergios-tech
+/plugin marketplace add sergios-tech/plugins
+/plugin install sergios-tech@sergios-tech
+```
+
+If you use Code Display, install it again: `/plugin install st-code-display@sergios-tech`.
 
 Next: [how to use it](usage.md).
