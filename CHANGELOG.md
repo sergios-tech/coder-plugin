@@ -6,10 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-29
+
 ### Changed
 
 - The repository is now called `coder-plugin`. The plugin is still `sergios-tech`, so its commands and the way to install
   it stay the same. Links and git addresses with the earlier names are redirected.
+- The README and the setup page explain the error `Cannot add marketplace "sergios-tech"`, which appears when the
+  marketplace was added from its older address, and what to do about it.
 
 ## [0.8.3] - 2026-12-29
 
@@ -284,7 +288,8 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.3...HEAD
+[Unreleased]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.4...HEAD
+[0.8.4]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/sergios-tech/coder-plugin/compare/v0.8.0...v0.8.1
