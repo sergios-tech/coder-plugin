@@ -6,6 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-29
+
+### Changed
+
+- The repository is now called `sergios-tech-coder-plugin`. The plugin is still `sergios-tech`, so its commands and the
+  way to install it stay the same. GitHub redirects links to the old name.
+
 ## [0.8.0] - 2026-12-28
 
 ### Changed
@@ -254,19 +261,20 @@ The first release: 18 skills, one agent, and the scripts and checks behind them.
 - **Checks** in `tests/`, all run by `tests/all.sh`: the form of skills and agents, private details in files
   and commits, wording shared with other authors, and tests for the scripts and for the checks.
 
-[Unreleased]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.8.0...HEAD
-[0.8.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.6...v0.6.0
-[0.5.6]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.5...v0.5.6
-[0.5.5]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.4...v0.5.5
-[0.5.4]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.3...v0.5.4
-[0.5.3]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.2...v0.5.3
-[0.5.2]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.1...v0.5.2
-[0.5.1]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.5.0...v0.5.1
-[0.5.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.2.1...v0.3.0
-[0.2.1]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/sergios-tech/sergios-tech-plugin/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/sergios-tech/sergios-tech-plugin/releases/tag/v0.1.0
+[Unreleased]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.5.6...v0.6.0
+[0.5.6]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.5.5...v0.5.6
+[0.5.5]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.5.4...v0.5.5
+[0.5.4]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.5.3...v0.5.4
+[0.5.3]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.5.2...v0.5.3
+[0.5.2]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.5.1...v0.5.2
+[0.5.1]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/sergios-tech/sergios-tech-coder-plugin/releases/tag/v0.1.0
