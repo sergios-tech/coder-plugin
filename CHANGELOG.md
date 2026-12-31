@@ -6,6 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.9] - 2026-12-31
+
+### Changed
+
+- In native Windows, such as PowerShell, every skill now stops with a message that says what it needs: bash, on Linux,
+  macOS or WSL. Before, the scripts failed there with errors that didn't name the cause. The README and the setup page
+  say so too.
+
 ## [0.8.8] - 2026-12-29
 
 ### Changed

@@ -191,6 +191,19 @@ def check_references(path, body, skill_dir, names):
         fail(path, "names something that does not exist: %s" % ref)
 
 
+# Each skill starts with this, because PowerShell can't parse the lines that call our scripts.
+WINDOWS = """**Before anything else:** is the platform of this session `win32`? Then stop here, even if a bash tool is at hand:
+call no tool, start nothing, and answer only: "The sergios-tech skills need bash, on Linux, macOS or WSL. They
+don't run in PowerShell or elsewhere in native Windows. Open a WSL terminal, start your session there and run the
+command again. If you don't have WSL yet, `wsl --install` in PowerShell installs it."
+"""
+
+
+def check_windows(skill_md, text):
+    if not re.search(r"\n---\n\s*# [^\n]+\n\n" + re.escape(WINDOWS), text):
+        fail(skill_md, "the notice for native Windows does not follow the title, or differs")
+
+
 def check_skill(skill_dir):
     skill_dir = skill_dir.rstrip("/") or skill_dir
     skill_md = os.path.join(skill_dir, "SKILL.md")
@@ -199,6 +212,7 @@ def check_skill(skill_dir):
         return
     text = read_text(skill_md)
     check_header(skill_md, skill_dir, text)
+    check_windows(skill_md, text)
 
     lines = text.splitlines()
     if len(lines) > 500:

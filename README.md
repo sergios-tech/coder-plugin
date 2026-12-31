@@ -36,7 +36,7 @@ When you type `/coder-`, the 18 skills are listed. If they aren't, type `/reload
 - **Update:** type `/plugin`, open the plugin on the tab "Installed", and choose "Update now".
 - **Remove:** the same place, "Uninstall". What the skills wrote stays in `~/.local/state/sergios-tech/` until you delete it.
 
-You need git and bash 3.2 or newer, on Linux, macOS or WSL. For GitHub issues and pull requests you also need [`gh`](https://cli.github.com/), signed in.
+You need git and bash 3.2 or newer, on Linux, macOS or WSL. Native Windows, such as PowerShell, is not supported: the skills stop there with a message, so start your session in WSL. For GitHub issues and pull requests you also need [`gh`](https://cli.github.com/), signed in.
 
 ## Quick start
 

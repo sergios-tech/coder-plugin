@@ -1,7 +1,7 @@
 {
   "name": "sergios-tech",
   "displayName": "Sergio's Tech · Coder",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "description": "18 skills from the first idea to a reviewed, tested pull request: specify, plan, build, test, debug, review, verify and commit, in any language. coder-loop chains them and works through a whole batch unattended after one approval. Needs git, and gh for GitHub issues and pull requests.",
   "author": {
     "name": "Sergio Jovanotti",

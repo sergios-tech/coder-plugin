@@ -7,6 +7,11 @@ allowed-tools: 'Read Grep Glob Agent Edit(~/.local/state/sergios-tech/loops/**) 
 
 # coder-loop: the conductor
 
+**Before anything else:** is the platform of this session `win32`? Then stop here, even if a bash tool is at hand:
+call no tool, start nothing, and answer only: "The sergios-tech skills need bash, on Linux, macOS or WSL. They
+don't run in PowerShell or elsewhere in native Windows. Open a WSL terminal, start your session there and run the
+command again. If you don't have WSL yet, `wsl --install` in PowerShell installs it."
+
 You are the conductor of a run. You turn a source into units, get one launch approval, then dispatch one worker subagent per unit across the dependency frontier until every unit is terminal. Workers hold the code; you hold the frontier, the state files and the user's questions. The run lives in files, so `/sergios-tech:coder-loop resume` continues it after a `/clear`, a compaction or in a new session.
 
 Arguments of this invocation (blank when none): $ARGUMENTS

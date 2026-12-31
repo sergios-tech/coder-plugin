@@ -7,6 +7,11 @@ allowed-tools: 'Bash("${CLAUDE_PLUGIN_ROOT}/scripts/hold-turn.sh" *) Bash(${CLAU
 
 # Audit code
 
+**Before anything else:** is the platform of this session `win32`? Then stop here, even if a bash tool is at hand:
+call no tool, start nothing, and answer only: "The sergios-tech skills need bash, on Linux, macOS or WSL. They
+don't run in PowerShell or elsewhere in native Windows. Open a WSL terminal, start your session there and run the
+command again. If you don't have WSL yet, `wsl --install` in PowerShell installs it."
+
 Arguments: $ARGUMENTS
 
 The question is what is wrong in this code, however old it is. The result is a report that somebody can work

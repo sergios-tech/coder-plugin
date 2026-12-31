@@ -15,7 +15,7 @@ Then: [runs without a screen](#runs-without-a-screen), [settings](#settings), [w
 
 | You need | For |
 |---|---|
-| Linux, macOS or WSL, with bash 3.2 or newer | everything |
+| Linux, macOS or WSL, with bash 3.2 or newer (not PowerShell or Git Bash in native Windows) | everything |
 | `git` | everything |
 | [`gh`](https://cli.github.com/), signed in (`gh auth status`) | GitHub issues and pull requests |
 | your project's own tools, such as `node` or `python3` | skills that run your code |
@@ -196,6 +196,7 @@ Before you delete the folder of a run, remove its worktrees with the commands fr
 | What you see | Why | What helps |
 |---|---|---|
 | `/coder-` lists nothing | the session doesn't know the plugin yet | `/reload-plugins`, or a new session |
+| `The sergios-tech skills need bash` | the session runs in native Windows, for example from PowerShell | start it in a WSL terminal; `wsl --install` installs WSL. Install the plugin there too |
 | The loop ends without a question and names `approve` | the session can't ask | [approve it](#runs-without-a-screen) in an ordinary session |
 | `no checkable requirement` | the unit doesn't say what will be true afterwards | add a result that someone could check, such as "an empty list exports a file with only the header" |
 | `lane <name> has no local clone` | the repository isn't on this computer | clone it beside the project you start from |

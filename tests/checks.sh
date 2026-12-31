@@ -131,10 +131,11 @@ plugin=$tmp/plugin
 mkdir -p "$plugin/.claude-plugin" "$plugin/scripts" "$plugin/agents"
 echo '{"name": "acme-tools"}' > "$plugin/.claude-plugin/plugin.json"
 touch "$plugin/scripts/run.sh" "$plugin/agents/helper.md"
+notice=$(sed -n '/^WINDOWS = """/,/^"""$/p' "$here/check.sh" | sed '1s/^WINDOWS = """//; $d')
 skill() { # folder, body, name, description
   mkdir -p "$plugin/skills/$1/references"
   echo "# More" > "$plugin/skills/$1/references/more.md"
-  printf -- '---\nname: %s\ndescription: %s\n---\n\n%s\n' "${3-$1}" "${4-Use when testing.}" "$2" > "$plugin/skills/$1/SKILL.md"
+  printf -- '---\nname: %s\ndescription: %s\n---\n\n# Title\n\n%s\n\n%s\n' "${3-$1}" "${4-Use when testing.}" "$notice" "$2" > "$plugin/skills/$1/SKILL.md"
 }
 form() { "$here/check.sh" skill "$plugin/skills/$1"; }
 bad() { check "skill: $1" "$(form "$1" | grep -c "$2")" 1; check "skill: $1 fails" "$(code form "$1")" 1; }
@@ -153,8 +154,9 @@ bad() { check "skill: $1" "$(form "$1" | grep -c "$2")" 1; check "skill: $1 fail
   skill coder-renamed 'Text.' coder-old && bad coder-renamed 'differs from its folder'
   skill coder-described 'Text.' coder-described 'Tests things.' && bad coder-described 'Use when'
   skill coder-asking 'Text.' coder-asking "$(printf 'Use when testing.\nallowed-tools: Read AskUserQuestion')" && bad coder-asking 'lists AskUserQuestion'
-  skill coder-argument 'awk "{print $1}"' && bad coder-argument 'line 6 has a'
+  skill coder-argument 'awk "{print $1}"' && bad coder-argument 'line 13 has a'
   skill coder-credit 'Co-Authored-''By: someone' && bad coder-credit 'banned text'
+  notice='' skill coder-windows 'Text.' && bad coder-windows 'notice for native Windows'
   skill coder-long "$(yes line | head -500)" && bad coder-long 'at most 500'
 }
 agent() { # file name, body, name, description

@@ -7,6 +7,11 @@ allowed-tools: 'Read Grep Glob TaskCreate TaskUpdate TaskList TodoWrite Edit(~/.
 
 # Turn work into a task list
 
+**Before anything else:** is the platform of this session `win32`? Then stop here, even if a bash tool is at hand:
+call no tool, start nothing, and answer only: "The sergios-tech skills need bash, on Linux, macOS or WSL. They
+don't run in PowerShell or elsewhere in native Windows. Open a WSL terminal, start your session there and run the
+command again. If you don't have WSL yet, `wsl --install` in PowerShell installs it."
+
 Arguments: $ARGUMENTS
 
 The result is one `TASKS.md`. Each of its tasks goes to someone who sees only the list's header and
